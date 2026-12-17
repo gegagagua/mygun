@@ -27,7 +27,7 @@ if ( ! function_exists( 'mygun_posted_on' ) ) :
 
 		$posted_on = sprintf(
 			/* translators: %s: post date. */
-			esc_html_x( 'Posted on %s', 'post date', 'mygun' ),
+			esc_html( mygun_s( 'misc.posted_on' ) ),
 			'<a href="' . esc_url( get_permalink() ) . '" rel="bookmark">' . $time_string . '</a>'
 		);
 
@@ -43,7 +43,7 @@ if ( ! function_exists( 'mygun_posted_by' ) ) :
 	function mygun_posted_by() {
 		$byline = sprintf(
 			/* translators: %s: post author. */
-			esc_html_x( 'by %s', 'post author', 'mygun' ),
+			esc_html( mygun_s( 'misc.by_author' ) ),
 			'<span class="author vcard"><a class="url fn n" href="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '">' . esc_html( get_the_author() ) . '</a></span>'
 		);
 
@@ -60,17 +60,17 @@ if ( ! function_exists( 'mygun_entry_footer' ) ) :
 		// Hide category and tag text for pages.
 		if ( 'post' === get_post_type() ) {
 			/* translators: used between list items, there is a space after the comma */
-			$categories_list = get_the_category_list( esc_html__( ', ', 'mygun' ) );
+			$categories_list = get_the_category_list( ', ' );
 			if ( $categories_list ) {
 				/* translators: 1: list of categories. */
-				printf( '<span class="cat-links">' . esc_html__( 'Posted in %1$s', 'mygun' ) . '</span>', $categories_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				printf( '<span class="cat-links">' . esc_html( mygun_s( 'misc.posted_in' ) ) . '</span>', $categories_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 
 			/* translators: used between list items, there is a space after the comma */
-			$tags_list = get_the_tag_list( '', esc_html_x( ', ', 'list item separator', 'mygun' ) );
+			$tags_list = get_the_tag_list( '', ', ' );
 			if ( $tags_list ) {
 				/* translators: 1: list of tags. */
-				printf( '<span class="tags-links">' . esc_html__( 'Tagged %1$s', 'mygun' ) . '</span>', $tags_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				printf( '<span class="tags-links">' . esc_html( mygun_s( 'misc.tagged' ) ) . '</span>', $tags_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 		}
 
@@ -80,7 +80,7 @@ if ( ! function_exists( 'mygun_entry_footer' ) ) :
 				sprintf(
 					wp_kses(
 						/* translators: %s: post title */
-						__( 'Leave a Comment<span class="screen-reader-text"> on %s</span>', 'mygun' ),
+						wp_kses( mygun_s( 'misc.leave_a_comment' ), mygun_strings_allowed_html() ),
 						array(
 							'span' => array(
 								'class' => array(),
@@ -97,7 +97,7 @@ if ( ! function_exists( 'mygun_entry_footer' ) ) :
 			sprintf(
 				wp_kses(
 					/* translators: %s: Name of current post. Only visible to screen readers */
-					__( 'Edit <span class="screen-reader-text">%s</span>', 'mygun' ),
+					wp_kses( mygun_s( 'misc.edit_item' ), mygun_strings_allowed_html() ),
 					array(
 						'span' => array(
 							'class' => array(),
@@ -162,4 +162,50 @@ if ( ! function_exists( 'wp_body_open' ) ) :
 	function wp_body_open() {
 		do_action( 'wp_body_open' );
 	}
+endif;
+
+if ( ! function_exists( 'mygun_news_card' ) ) :
+/**
+ * One news card.
+ *
+ * @param int  $post_id Post to render.
+ * @param bool $wide    Render the wide feature variant.
+ */
+function mygun_news_card( $post_id, $wide = false ) {
+	$cats     = get_the_terms( $post_id, 'category' );
+	$cat_name = ( $cats && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
+	$thumb    = $wide ? 'news-single' : 'news-thumb';
+	?>
+	<article class="news-card<?php echo $wide ? ' news-card--feature' : ''; ?>">
+		<div class="news-card-thumb">
+			<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
+				<?php if ( has_post_thumbnail( $post_id ) ) : ?>
+					<?php echo get_the_post_thumbnail( $post_id, $thumb ); ?>
+				<?php else : ?>
+					<div class="news-no-thumb"><i class="fas fa-newspaper"></i></div>
+				<?php endif; ?>
+			</a>
+			<?php if ( $cat_name ) : ?>
+				<span class="news-card-cat"><?php echo esc_html( $cat_name ); ?></span>
+			<?php endif; ?>
+			<?php if ( $wide ) : ?>
+				<span class="news-card-flag"><?php echo esc_html( mygun_s( 'news.featured' ) ); ?></span>
+			<?php endif; ?>
+		</div>
+		<div class="news-card-body">
+			<div class="news-card-date">
+				<i class="far fa-calendar-alt"></i> <?php echo esc_html( get_the_date( 'd.m.Y', $post_id ) ); ?>
+				<span class="news-card-author"><i class="far fa-user"></i> <?php echo esc_html( get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) ) ); ?></span>
+			</div>
+			<h3 class="news-card-title">
+				<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>"><?php echo esc_html( get_the_title( $post_id ) ); ?></a>
+			</h3>
+			<p class="news-card-excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt( $post_id ), $wide ? 34 : 18, '…' ) ); ?></p>
+			<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>" class="news-card-link">
+				<?php echo esc_html( mygun_s( 'common.read_more_2' ) ); ?> <i class="fas fa-arrow-right"></i>
+			</a>
+		</div>
+	</article>
+	<?php
+}
 endif;

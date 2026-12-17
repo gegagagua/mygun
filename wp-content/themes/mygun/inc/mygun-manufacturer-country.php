@@ -180,64 +180,44 @@ function mygun_wc_countries_english_untranslated() {
  * @return array<string, array{en:string,ka:string}>
  */
 function mygun_manufacturer_country_choices() {
-	static $cache = null;
-	if ( null !== $cache ) {
-		return $cache;
+	global $mygun_country_choices_cache;
+	if ( is_array( $mygun_country_choices_cache ) ) {
+		return $mygun_country_choices_cache;
 	}
 
-	$overrides = mygun_country_ka_overrides();
-	$raw       = array();
-
-	$wc_en     = mygun_wc_countries_english_untranslated();
-	$localized = array();
-	if ( class_exists( 'WooCommerce' ) && function_exists( 'WC' ) && WC() && WC()->countries ) {
-		$localized = WC()->countries->get_countries();
+	$stored = get_option( 'mygun_countries', array() );
+	if ( ! is_array( $stored ) || empty( $stored ) ) {
+		// Not seeded yet (front-end first hit) — build the list on the fly.
+		$stored = function_exists( 'mygun_countries_build_seed' ) ? mygun_countries_build_seed() : array();
 	}
 
-	if ( ! empty( $wc_en ) ) {
-		foreach ( $wc_en as $code => $en_name ) {
-			$slug = strtolower( sanitize_text_field( (string) $code ) );
-			if ( '' === $slug || strlen( $slug ) !== 2 ) {
-				continue;
-			}
-			$up = strtoupper( $slug );
-			$loc = isset( $localized[ $up ] ) ? $localized[ $up ] : $en_name;
-			$raw[ $slug ] = array(
-				'en' => wp_strip_all_tags( html_entity_decode( (string) $en_name, ENT_QUOTES, 'UTF-8' ) ),
-				'ka' => isset( $overrides[ $slug ] ) ? $overrides[ $slug ] : wp_strip_all_tags( html_entity_decode( (string) $loc, ENT_QUOTES, 'UTF-8' ) ),
-			);
+	$out = array();
+	foreach ( $stored as $slug => $row ) {
+		$slug = strtolower( (string) $slug );
+		if ( strlen( $slug ) !== 2 || ! is_array( $row ) ) {
+			continue;
 		}
-	}
-
-	if ( empty( $raw ) ) {
-		$raw = mygun_manufacturer_country_fallback_list();
-		foreach ( $raw as $slug => $pair ) {
-			if ( isset( $overrides[ $slug ] ) ) {
-				$raw[ $slug ]['ka'] = $overrides[ $slug ];
-			}
-		}
-	} else {
-		foreach ( array_keys( $raw ) as $slug ) {
-			if ( isset( $overrides[ $slug ] ) ) {
-				$raw[ $slug ]['ka'] = $overrides[ $slug ];
-			}
-		}
+		$out[ $slug ] = array(
+			'ka' => isset( $row['ka'] ) ? (string) $row['ka'] : '',
+			'en' => isset( $row['en'] ) ? (string) $row['en'] : '',
+			'ru' => isset( $row['ru'] ) ? (string) $row['ru'] : '',
+		);
 	}
 
 	uasort(
-		$raw,
+		$out,
 		static function ( $a, $b ) {
 			return strcasecmp( $a['en'], $b['en'] );
 		}
 	);
 
-	$cache = $raw;
-	return $cache;
+	$mygun_country_choices_cache = $out;
+	return $out;
 }
 
 /**
  * @param string $slug Lowercase ISO2.
- * @param string $lang ka|en
+ * @param string $lang ka|en|ru
  */
 function mygun_manufacturer_country_label( $slug, $lang = 'ka' ) {
 	$slug = strtolower( sanitize_text_field( (string) $slug ) );
@@ -248,8 +228,14 @@ function mygun_manufacturer_country_label( $slug, $lang = 'ka' ) {
 	if ( ! isset( $choices[ $slug ] ) ) {
 		return '';
 	}
-	$key = 'ka' === $lang ? 'ka' : 'en';
-	return $choices[ $slug ][ $key ];
+	$lang  = in_array( $lang, array( 'ka', 'en', 'ru' ), true ) ? $lang : 'ka';
+	$order = 'ru' === $lang ? array( 'ru', 'en', 'ka' ) : array( $lang, 'ka', 'en', 'ru' );
+	foreach ( $order as $l ) {
+		if ( isset( $choices[ $slug ][ $l ] ) && '' !== trim( $choices[ $slug ][ $l ] ) ) {
+			return $choices[ $slug ][ $l ];
+		}
+	}
+	return '';
 }
 
 /**

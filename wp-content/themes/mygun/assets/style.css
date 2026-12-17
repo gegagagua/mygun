@@ -2031,14 +2031,14 @@ header {
 }
 header .logo-area {
   position: relative;
-  line-height: 135px;
-  height: 135px;
+  line-height: 108px;
+  height: 108px;
 }
 @media only screen and (max-width: 768px) {
   header .logo-area {
-    height: 120px;
-    line-height: 120px;
-    padding: 15px 0;
+    height: 100px;
+    line-height: 100px;
+    padding: 12px 0;
   }
 }
 header .logo-area a {
@@ -2111,23 +2111,23 @@ header.header-inner {
 
 header .main-header {
   text-align: right;
-  line-height: 135px;
-  height: 135px;
+  line-height: 108px;
+  height: 108px;
 }
 header .main-header .main-menus {
   display: inline-block;
 }
 header .main-header .main-menus nav .mamnu li {
   display: inline-block;
-  margin-left: -20px;
+  margin-left: -15px;
   position: relative;
 }
 header .main-header .main-menus nav .mamnu li a {
   display: block;
-  line-height: 50px;
-  height: 50px;
-  padding: 0 40px;
-  font-size: 16px;
+  line-height: 44px;
+  height: 44px;
+  padding: 0 30px;
+  font-size: 14.5px;
   text-transform: uppercase;
   color: #fff;
   font-weight: 500;
@@ -2137,12 +2137,12 @@ header .main-header .main-menus nav .mamnu li a {
 }
 @media only screen and (max-width: 1600px) {
   header .main-header .main-menus nav .mamnu li a {
-    padding: 0 25px;
+    padding: 0 18px;
   }
 }
 @media (min-width: 992px) and (max-width: 1199px) {
 	header .main-header .main-menus nav .mamnu li a{
-		padding:0 15px;
+		padding:0 11px;
 	}
 }
 header .main-header .main-menus nav .mamnu li a:hover {
@@ -2197,6 +2197,14 @@ header .main-header .main-menus nav .mamnu li:hover ul li a {
   line-height: 40px;
   height: 40px;
   transition: all 0.3s;
+}
+/* The nav sits flush against the right edge, so the trailing dropdowns
+   (account / language) have to open leftwards — otherwise they stick out
+   past the viewport and get clipped. */
+header .main-header .main-menus nav .mamnu > li:nth-last-child(-n+2) > ul,
+header .main-header .main-menus nav .mamnu > li:nth-last-child(-n+2):hover > ul {
+  left: auto;
+  right: 0;
 }
 header .main-header .serach-header {
   display: inline-block;
@@ -2537,7 +2545,7 @@ margin-top:50px;
 		  height:0;
   }
 }
-.slider-area .item-content .item-slider .contents h2 {
+.slider-area .item-content .item-slider .contents h2, .slider-area .item-content .item-slider .contents h1 {
   display: block;
   font-family: "Audiowide", cursive;
   font-size: 50px;
@@ -2545,17 +2553,17 @@ margin-top:50px;
   font-weight: 400;
 }
 @media only screen and (max-width: 1200px) {
-  .slider-area .item-content .item-slider .contents h2 {
+  .slider-area .item-content .item-slider .contents h2, .slider-area .item-content .item-slider .contents h1 {
     margin: 0 0 20px;
   }
 }
 @media only screen and (max-width: 768px) {
-  .slider-area .item-content .item-slider .contents h2 {
+  .slider-area .item-content .item-slider .contents h2, .slider-area .item-content .item-slider .contents h1 {
     font-size: 36px;
   }
 }
 @media only screen and (max-width: 320px) {
-  .slider-area .item-content .item-slider .contents h2 {
+  .slider-area .item-content .item-slider .contents h2, .slider-area .item-content .item-slider .contents h1 {
     font-size: 30px;
   }
 }
@@ -3462,14 +3470,14 @@ margin-top:50px;
     display: none;
   }
 }
-.training-area .training-con h1 {
+.training-area .training-con h1, .training-area .training-con .training-phone {
   font-family: "Audiowide", cursive;
   color: #878244;
   font-size: 40px;
   font-weight: 400;
 }
 @media only screen and (max-width: 320px) {
-  .training-area .training-con h1 {
+  .training-area .training-con h1, .training-area .training-con .training-phone {
     font-size: 30px;
   }
 }

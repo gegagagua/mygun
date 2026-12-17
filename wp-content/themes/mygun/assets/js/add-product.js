@@ -2,9 +2,12 @@
 	'use strict';
 
 	var lang = mygun_auth.lang || 'ka';
+	var isEdit = parseInt($('#product_id').val(), 10) > 0;
+	var MAX_GALLERY = 5;
 
-	function t(en, ka) {
-		return lang === 'en' ? en : ka;
+	function t(key) {
+		var dict = (typeof mygun_auth !== 'undefined' && mygun_auth.i18n) ? mygun_auth.i18n : {};
+		return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
 	}
 
 	/* ========================================
@@ -28,13 +31,13 @@
 		if (!file) return;
 
 		if (!file.type.match('image.*')) {
-			showAlert('error', t('Please select an image file.', 'გთხოვთ აირჩიოთ სურათის ფაილი.'));
+			showAlert('error', t('js.please_select_an_image_file'));
 			$(this).val('');
 			return;
 		}
 
 		if (file.size > 5 * 1024 * 1024) {
-			showAlert('error', t('Image must be less than 5MB.', 'სურათი უნდა იყოს 5MB-ზე ნაკლები.'));
+			showAlert('error', t('js.image_must_be_less_than_5mb'));
 			$(this).val('');
 			return;
 		}
@@ -53,6 +56,8 @@
 		e.preventDefault();
 		e.stopPropagation();
 		$('#product_image').val('');
+		$('#mainImageUpload').attr('data-has-existing', '0');
+		$('#mainImagePreviewImg').attr('src', '');
 		$('#mainImagePreview').hide();
 		$('#mainImagePlaceholder').show();
 	});
@@ -62,51 +67,65 @@
 	   ======================================== */
 	var galleryFiles = [];
 
+	function existingGalleryCount() {
+		return $('#galleryPreview .gallery-thumb[data-existing-id]').length;
+	}
+
+	function newGalleryCount() {
+		return galleryFiles.filter(function (f) { return f; }).length;
+	}
+
+	function togglePlaceholder() {
+		$('#galleryPlaceholder').toggle(existingGalleryCount() + newGalleryCount() === 0);
+	}
+
 	$('#product_gallery').on('change', function () {
 		var files = Array.from(this.files);
-		var maxFiles = 5;
+		$(this).val('');
 
-		if (galleryFiles.length + files.length > maxFiles) {
-			showAlert('error', t('Maximum 5 gallery images allowed.', 'მაქსიმუმ 5 გალერეის სურათია დაშვებული.'));
+		if (existingGalleryCount() + newGalleryCount() + files.length > MAX_GALLERY) {
+			showAlert('error', t('js.maximum_5_gallery_images_allowed'));
 			return;
 		}
 
 		files.forEach(function (file) {
 			if (!file.type.match('image.*')) return;
-			if (file.size > 5 * 1024 * 1024) return;
+			if (file.size > 5 * 1024 * 1024) {
+				showAlert('error', t('js.image_must_be_less_than_5mb'));
+				return;
+			}
 
-			galleryFiles.push(file);
+			var idx = galleryFiles.push(file) - 1;
+			var $thumb = $('<div class="gallery-thumb"><img src="" alt=""><button type="button" class="ap-remove-image" data-target="gallery"><i class="fas fa-times"></i></button></div>');
+			$thumb.attr('data-index', idx);
+			$('#galleryPreview').append($thumb);
+
 			var reader = new FileReader();
 			reader.onload = function (e) {
-				var idx = galleryFiles.length - 1;
-				var thumb = '<div class="gallery-thumb" data-index="' + idx + '">';
-				thumb += '<img src="' + e.target.result + '" alt="">';
-				thumb += '<button type="button" class="ap-remove-image" data-target="gallery" data-index="' + idx + '"><i class="fas fa-times"></i></button>';
-				thumb += '</div>';
-				$('#galleryPreview').append(thumb);
+				$thumb.find('img').attr('src', e.target.result);
 			};
 			reader.readAsDataURL(file);
 		});
 
-		if (galleryFiles.length > 0) {
-			$('#galleryPlaceholder').hide();
-		}
+		togglePlaceholder();
 	});
 
-	// Remove gallery image
+	// Remove a newly picked gallery image
 	$(document).on('click', '.ap-remove-image[data-target="gallery"]', function (e) {
 		e.preventDefault();
 		e.stopPropagation();
-		var idx = $(this).data('index');
-		galleryFiles[idx] = null;
-		$(this).closest('.gallery-thumb').remove();
+		var $thumb = $(this).closest('.gallery-thumb');
+		galleryFiles[parseInt($thumb.attr('data-index'), 10)] = null;
+		$thumb.remove();
+		togglePlaceholder();
+	});
 
-		var hasImages = false;
-		galleryFiles.forEach(function (f) { if (f) hasImages = true; });
-		if (!hasImages) {
-			$('#galleryPlaceholder').show();
-			galleryFiles = [];
-		}
+	// Remove an image that was already saved (edit mode)
+	$(document).on('click', '.ap-remove-image[data-target="gallery-existing"]', function (e) {
+		e.preventDefault();
+		e.stopPropagation();
+		$(this).closest('.gallery-thumb').remove();
+		togglePlaceholder();
 	});
 
 	/* ========================================
@@ -137,24 +156,30 @@
 
 		if (!title) {
 			$('#product_title').addClass('error');
-			showAlert('error', t('Please enter a product name.', 'გთხოვთ შეიყვანოთ პროდუქტის სახელი.'));
+			showAlert('error', t('messages.please_enter_a_product_name'));
 			return;
 		}
 
 		if (!price || isNaN(price) || parseFloat(price) < 0) {
 			$('#product_price').addClass('error');
-			showAlert('error', t('Please enter a valid price.', 'გთხოვთ შეიყვანოთ სწორი ფასი.'));
+			showAlert('error', t('messages.please_enter_a_valid_price'));
+			return;
+		}
+
+		if (!$.trim($('#product_phone').val())) {
+			$('#product_phone').addClass('error');
+			showAlert('error', t('messages.please_enter_a_phone_number'));
 			return;
 		}
 
 		if (!description) {
 			$('#product_description').addClass('error');
-			showAlert('error', t('Please enter a description.', 'გთხოვთ შეიყვანოთ აღწერა.'));
+			showAlert('error', t('messages.please_enter_a_description'));
 			return;
 		}
 
-		if (!mainImage) {
-			showAlert('error', t('Please upload a main image.', 'გთხოვთ ატვირთოთ მთავარი სურათი.'));
+		if (!mainImage && $('#mainImageUpload').attr('data-has-existing') !== '1') {
+			showAlert('error', t('js.please_upload_a_main_image'));
 			return;
 		}
 
@@ -163,6 +188,10 @@
 		formData.append('action', 'mygun_add_product');
 		formData.append('nonce', $('[name="add_product_nonce"]').val());
 		formData.append('lang', lang);
+		formData.append('product_id', $('#product_id').val() || '0');
+		formData.append('keep_gallery', $('#galleryPreview .gallery-thumb[data-existing-id]').map(function () {
+			return $(this).attr('data-existing-id');
+		}).get().join(','));
 		formData.append('product_title', title);
 		formData.append('product_price', price);
 		formData.append('product_description', description);
@@ -177,7 +206,9 @@
 		formData.append('mygun_length_mm', $('#mygun_length_mm').length ? ($('#mygun_length_mm').val() || '') : '');
 		formData.append('mygun_weight_g', $('#mygun_weight_g').length ? ($('#mygun_weight_g').val() || '') : '');
 		formData.append('mygun_manufacturer_country', $('#mygun_manufacturer_country').length ? ($('#mygun_manufacturer_country').val() || '') : '');
-		formData.append('product_image', mainImage);
+		if (mainImage) {
+			formData.append('product_image', mainImage);
+		}
 
 		// Add gallery files
 		galleryFiles.forEach(function (file) {
@@ -198,7 +229,14 @@
 			processData: false,
 			contentType: false,
 			success: function (response) {
-				if (response.success) {
+				if (response.success && response.data.redirect) {
+					// Added or saved: show the message, then go to "My listings".
+					showAlert('success', response.data.message);
+					setTimeout(function () { window.location.href = response.data.redirect; }, 1200);
+					return;
+				} else if (response.success && isEdit) {
+					showAlert('success', response.data.message);
+				} else if (response.success) {
 					showAlert('success', response.data.message);
 					$('#addProductForm')[0].reset();
 					$('#mainImagePreview').hide();
@@ -214,7 +252,7 @@
 				$btn.find('.btn-loader').hide();
 			},
 			error: function () {
-				showAlert('error', t('An error occurred. Please try again later.', 'დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.'));
+				showAlert('error', t('js.an_error_occurred_please_try_again_later'));
 				$btn.prop('disabled', false);
 				$btn.find('.btn-text').show();
 				$btn.find('.btn-loader').hide();

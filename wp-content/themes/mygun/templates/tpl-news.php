@@ -3,76 +3,93 @@
 
 get_header();
 
-$lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'ka';
-
 $paged = get_query_var( 'paged' ) ? get_query_var( 'paged' ) : 1;
 
-$news_query = new WP_Query( array(
-	'post_type'      => array( 'news', 'post' ),
-	'posts_per_page' => 9,
+// Category filter (?news_cat=slug), validated against the core `category` taxonomy.
+$active_cat = isset( $_GET['news_cat'] ) ? sanitize_title( wp_unslash( $_GET['news_cat'] ) ) : '';
+$active_term = $active_cat ? get_term_by( 'slug', $active_cat, 'category' ) : false;
+if ( ! $active_term || is_wp_error( $active_term ) ) {
+	$active_cat = '';
+}
+
+$per_page = 9;
+
+$args = array(
+	'post_type'      => 'post',
+	'posts_per_page' => $per_page,
 	'paged'          => $paged,
 	'post_status'    => 'publish',
 	'orderby'        => 'date',
 	'order'          => 'DESC',
-));
+	'ignore_sticky_posts' => true,
+);
+if ( $active_cat ) {
+	$args['category_name'] = $active_cat;
+}
+
+$news_query = new WP_Query( $args );
+
+// The newest article leads the page as a wide feature — but only on page 1 of
+// the unfiltered list, so filtered views stay a plain, predictable grid.
+$has_feature = ( 1 === (int) $paged && ! $active_cat && $news_query->post_count > 3 );
+
+/** Categories that actually hold published posts, for the filter bar. */
+$news_cats = get_categories( array(
+	'hide_empty' => true,
+	'orderby'    => 'name',
+) );
+
+$news_page_url = get_permalink();
+
 ?>
 
-<!-- Page Title area -->
-<section class="page-title-area" style="background:#111; padding:60px 0 40px;">
+<!--Breadcrumb area start here-->
+<section class="mygun-page-hero">
 	<div class="container">
-		<div class="row">
-			<div class="col-sm-12 text-center">
-				<h2 class="page-title-heading"><?= mygun_t( 'News', 'სიახლეები', 'Новости' ); ?></h2>
-				<p class="page-title-sub"><?= mygun_t( 'Latest news and updates', 'უახლესი სიახლეები და განახლებები', 'Последние новости и обновления' ); ?></p>
-			</div>
-		</div>
+		<h1><?php echo esc_html( mygun_s( 'common.news' ) ); ?></h1>
+		<p class="mygun-page-hero-sub"><?php echo esc_html( mygun_s( 'news.latest_news_and_updates' ) ); ?></p>
+		<p class="mygun-breadcrumb">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( mygun_s( 'common.home' ) ); ?></a>
+			<span>/</span> <?php echo esc_html( mygun_s( 'common.news' ) ); ?>
+		</p>
 	</div>
 </section>
+<!--Breadcrumb area end here-->
 
 <!-- News Listing area -->
 <section class="news-area section">
 	<div class="container">
 
+		<?php if ( $news_cats ) : ?>
+			<nav class="news-filter" aria-label="<?php echo esc_attr( mygun_s( 'common.category' ) ); ?>">
+				<a class="news-filter-chip<?php echo $active_cat ? '' : ' is-active'; ?>" href="<?php echo esc_url( $news_page_url ); ?>">
+					<?php echo esc_html( mygun_s( 'news.all_news' ) ); ?>
+				</a>
+				<?php foreach ( $news_cats as $cat ) : ?>
+					<a class="news-filter-chip<?php echo ( $active_cat === $cat->slug ) ? ' is-active' : ''; ?>"
+					   href="<?php echo esc_url( add_query_arg( 'news_cat', $cat->slug, $news_page_url ) ); ?>">
+						<?php echo esc_html( $cat->name ); ?>
+						<span class="news-filter-count"><?php echo (int) $cat->count; ?></span>
+					</a>
+				<?php endforeach; ?>
+			</nav>
+		<?php endif; ?>
+
 		<?php if ( $news_query->have_posts() ) : ?>
 			<div class="row news-grid">
-				<?php while ( $news_query->have_posts() ) : $news_query->the_post(); ?>
-					<?php
-					$cats = get_the_terms( get_the_ID(), 'news_cat' );
-					if ( ! $cats || is_wp_error( $cats ) ) {
-						$cats = get_the_terms( get_the_ID(), 'category' );
-					}
-					$cat_name = ( $cats && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
+				<?php
+				$i = 0;
+				while ( $news_query->have_posts() ) :
+					$news_query->the_post();
+					$is_feature = ( $has_feature && 0 === $i );
 					?>
-					<div class="col-md-4 col-sm-6">
-						<article class="news-card">
-							<div class="news-card-thumb">
-								<a href="<?php the_permalink(); ?>">
-									<?php if ( has_post_thumbnail() ) : ?>
-										<?php the_post_thumbnail( 'news-thumb' ); ?>
-									<?php else : ?>
-										<div class="news-no-thumb"><i class="fas fa-newspaper"></i></div>
-									<?php endif; ?>
-								</a>
-								<?php if ( $cat_name ) : ?>
-									<span class="news-card-cat"><?= esc_html( $cat_name ); ?></span>
-								<?php endif; ?>
-							</div>
-							<div class="news-card-body">
-								<div class="news-card-date">
-									<i class="far fa-calendar-alt"></i> <?= get_the_date( 'd.m.Y' ); ?>
-									<span class="news-card-author"><i class="far fa-user"></i> <?= get_the_author(); ?></span>
-								</div>
-								<h3 class="news-card-title">
-									<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-								</h3>
-								<p class="news-card-excerpt"><?= wp_trim_words( get_the_excerpt(), 18, '...' ); ?></p>
-								<a href="<?php the_permalink(); ?>" class="news-card-link">
-									<?= mygun_t( 'Read More', 'სრულად', 'Подробнее' ); ?> <i class="fas fa-arrow-right"></i>
-								</a>
-							</div>
-						</article>
+					<div class="<?php echo $is_feature ? 'col-12' : 'col-md-4 col-sm-6'; ?>">
+						<?php mygun_news_card( get_the_ID(), $is_feature ); ?>
 					</div>
-				<?php endwhile; ?>
+					<?php
+					$i++;
+				endwhile;
+				?>
 			</div>
 
 			<?php if ( $news_query->max_num_pages > 1 ) : ?>
@@ -83,6 +100,7 @@ $news_query = new WP_Query( array(
 						'current'   => $paged,
 						'prev_text' => '<i class="fas fa-chevron-left"></i>',
 						'next_text' => '<i class="fas fa-chevron-right"></i>',
+						'add_args'  => $active_cat ? array( 'news_cat' => $active_cat ) : false,
 					));
 					?>
 				</div>
@@ -93,7 +111,13 @@ $news_query = new WP_Query( array(
 		<?php else : ?>
 			<div class="no-news-msg">
 				<i class="fas fa-newspaper"></i>
-				<p><?= mygun_t( 'No news articles found.', 'სიახლეები ვერ მოიძებნა.', 'Новостей не найдено.' ); ?></p>
+				<p><?php echo esc_html( mygun_s( 'news.no_news_articles_found' ) ); ?></p>
+				<span class="no-news-hint"><?php echo esc_html( mygun_s( 'news.no_news_hint' ) ); ?></span>
+				<?php if ( $active_cat ) : ?>
+					<a class="btn3 no-news-back" href="<?php echo esc_url( $news_page_url ); ?>">
+						<?php echo esc_html( mygun_s( 'news.all_news' ) ); ?> <i class="fas fa-arrow-right"></i>
+					</a>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 

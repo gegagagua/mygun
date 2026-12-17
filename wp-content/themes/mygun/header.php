@@ -21,18 +21,18 @@
 
 	<!-- All css Here -->
 	<!-- All plugins css -->
-	<link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/assets/css/allplugins.css">
+	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/css/allplugins.css' ) ); ?>">
 	<!-- Style css -->
-	<link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/assets/style.css">
+	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/style.css' ) ); ?>">
 	<!-- Responsive css -->
-	<link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/assets/css/responsive.css">
+	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/css/responsive.css' ) ); ?>">
 
 	<!-- Customization css -->
 	<!--If u need any change then use this css file-->
-	<link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/assets/css/custom.css">
+	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/css/custom.css' ) ); ?>">
 
 	<!-- Modernizr JavaScript -->
-	<script src="<?php echo get_template_directory_uri(); ?>/assets/js/vendor/modernizr-2.8.3.min.js"></script>
+	<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/vendor/modernizr-2.8.3.min.js' ) ); ?>"></script>
 
 	<style>
 		@media (min-width: 992px) {
@@ -71,23 +71,29 @@
 								// Auth items
 								if ( is_user_logged_in() ) {
 									$current_user = wp_get_current_user();
-									$add_product_page = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-add-product.php', 'number' => 1 ) );
-									$add_product_url  = ! empty( $add_product_page ) ? get_permalink( $add_product_page[0]->ID ) : '#';
-									$profile_page = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-profile.php', 'number' => 1 ) );
-									$profile_url  = ! empty( $profile_page ) ? get_permalink( $profile_page[0]->ID ) : admin_url( 'profile.php' );
+									$add_product_url  = mygun_page_url_by_template( 'templates/tpl-add-product.php' ) ?: '#';
+									$profile_url      = mygun_page_url_by_template( 'templates/tpl-profile.php' ) ?: admin_url( 'profile.php' );
 
 									$desktop_extra_items .= '<li class="menu-item menu-item-has-children nav-auth-item"><a href="#"><i class="fas fa-user-circle"></i> ' . esc_html( $current_user->display_name ) . '</a>';
 									$desktop_extra_items .= '<ul class="sub-menu">';
-									$desktop_extra_items .= '<li><a href="' . esc_url( $add_product_url ) . '"><i class="fas fa-plus-circle"></i> ' . mygun_t( 'Add Product', 'პროდუქტის დამატება', 'Добавить товар' ) . '</a></li>';
-									$desktop_extra_items .= '<li><a href="' . esc_url( $profile_url ) . '"><i class="fas fa-cog"></i> ' . mygun_t( 'Profile', 'პროფილი', 'Профиль' ) . '</a></li>';
-									if ( current_user_can( 'manage_options' ) ) {
-										$desktop_extra_items .= '<li><a href="' . esc_url( admin_url() ) . '"><i class="fas fa-tachometer-alt"></i> ' . mygun_t( 'Admin Panel', 'ადმინ პანელი', 'Админ-панель' ) . '</a></li>';
+									$desktop_extra_items .= '<li><a href="' . esc_url( $add_product_url ) . '"><i class="fas fa-plus-circle"></i> ' . mygun_s( 'common.add_product' ) . '</a></li>';
+									$my_listings_url = mygun_page_url_by_template( 'templates/tpl-my-products.php' );
+									if ( $my_listings_url ) {
+										$desktop_extra_items .= '<li><a href="' . esc_url( $my_listings_url ) . '"><i class="fas fa-list"></i> ' . mygun_s( 'my_products.title' ) . '</a></li>';
 									}
-									$desktop_extra_items .= '<li><a href="' . esc_url( wp_logout_url( home_url() ) ) . '"><i class="fas fa-sign-out-alt"></i> ' . mygun_t( 'Logout', 'გასვლა', 'Выход' ) . '</a></li>';
+									$desktop_extra_items .= '<li><a href="' . esc_url( $profile_url ) . '"><i class="fas fa-cog"></i> ' . mygun_s( 'header.profile' ) . '</a></li>';
+									if ( current_user_can( 'manage_options' ) ) {
+										$desktop_extra_items .= '<li><a href="' . esc_url( admin_url() ) . '"><i class="fas fa-tachometer-alt"></i> ' . mygun_s( 'header.admin_panel' ) . '</a></li>';
+									}
+									$favorites_url = mygun_page_url_by_template( 'templates/tpl-favorites.php' );
+									if ( $favorites_url ) {
+										$desktop_extra_items .= '<li><a href="' . esc_url( $favorites_url ) . '"><i class="fas fa-heart"></i> ' . mygun_s( 'favorites.title' ) . '</a></li>';
+									}
+									$desktop_extra_items .= '<li><a href="' . esc_url( wp_logout_url( home_url() ) ) . '"><i class="fas fa-sign-out-alt"></i> ' . mygun_s( 'header.logout' ) . '</a></li>';
 									$desktop_extra_items .= '</ul></li>';
 								} else {
-									$desktop_extra_items .= '<li class="menu-item nav-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> ' . mygun_t( 'Login', 'შესვლა', 'Вход' ) . '</a></li>';
-									$desktop_extra_items .= '<li class="menu-item nav-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#registerModal"><i class="fas fa-user-plus"></i> ' . mygun_t( 'Register', 'რეგისტრაცია', 'Регистрация' ) . '</a></li>';
+									$desktop_extra_items .= '<li class="menu-item nav-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> ' . mygun_s( 'common.login' ) . '</a></li>';
+									$desktop_extra_items .= '<li class="menu-item nav-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#registerModal"><i class="fas fa-user-plus"></i> ' . mygun_s( 'common.register' ) . '</a></li>';
 								}
 
 								// Language switcher as menu item with dropdown
@@ -144,20 +150,26 @@
 					// Build auth menu items to inject into the mobile menu
 					$mobile_auth_items = '';
 					if ( is_user_logged_in() ) {
-						$add_product_page_m = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-add-product.php', 'number' => 1 ) );
-						$add_product_url_m  = ! empty( $add_product_page_m ) ? get_permalink( $add_product_page_m[0]->ID ) : '#';
-						$profile_page_m = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-profile.php', 'number' => 1 ) );
-						$profile_url_m  = ! empty( $profile_page_m ) ? get_permalink( $profile_page_m[0]->ID ) : admin_url( 'profile.php' );
+						$add_product_url_m  = mygun_page_url_by_template( 'templates/tpl-add-product.php' ) ?: '#';
+						$profile_url_m      = mygun_page_url_by_template( 'templates/tpl-profile.php' ) ?: admin_url( 'profile.php' );
 
-						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( $add_product_url_m ) . '"><i class="fas fa-plus-circle"></i> ' . mygun_t( 'Add Product', 'პროდუქტის დამატება', 'Добавить товар' ) . '</a></li>';
-						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( $profile_url_m ) . '"><i class="fas fa-cog"></i> ' . mygun_t( 'Profile', 'პროფილი', 'Профиль' ) . '</a></li>';
-						if ( current_user_can( 'manage_options' ) ) {
-							$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( admin_url() ) . '"><i class="fas fa-tachometer-alt"></i> ' . mygun_t( 'Admin Panel', 'ადმინ პანელი', 'Админ-панель' ) . '</a></li>';
+						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( $add_product_url_m ) . '"><i class="fas fa-plus-circle"></i> ' . mygun_s( 'common.add_product' ) . '</a></li>';
+						$my_listings_url_m = mygun_page_url_by_template( 'templates/tpl-my-products.php' );
+						if ( $my_listings_url_m ) {
+							$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( $my_listings_url_m ) . '"><i class="fas fa-list"></i> ' . mygun_s( 'my_products.title' ) . '</a></li>';
 						}
-						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( wp_logout_url( home_url() ) ) . '"><i class="fas fa-sign-out-alt"></i> ' . mygun_t( 'Logout', 'გასვლა', 'Выход' ) . '</a></li>';
+						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( $profile_url_m ) . '"><i class="fas fa-cog"></i> ' . mygun_s( 'header.profile' ) . '</a></li>';
+						if ( current_user_can( 'manage_options' ) ) {
+							$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( admin_url() ) . '"><i class="fas fa-tachometer-alt"></i> ' . mygun_s( 'header.admin_panel' ) . '</a></li>';
+						}
+						$favorites_url_m = mygun_page_url_by_template( 'templates/tpl-favorites.php' );
+						if ( $favorites_url_m ) {
+							$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( $favorites_url_m ) . '"><i class="fas fa-heart"></i> ' . mygun_s( 'favorites.title' ) . '</a></li>';
+						}
+						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="' . esc_url( wp_logout_url( home_url() ) ) . '"><i class="fas fa-sign-out-alt"></i> ' . mygun_s( 'header.logout' ) . '</a></li>';
 					} else {
-						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> ' . mygun_t( 'Login', 'შესვლა', 'Вход' ) . '</a></li>';
-						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#registerModal"><i class="fas fa-user-plus"></i> ' . mygun_t( 'Register', 'რეგისტრაცია', 'Регистрация' ) . '</a></li>';
+						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> ' . mygun_s( 'common.login' ) . '</a></li>';
+						$mobile_auth_items .= '<li class="mobile-auth-item"><a href="#" data-bs-toggle="modal" data-bs-target="#registerModal"><i class="fas fa-user-plus"></i> ' . mygun_s( 'common.register' ) . '</a></li>';
 					}
 
 					// Add language switcher for mobile

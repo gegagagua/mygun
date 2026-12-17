@@ -22,7 +22,7 @@
 
 		wp_link_pages(
 			array(
-				'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'mygun' ),
+				'before' => '<div class="page-links">' . esc_html( mygun_s( 'misc.pages' ) ),
 				'after'  => '</div>',
 			)
 		);
@@ -36,7 +36,7 @@
 				sprintf(
 					wp_kses(
 						/* translators: %s: Name of current post. Only visible to screen readers */
-						__( 'Edit <span class="screen-reader-text">%s</span>', 'mygun' ),
+						wp_kses( mygun_s( 'misc.edit_item' ), mygun_strings_allowed_html() ),
 						array(
 							'span' => array(
 								'class' => array(),

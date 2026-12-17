@@ -18,7 +18,7 @@ get_header();
 				<h1 class="page-title">
 					<?php
 					/* translators: %s: search query. */
-					printf( esc_html__( 'Search Results for: %s', 'mygun' ), '<span>' . get_search_query() . '</span>' );
+					printf( wp_kses( mygun_s( 'misc.search_results_for' ), mygun_strings_allowed_html() ), '<span>' . esc_html( get_search_query() ) . '</span>' );
 					?>
 				</h1>
 			</header><!-- .page-header -->

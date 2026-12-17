@@ -8,8 +8,9 @@
 		return 'ka';
 	}
 
-	function t(en, ka) {
-		return getLang() === 'en' ? en : ka;
+	function t(key) {
+		var dict = (typeof mygun_auth !== 'undefined' && mygun_auth.i18n) ? mygun_auth.i18n : {};
+		return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
 	}
 
 	function showResponse($target, type, text) {
@@ -41,12 +42,12 @@
 				$email.focus();
 			}
 			isValid = false;
-			showResponse($response, 'error', t('Please enter a valid email address.', 'გთხოვთ შეიყვანოთ სწორი ელფოსტის მისამართი.'));
+			showResponse($response, 'error', t('messages.please_enter_a_valid_email_address'));
 			return false;
 		}
 
 		if (!isValid) {
-			showResponse($response, 'error', t('Please fill in all required fields.', 'გთხოვთ შეავსოთ ყველა აუცილებელი ველი.'));
+			showResponse($response, 'error', t('messages.please_fill_in_all_required_fields'));
 		}
 
 		return isValid;
@@ -82,12 +83,12 @@
 		}).done(function (resp) {
 			if (resp && resp.success) {
 				$form[0].reset();
-				showResponse($response, 'success', resp.data && resp.data.message ? resp.data.message : t('Your message has been sent successfully!', 'თქვენი შეტყობინება წარმატებით გაიგზავნა!'));
+				showResponse($response, 'success', resp.data && resp.data.message ? resp.data.message : t('messages.your_message_has_been_sent_successfully'));
 			} else {
-				showResponse($response, 'error', resp && resp.data && resp.data.message ? resp.data.message : t('Failed to send message. Please try again later.', 'შეტყობინების გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.'));
+				showResponse($response, 'error', resp && resp.data && resp.data.message ? resp.data.message : t('messages.failed_to_send_message_please_try_again_late'));
 			}
 		}).fail(function () {
-			showResponse($response, 'error', t('Something went wrong. Please try again later.', 'დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.'));
+			showResponse($response, 'error', t('js.something_went_wrong_please_try_again_later'));
 		}).always(function () {
 			$btn.prop('disabled', false);
 		});

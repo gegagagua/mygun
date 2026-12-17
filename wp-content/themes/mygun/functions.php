@@ -13,6 +13,31 @@ if ( ! defined( '_S_VERSION' ) ) {
 }
 
 /**
+ * Version string for a theme asset, taken from the file's modification time.
+ *
+ * Static theme files are served with a 30-day browser cache, so a fixed
+ * version (or none) keeps returning visitors on stale CSS/JS after an update.
+ *
+ * @param string $path Path relative to the theme root, e.g. 'assets/js/main.js'.
+ * @return string
+ */
+function mygun_asset_ver( $path ) {
+	$file = get_template_directory() . '/' . ltrim( $path, '/' );
+	return file_exists( $file ) ? (string) filemtime( $file ) : _S_VERSION;
+}
+
+/**
+ * Cache-busted URL of a theme asset.
+ *
+ * @param string $path Path relative to the theme root.
+ * @return string
+ */
+function mygun_asset_uri( $path ) {
+	$path = ltrim( $path, '/' );
+	return get_template_directory_uri() . '/' . $path . '?ver=' . mygun_asset_ver( $path );
+}
+
+/**
  * Sets up theme defaults and registers support for various WordPress features.
  *
  * Note that this function is hooked into the after_setup_theme hook, which
@@ -166,7 +191,7 @@ add_action( 'widgets_init', 'mygun_widgets_init' );
  * Enqueue scripts and styles.
  */
 function mygun_scripts() {
-	wp_enqueue_style( 'mygun-style', get_stylesheet_uri(), array(), _S_VERSION );
+	wp_enqueue_style( 'mygun-style', get_stylesheet_uri(), array(), mygun_asset_ver( 'style.css' ) );
 	wp_style_add_data( 'mygun-style', 'rtl', 'replace' );
 
 	// Modern typography (Latin + Cyrillic via Oswald/Manrope, Georgian via Noto Sans Georgian).
@@ -178,9 +203,9 @@ function mygun_scripts() {
 	);
 
 	// Dark-tactical design system — loaded last so it layers over the legacy CSS.
-	wp_enqueue_style( 'mygun-modern', get_template_directory_uri() . '/assets/css/mygun-modern.css', array( 'mygun-style' ), _S_VERSION );
+	wp_enqueue_style( 'mygun-modern', get_template_directory_uri() . '/assets/css/mygun-modern.css', array( 'mygun-style' ), mygun_asset_ver( 'assets/css/mygun-modern.css' ) );
 
-	wp_enqueue_script( 'mygun-navigation', get_template_directory_uri() . '/js/navigation.js', array(), _S_VERSION, true );
+	wp_enqueue_script( 'mygun-navigation', get_template_directory_uri() . '/js/navigation.js', array(), mygun_asset_ver( 'js/navigation.js' ), true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
@@ -208,25 +233,15 @@ function mygun_get_lang() {
 }
 
 /**
- * Pick a string for a given language code (used in AJAX handlers where the
- * language arrives via POST). Falls back ru→en→ka, en→ka, ka→en.
- */
-function mygun_lang_pick( $lang, $en, $ka, $ru = '' ) {
-	if ( 'en' === $lang ) { return '' !== $en ? $en : $ka; }
-	if ( 'ru' === $lang ) { return '' !== $ru ? $ru : ( '' !== $en ? $en : $ka ); }
-	return '' !== $ka ? $ka : $en;
-}
-
-
-/**
  * Output localized data for front-end scripts (loaded directly in footer.php).
  */
 function mygun_auth_inline_data() {
 	?>
 	<script>
-		var mygun_auth = <?php echo json_encode( array(
+		var mygun_auth = <?php echo wp_json_encode( array(
 			'ajax_url' => admin_url( 'admin-ajax.php' ),
 			'lang'     => mygun_get_lang(),
+			'i18n'     => function_exists( 'mygun_strings_for_js' ) ? mygun_strings_for_js() : array(),
 		)); ?>;
 	</script>
 	<?php
@@ -241,7 +256,7 @@ function mygun_ajax_login() {
 
 	// Verify nonce
 	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_login_nonce' ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Security check failed.', 'უსაფრთხოების შემოწმება ვერ მოხერხდა.', 'Проверка безопасности не пройдена.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.security_check_failed', $lang ) ) );
 	}
 
 	$username = sanitize_text_field( $_POST['username'] );
@@ -249,7 +264,7 @@ function mygun_ajax_login() {
 	$remember = isset( $_POST['remember'] ) && $_POST['remember'] == 1;
 
 	if ( empty( $username ) || empty( $password ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please fill in all fields.', 'გთხოვთ შეავსოთ ყველა ველი.', 'Пожалуйста, заполните все поля.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_fill_in_all_fields', $lang ) ) );
 	}
 
 	$creds = array(
@@ -261,10 +276,10 @@ function mygun_ajax_login() {
 	$user = wp_signon( $creds, false );
 
 	if ( is_wp_error( $user ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Invalid username or password.', 'არასწორი მომხმარებლის სახელი ან პაროლი.', 'Неверное имя пользователя или пароль.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.invalid_username_or_password', $lang ) ) );
 	}
 
-	wp_send_json_success( array( 'message' => mygun_lang_pick( $lang, 'Successfully logged in!', 'წარმატებით შეხვედით სისტემაში!', 'Вы успешно вошли в систему!' ) ) );
+	wp_send_json_success( array( 'message' => mygun_s_lang( 'messages.successfully_logged_in', $lang ) ) );
 }
 add_action( 'wp_ajax_nopriv_mygun_login', 'mygun_ajax_login' );
 add_action( 'wp_ajax_mygun_login', 'mygun_ajax_login' );
@@ -277,7 +292,7 @@ function mygun_ajax_register() {
 
 	// Verify nonce
 	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_register_nonce' ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Security check failed.', 'უსაფრთხოების შემოწმება ვერ მოხერხდა.', 'Проверка безопасности не пройдена.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.security_check_failed', $lang ) ) );
 	}
 
 	$username = sanitize_user( $_POST['username'] );
@@ -286,40 +301,40 @@ function mygun_ajax_register() {
 
 	// Validate
 	if ( empty( $username ) || empty( $email ) || empty( $password ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please fill in all fields.', 'გთხოვთ შეავსოთ ყველა ველი.', 'Пожалуйста, заполните все поля.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_fill_in_all_fields', $lang ) ) );
 	}
 
 	if ( strlen( $username ) < 3 ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Username must be at least 3 characters.', 'მომხმარებლის სახელი უნდა შეიცავდეს მინიმუმ 3 სიმბოლოს.', 'Имя пользователя должно содержать минимум 3 символа.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.username_must_be_at_least_3_characters', $lang ) ) );
 	}
 
 	if ( ! is_email( $email ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please enter a valid email address.', 'გთხოვთ შეიყვანოთ სწორი ელფოსტის მისამართი.', 'Пожалуйста, введите корректный адрес эл. почты.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_enter_a_valid_email_address', $lang ) ) );
 	}
 
 	if ( strlen( $password ) < 6 ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Password must be at least 6 characters.', 'პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს.', 'Пароль должен содержать минимум 6 символов.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.password_must_be_at_least_6_characters', $lang ) ) );
 	}
 
 	if ( username_exists( $username ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'This username is already taken.', 'ეს მომხმარებლის სახელი უკვე დაკავებულია.', 'Это имя пользователя уже занято.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.this_username_is_already_taken', $lang ) ) );
 	}
 
 	if ( email_exists( $email ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'This email is already registered.', 'ეს ელფოსტა უკვე რეგისტრირებულია.', 'Этот email уже зарегистрирован.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.this_email_is_already_registered', $lang ) ) );
 	}
 
 	$user_id = wp_create_user( $username, $password, $email );
 
 	if ( is_wp_error( $user_id ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Registration failed. Please try again later.', 'რეგისტრაცია ვერ მოხერხდა. სცადეთ მოგვიანებით.', 'Регистрация не удалась. Повторите попытку позже.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.registration_failed_please_try_again_later', $lang ) ) );
 	}
 
 	// Auto-login after registration
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id );
 
-	wp_send_json_success( array( 'message' => mygun_lang_pick( $lang, 'Registration completed successfully!', 'რეგისტრაცია წარმატებით დასრულდა!', 'Регистрация успешно завершена!' ) ) );
+	wp_send_json_success( array( 'message' => mygun_s_lang( 'messages.registration_completed_successfully', $lang ) ) );
 }
 add_action( 'wp_ajax_nopriv_mygun_register', 'mygun_ajax_register' );
 add_action( 'wp_ajax_mygun_register', 'mygun_ajax_register' );
@@ -417,47 +432,11 @@ function mygun_count_products_in_product_cat( $term_id, $include_children = true
 }
 
 /**
- * Register News Custom Post Type and Taxonomy.
+ * News runs on the core `post` type and the core `category` taxonomy.
+ * The old `news` CPT (and its `news_cat` taxonomy) is gone: its rewrite slug
+ * stole /news/ from the News page template and gave the generic archive.php
+ * fallback instead of the designed listing.
  */
-function mygun_register_news_cpt() {
-	register_post_type( 'news', array(
-		'labels' => array(
-			'name'               => 'News',
-			'singular_name'      => 'News',
-			'add_new'            => 'Add New',
-			'add_new_item'       => 'Add News',
-			'edit_item'          => 'Edit News',
-			'view_item'          => 'View News',
-			'all_items'          => 'All News',
-			'search_items'       => 'Search News',
-			'not_found'          => 'No news found',
-			'not_found_in_trash' => 'No news found in Trash',
-		),
-		'public'       => true,
-		'has_archive'  => true,
-		'rewrite'      => array( 'slug' => 'news' ),
-		'supports'     => array( 'title', 'editor', 'thumbnail', 'author', 'excerpt' ),
-		'menu_icon'    => 'dashicons-megaphone',
-		'show_in_rest' => true,
-	));
-
-	register_taxonomy( 'news_cat', 'news', array(
-		'labels' => array(
-			'name'          => 'News Categories',
-			'singular_name' => 'News Category',
-			'search_items'  => 'Search Categories',
-			'all_items'     => 'All Categories',
-			'parent_item'   => 'Parent Category',
-			'edit_item'     => 'Edit Category',
-			'add_new_item'  => 'Add New Category',
-		),
-		'hierarchical' => true,
-		'public'       => true,
-		'rewrite'      => array( 'slug' => 'news-category' ),
-		'show_in_rest' => true,
-	));
-}
-add_action( 'init', 'mygun_register_news_cpt' );
 
 /**
  * Register Video Gallery Custom Post Type.
@@ -563,158 +542,446 @@ add_image_size( 'product-thumb', 600, 600, true );
 add_image_size( 'product-gallery', 800, 800, true );
 
 /**
- * AJAX Add Product Handler.
+ * URL of the first page that uses a given page template.
+ *
+ * @param string $template Template path, e.g. 'templates/tpl-profile.php'.
+ * @return string Empty string when no page uses it.
+ */
+function mygun_page_url_by_template( $template ) {
+	$ids = get_posts( array(
+		'post_type'        => 'page',
+		'post_status'      => 'publish',
+		'posts_per_page'   => 1,
+		'fields'           => 'ids',
+		'meta_key'         => '_wp_page_template',
+		'meta_value'       => $template,
+		'lang'             => '', // all languages; the right translation is picked below
+		'suppress_filters' => false,
+	) );
+	if ( empty( $ids ) ) {
+		return '';
+	}
+	$id = (int) $ids[0];
+
+	// Polylang: use the translation in the current language.
+	if ( function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) && pll_current_language() ) {
+		$tr = pll_get_post( $id, pll_current_language() );
+		if ( $tr ) {
+			$id = (int) $tr;
+		}
+	}
+	return get_permalink( $id );
+}
+
+/**
+ * Whether a user may edit / hide / delete a product from the front end.
+ *
+ * Regular members have no WordPress edit rights, so ownership is checked on
+ * the post author. Admins can manage any product.
+ *
+ * @param int      $post_id Product ID.
+ * @param int|null $user_id Defaults to the current user.
+ * @return bool
+ */
+function mygun_user_can_manage_product( $post_id, $user_id = null ) {
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+	$post    = get_post( (int) $post_id );
+
+	if ( ! $user_id || ! $post || 'product' !== $post->post_type || 'trash' === $post->post_status ) {
+		return false;
+	}
+
+	return (int) $post->post_author === $user_id || user_can( $user_id, 'manage_options' );
+}
+
+/**
+ * Whether $_FILES[ $field ] is an uploaded image of at most 5 MB.
+ *
+ * @param string $field $_FILES key.
+ * @return bool
+ */
+function mygun_product_image_is_valid( $field ) {
+	if ( empty( $_FILES[ $field ] ) || UPLOAD_ERR_OK !== $_FILES[ $field ]['error'] ) {
+		return false;
+	}
+	if ( $_FILES[ $field ]['size'] > 5 * MB_IN_BYTES ) {
+		return false;
+	}
+	$check = wp_check_filetype_and_ext( $_FILES[ $field ]['tmp_name'], $_FILES[ $field ]['name'] );
+	return ! empty( $check['type'] ) && 0 === strpos( $check['type'], 'image/' );
+}
+
+/**
+ * Upload one file from $_FILES and attach it to a product.
+ *
+ * @param string $field   $_FILES key.
+ * @param int    $post_id Product ID.
+ * @return int Attachment ID, or 0 on failure.
+ */
+function mygun_product_upload_image( $field, $post_id ) {
+	if ( ! mygun_product_image_is_valid( $field ) ) {
+		return 0;
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+
+	$id = media_handle_upload( $field, $post_id );
+	if ( is_wp_error( $id ) ) {
+		return 0;
+	}
+	// Alt text = product name, so search engines and screen readers know what the photo shows.
+	update_post_meta( $id, '_wp_attachment_image_alt', sanitize_text_field( get_post_field( 'post_title', $post_id ) ) );
+	return (int) $id;
+}
+
+/**
+ * Delete an image only if it was uploaded for this product.
+ *
+ * @param int $attachment_id Attachment ID.
+ * @param int $post_id       Product ID.
+ */
+function mygun_product_delete_own_image( $attachment_id, $post_id ) {
+	$att = get_post( (int) $attachment_id );
+	if ( $att && 'attachment' === $att->post_type && (int) $att->post_parent === (int) $post_id ) {
+		wp_delete_attachment( $att->ID, true );
+	}
+}
+
+/**
+ * Set a single-term taxonomy from a posted slug, or clear it when empty.
+ *
+ * @param int    $post_id  Product ID.
+ * @param string $field    $_POST key.
+ * @param string $taxonomy Taxonomy name.
+ * @return WP_Term|null The assigned term.
+ */
+function mygun_product_set_term_from_post( $post_id, $field, $taxonomy ) {
+	if ( ! taxonomy_exists( $taxonomy ) ) {
+		return null;
+	}
+
+	$slug = isset( $_POST[ $field ] ) ? sanitize_title( wp_unslash( $_POST[ $field ] ) ) : '';
+	$term = $slug ? get_term_by( 'slug', $slug, $taxonomy ) : false;
+
+	if ( $term && ! is_wp_error( $term ) ) {
+		wp_set_object_terms( $post_id, array( (int) $term->term_id ), $taxonomy, false );
+		return $term;
+	}
+
+	wp_set_object_terms( $post_id, array(), $taxonomy, false );
+	return null;
+}
+
+/**
+ * AJAX: create a product, or update one the user owns (when product_id is sent).
  */
 function mygun_ajax_add_product() {
 	$lang = isset( $_POST['lang'] ) ? sanitize_text_field( $_POST['lang'] ) : 'ka';
 
 	if ( ! is_user_logged_in() ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'You must be logged in.', 'ავტორიზაცია აუცილებელია.', 'Необходимо войти в систему.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.you_must_be_logged_in', $lang ) ) );
 	}
 
 	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_add_product_nonce' ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Security check failed.', 'უსაფრთხოების შემოწმება ვერ მოხერხდა.', 'Проверка безопасности не пройдена.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.security_check_failed', $lang ) ) );
 	}
 
-	$title       = sanitize_text_field( $_POST['product_title'] );
-	$description = wp_kses_post( $_POST['product_description'] );
-	$price       = sanitize_text_field( $_POST['product_price'] );
+	$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+	$is_edit    = $product_id > 0;
+
+	if ( $is_edit && ! mygun_user_can_manage_product( $product_id ) ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.product_not_found_or_no_permission', $lang ) ) );
+	}
+
+	$title       = sanitize_text_field( wp_unslash( $_POST['product_title'] ?? '' ) );
+	$description = wp_kses_post( wp_unslash( $_POST['product_description'] ?? '' ) );
+	$price       = sanitize_text_field( wp_unslash( $_POST['product_price'] ?? '' ) );
 	$category    = isset( $_POST['product_category'] ) ? intval( $_POST['product_category'] ) : 0;
-	$phone       = sanitize_text_field( $_POST['product_phone'] ?? '' );
-	$condition   = sanitize_text_field( $_POST['product_condition'] ?? 'new' );
+	$phone       = sanitize_text_field( wp_unslash( $_POST['product_phone'] ?? '' ) );
+	$condition   = sanitize_text_field( wp_unslash( $_POST['product_condition'] ?? 'new' ) );
+	$condition   = in_array( $condition, array( 'new', 'used' ), true ) ? $condition : 'new';
 
 	// Validate
 	if ( empty( $title ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please enter a product name.', 'გთხოვთ შეიყვანოთ პროდუქტის სახელი.', 'Пожалуйста, введите название товара.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_enter_a_product_name', $lang ) ) );
 	}
-	if ( empty( $price ) || ! is_numeric( $price ) || floatval( $price ) < 0 ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please enter a valid price.', 'გთხოვთ შეიყვანოთ სწორი ფასი.', 'Пожалуйста, введите корректную цену.' ) ) );
+	if ( '' === $price || ! is_numeric( $price ) || floatval( $price ) < 0 ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_enter_a_valid_price', $lang ) ) );
+	}
+	if ( '' === trim( $phone ) ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_enter_a_phone_number', $lang ) ) );
 	}
 	if ( empty( $description ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please enter a description.', 'გთხოვთ შეიყვანოთ აღწერა.', 'Пожалуйста, введите описание.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_enter_a_description', $lang ) ) );
 	}
 
-	// Create product post
-	$post_data = array(
-		'post_title'   => $title,
-		'post_content' => $description,
-		'post_status'  => 'publish',
-		'post_type'    => 'product',
-		'post_author'  => get_current_user_id(),
-	);
-
-	$post_id = wp_insert_post( $post_data );
-
-	if ( is_wp_error( $post_id ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Failed to add product. Please try again.', 'პროდუქტის დამატება ვერ მოხერხდა. სცადეთ თავიდან.', 'Не удалось добавить товар. Попробуйте снова.' ) ) );
+	$has_new_main = ! empty( $_FILES['product_image'] ) && UPLOAD_ERR_NO_FILE !== $_FILES['product_image']['error'];
+	if ( $has_new_main && ! mygun_product_image_is_valid( 'product_image' ) ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'js.image_must_be_less_than_5mb', $lang ) ) );
+	}
+	if ( ! $has_new_main && ( ! $is_edit || ! has_post_thumbnail( $product_id ) ) ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'js.please_upload_a_main_image', $lang ) ) );
 	}
 
-	// Save meta fields
+	if ( $is_edit ) {
+		$post_id = wp_update_post( array(
+			'ID'           => $product_id,
+			'post_title'   => $title,
+			'post_content' => $description,
+		), true );
+	} else {
+		$post_id = wp_insert_post( array(
+			'post_title'   => $title,
+			'post_content' => $description,
+			'post_status'  => 'publish',
+			'post_type'    => 'product',
+			'post_author'  => get_current_user_id(),
+		), true );
+	}
+
+	if ( is_wp_error( $post_id ) || ! $post_id ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.failed_to_add_product_please_try_again', $lang ) ) );
+	}
+
+	// Meta fields
 	update_post_meta( $post_id, '_product_price', floatval( $price ) );
 	update_post_meta( $post_id, '_product_phone', $phone );
 	update_post_meta( $post_id, '_product_condition', $condition );
 
-	// Set category
-	if ( $category > 0 ) {
-		wp_set_object_terms( $post_id, $category, 'product_cat' );
+	// Category
+	$cat_term = $category > 0 ? get_term( $category, 'product_cat' ) : null;
+	if ( $cat_term && ! is_wp_error( $cat_term ) ) {
+		wp_set_object_terms( $post_id, array( (int) $cat_term->term_id ), 'product_cat' );
+	} elseif ( $is_edit ) {
+		wp_set_object_terms( $post_id, array(), 'product_cat' );
 	}
 
+	// Spec taxonomies
+	$loc_term       = mygun_product_set_term_from_post( $post_id, 'mygun_location', 'mygun_location' );
 	$location_label = '';
-	$loc_slug       = isset( $_POST['mygun_location'] ) ? sanitize_title( wp_unslash( $_POST['mygun_location'] ) ) : '';
-	if ( $loc_slug && taxonomy_exists( 'mygun_location' ) && term_exists( $loc_slug, 'mygun_location' ) ) {
-		wp_set_object_terms( $post_id, array( $loc_slug ), 'mygun_location', false );
-		$t = get_term_by( 'slug', $loc_slug, 'mygun_location' );
-		if ( $t && ! is_wp_error( $t ) ) {
-			$location_label = function_exists( 'mygun_product_spec_term_label' ) ? mygun_product_spec_term_label( $t, $lang === 'en' ? 'en' : 'ka' ) : $t->name;
-		}
-	} elseif ( ! empty( $_POST['product_location'] ) ) {
-		$location_label = sanitize_text_field( wp_unslash( $_POST['product_location'] ) );
+	if ( $loc_term ) {
+		$location_label = function_exists( 'mygun_product_spec_term_label' ) ? mygun_product_spec_term_label( $loc_term, 'en' === $lang ? 'en' : 'ka' ) : $loc_term->name;
 	}
 	update_post_meta( $post_id, '_product_location', $location_label );
 
-	$caliber_slug = isset( $_POST['mygun_caliber'] ) ? sanitize_title( wp_unslash( $_POST['mygun_caliber'] ) ) : '';
-	if ( $caliber_slug && taxonomy_exists( 'mygun_caliber' ) && term_exists( $caliber_slug, 'mygun_caliber' ) ) {
-		wp_set_object_terms( $post_id, array( $caliber_slug ), 'mygun_caliber', false );
-	}
-
-	$firearm_slug = isset( $_POST['mygun_firearm_type'] ) ? sanitize_title( wp_unslash( $_POST['mygun_firearm_type'] ) ) : '';
-	if ( $firearm_slug && taxonomy_exists( 'mygun_firearm_type' ) && term_exists( $firearm_slug, 'mygun_firearm_type' ) ) {
-		wp_set_object_terms( $post_id, array( $firearm_slug ), 'mygun_firearm_type', false );
-	}
+	mygun_product_set_term_from_post( $post_id, 'mygun_caliber', 'mygun_caliber' );
+	mygun_product_set_term_from_post( $post_id, 'mygun_firearm_type', 'mygun_firearm_type' );
+	mygun_product_set_term_from_post( $post_id, 'mygun_body', 'mygun_body' );
 
 	$stock_inc = isset( $_POST['mygun_stock_included'] ) ? sanitize_text_field( wp_unslash( $_POST['mygun_stock_included'] ) ) : '';
 	if ( in_array( $stock_inc, array( '', 'yes', 'no' ), true ) ) {
 		update_post_meta( $post_id, '_mygun_stock_included', $stock_inc );
 	}
 
-	$body_slug = isset( $_POST['mygun_body'] ) ? sanitize_title( wp_unslash( $_POST['mygun_body'] ) ) : '';
-	if ( $body_slug && taxonomy_exists( 'mygun_body' ) && term_exists( $body_slug, 'mygun_body' ) ) {
-		wp_set_object_terms( $post_id, array( $body_slug ), 'mygun_body', false );
-	}
-
 	$len_mm = isset( $_POST['mygun_length_mm'] ) ? sanitize_text_field( wp_unslash( $_POST['mygun_length_mm'] ) ) : '';
-	$len_mm = $len_mm === '' ? '' : max( 0, (int) $len_mm );
+	$len_mm = '' === $len_mm ? '' : max( 0, (int) $len_mm );
 	update_post_meta( $post_id, '_mygun_length_mm', $len_mm );
 
 	$w_g = isset( $_POST['mygun_weight_g'] ) ? sanitize_text_field( wp_unslash( $_POST['mygun_weight_g'] ) ) : '';
-	$w_g = $w_g === '' ? '' : max( 0, (int) $w_g );
+	$w_g = '' === $w_g ? '' : max( 0, (int) $w_g );
 	update_post_meta( $post_id, '_mygun_weight_g', $w_g );
 
 	$mfc = isset( $_POST['mygun_manufacturer_country'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['mygun_manufacturer_country'] ) ) ) : '';
-	if ( $mfc !== '' && function_exists( 'mygun_manufacturer_country_is_valid_slug' ) && mygun_manufacturer_country_is_valid_slug( $mfc ) ) {
+	if ( '' !== $mfc && function_exists( 'mygun_manufacturer_country_is_valid_slug' ) && mygun_manufacturer_country_is_valid_slug( $mfc ) ) {
 		update_post_meta( $post_id, '_mygun_manufacturer_country', $mfc );
+	} elseif ( '' === $mfc ) {
+		delete_post_meta( $post_id, '_mygun_manufacturer_country' );
 	}
 
-	// Handle featured image
-	if ( ! empty( $_FILES['product_image'] ) && $_FILES['product_image']['error'] === UPLOAD_ERR_OK ) {
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-
-		$attachment_id = media_handle_upload( 'product_image', $post_id );
-		if ( ! is_wp_error( $attachment_id ) ) {
-			set_post_thumbnail( $post_id, $attachment_id );
+	// Main image: a new upload replaces the old one.
+	if ( $has_new_main ) {
+		$old_thumb = (int) get_post_thumbnail_id( $post_id );
+		$new_thumb = mygun_product_upload_image( 'product_image', $post_id );
+		if ( $new_thumb ) {
+			set_post_thumbnail( $post_id, $new_thumb );
+			if ( $old_thumb && $old_thumb !== $new_thumb ) {
+				mygun_product_delete_own_image( $old_thumb, $post_id );
+			}
+		} elseif ( ! $old_thumb ) {
+			wp_send_json_error( array( 'message' => mygun_s_lang( 'js.please_upload_a_main_image', $lang ) ) );
 		}
 	}
 
-	// Handle gallery images
-	if ( ! empty( $_FILES['product_gallery'] ) ) {
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
+	// Gallery: keep the existing images the user did not remove, then add new uploads (max 5).
+	$max_gallery = 5;
+	$old_gallery = array_filter( array_map( 'absint', explode( ',', (string) get_post_meta( $post_id, '_product_gallery', true ) ) ) );
+	$gallery_ids = array();
 
-		$gallery_ids = array();
-		$files       = $_FILES['product_gallery'];
+	if ( $is_edit ) {
+		$keep        = isset( $_POST['keep_gallery'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['keep_gallery'] ) ) ) ) : array();
+		$gallery_ids = array_values( array_intersect( $old_gallery, $keep ) );
+		foreach ( array_diff( $old_gallery, $gallery_ids ) as $removed_id ) {
+			mygun_product_delete_own_image( $removed_id, $post_id );
+		}
+	}
 
-		if ( is_array( $files['name'] ) ) {
-			for ( $i = 0; $i < count( $files['name'] ); $i++ ) {
-				if ( $files['error'][ $i ] !== UPLOAD_ERR_OK ) continue;
-
-				$_FILES['product_gallery_single'] = array(
-					'name'     => $files['name'][ $i ],
-					'type'     => $files['type'][ $i ],
-					'tmp_name' => $files['tmp_name'][ $i ],
-					'error'    => $files['error'][ $i ],
-					'size'     => $files['size'][ $i ],
-				);
-
-				$gal_id = media_handle_upload( 'product_gallery_single', $post_id );
-				if ( ! is_wp_error( $gal_id ) ) {
-					$gallery_ids[] = $gal_id;
-				}
+	if ( ! empty( $_FILES['product_gallery'] ) && is_array( $_FILES['product_gallery']['name'] ) ) {
+		$files = $_FILES['product_gallery'];
+		$count = count( $files['name'] );
+		for ( $i = 0; $i < $count && count( $gallery_ids ) < $max_gallery; $i++ ) {
+			if ( UPLOAD_ERR_OK !== $files['error'][ $i ] ) {
+				continue;
+			}
+			$_FILES['product_gallery_single'] = array(
+				'name'     => $files['name'][ $i ],
+				'type'     => $files['type'][ $i ],
+				'tmp_name' => $files['tmp_name'][ $i ],
+				'error'    => $files['error'][ $i ],
+				'size'     => $files['size'][ $i ],
+			);
+			$gal_id = mygun_product_upload_image( 'product_gallery_single', $post_id );
+			if ( $gal_id ) {
+				$gallery_ids[] = $gal_id;
 			}
 		}
-
-		if ( ! empty( $gallery_ids ) ) {
-			update_post_meta( $post_id, '_product_gallery', implode( ',', $gallery_ids ) );
-		}
 	}
 
+	if ( ! empty( $gallery_ids ) ) {
+		update_post_meta( $post_id, '_product_gallery', implode( ',', $gallery_ids ) );
+	} else {
+		delete_post_meta( $post_id, '_product_gallery' );
+	}
+
+	if ( function_exists( 'wc_format_decimal' ) ) {
+		mygun_product_sync_to_wc( $post_id );
+	}
+
+	$listings_url = mygun_page_url_by_template( 'templates/tpl-my-products.php' );
+
 	wp_send_json_success( array(
-		'message' => mygun_lang_pick( $lang, 'Product added successfully! It will be visible after approval.', 'პროდუქტი წარმატებით დაემატა! ის ხილული გახდება დამტკიცების შემდეგ.', 'Товар успешно добавлен! Он появится после проверки.' ),
-	));
+		'message'  => $is_edit
+			? mygun_s_lang( 'messages.product_updated_successfully', $lang )
+			: mygun_s_lang( 'messages.product_added_successfully_it_will_be_visibl', $lang ),
+		'redirect' => $listings_url,
+	) );
 }
 add_action( 'wp_ajax_mygun_add_product', 'mygun_ajax_add_product' );
+
+/*
+ * Price & gallery sync between the theme and the WooCommerce admin.
+ *
+ * The front end reads `_product_price` / `_product_gallery`, while the
+ * WooCommerce edit screen edits `_regular_price` / `_price` / `_product_image_gallery`.
+ * Keep both sets equal so editing in either place shows on the site.
+ */
+
+/**
+ * Copy theme price/gallery into the WooCommerce fields.
+ *
+ * @param int $post_id Product ID.
+ */
+function mygun_product_sync_to_wc( $post_id ) {
+	$price = get_post_meta( $post_id, '_product_price', true );
+	if ( '' !== $price && null !== $price ) {
+		update_post_meta( $post_id, '_regular_price', wc_format_decimal( $price ) );
+		update_post_meta( $post_id, '_price', wc_format_decimal( $price ) );
+	}
+	update_post_meta( $post_id, '_product_image_gallery', (string) get_post_meta( $post_id, '_product_gallery', true ) );
+}
+
+/**
+ * Opening a product in the admin: fill empty WooCommerce fields from the theme fields.
+ *
+ * @param WP_Post $post Product being edited.
+ */
+function mygun_product_prefill_wc_fields( $post ) {
+	if ( ! function_exists( 'wc_format_decimal' ) ) {
+		return;
+	}
+	$id = $post->ID;
+	if ( '' === (string) get_post_meta( $id, '_regular_price', true ) && '' !== (string) get_post_meta( $id, '_product_price', true ) ) {
+		update_post_meta( $id, '_regular_price', wc_format_decimal( get_post_meta( $id, '_product_price', true ) ) );
+		update_post_meta( $id, '_price', wc_format_decimal( get_post_meta( $id, '_product_price', true ) ) );
+	}
+	if ( '' === (string) get_post_meta( $id, '_product_image_gallery', true ) && '' !== (string) get_post_meta( $id, '_product_gallery', true ) ) {
+		update_post_meta( $id, '_product_image_gallery', get_post_meta( $id, '_product_gallery', true ) );
+	}
+}
+add_action( 'add_meta_boxes_product', 'mygun_product_prefill_wc_fields' );
+
+/**
+ * Saving in the admin (after WooCommerce saved its fields): copy them back to the theme fields.
+ *
+ * @param int $post_id Product ID.
+ */
+function mygun_product_sync_from_wc( $post_id ) {
+	$price = get_post_meta( $post_id, '_price', true );
+	if ( '' !== (string) $price ) {
+		update_post_meta( $post_id, '_product_price', floatval( $price ) );
+	}
+	if ( isset( $_POST['product_image_gallery'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- WooCommerce verified the save.
+		$ids = array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['product_image_gallery'] ) ) ) ) );
+		if ( $ids ) {
+			update_post_meta( $post_id, '_product_gallery', implode( ',', $ids ) );
+		} else {
+			delete_post_meta( $post_id, '_product_gallery' );
+		}
+	}
+}
+add_action( 'woocommerce_process_product_meta', 'mygun_product_sync_from_wc', 20 );
+
+/**
+ * AJAX: hide, show or delete one of the current user's products.
+ *
+ * Hiding moves a published product to draft and marks it, so "show" can only
+ * re-publish products the user hid themselves (not ones an admin unpublished).
+ */
+function mygun_ajax_product_action() {
+	$lang = isset( $_POST['lang'] ) ? sanitize_text_field( $_POST['lang'] ) : 'ka';
+
+	if ( ! is_user_logged_in() ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.you_must_be_logged_in', $lang ) ) );
+	}
+
+	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_my_products_nonce' ) ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.security_check_failed', $lang ) ) );
+	}
+
+	$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+	$task       = isset( $_POST['task'] ) ? sanitize_key( $_POST['task'] ) : '';
+
+	if ( ! mygun_user_can_manage_product( $product_id ) ) {
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.product_not_found_or_no_permission', $lang ) ) );
+	}
+
+	$status = get_post_status( $product_id );
+
+	switch ( $task ) {
+		case 'delete':
+			if ( ! wp_trash_post( $product_id ) ) {
+				break;
+			}
+			wp_send_json_success( array( 'message' => mygun_s_lang( 'messages.product_deleted', $lang ) ) );
+
+		case 'hide':
+			if ( 'publish' !== $status ) {
+				break;
+			}
+			update_post_meta( $product_id, '_mygun_user_hidden', 1 );
+			wp_update_post( array( 'ID' => $product_id, 'post_status' => 'draft' ) );
+			wp_send_json_success( array(
+				'message' => mygun_s_lang( 'messages.product_hidden', $lang ),
+				'status'  => 'hidden',
+			) );
+
+		case 'show':
+			if ( 'draft' !== $status || ! get_post_meta( $product_id, '_mygun_user_hidden', true ) ) {
+				break;
+			}
+			delete_post_meta( $product_id, '_mygun_user_hidden' );
+			wp_update_post( array( 'ID' => $product_id, 'post_status' => 'publish' ) );
+			wp_send_json_success( array(
+				'message' => mygun_s_lang( 'messages.product_visible', $lang ),
+				'status'  => 'publish',
+				'url'     => get_permalink( $product_id ),
+			) );
+	}
+
+	wp_send_json_error( array( 'message' => mygun_s_lang( 'js.something_went_wrong_please_try_again_later', $lang ) ) );
+}
+add_action( 'wp_ajax_mygun_product_action', 'mygun_ajax_product_action' );
 
 /**
  * AJAX Update Profile Handler.
@@ -723,11 +990,11 @@ function mygun_ajax_update_profile() {
 	$lang = isset( $_POST['lang'] ) ? sanitize_text_field( $_POST['lang'] ) : 'ka';
 
 	if ( ! is_user_logged_in() ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'You must be logged in.', 'ავტორიზაცია აუცილებელია.', 'Необходимо войти в систему.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.you_must_be_logged_in', $lang ) ) );
 	}
 
 	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_update_profile_nonce' ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Security check failed.', 'უსაფრთხოების შემოწმება ვერ მოხერხდა.', 'Проверка безопасности не пройдена.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.security_check_failed', $lang ) ) );
 	}
 
 	$user_id      = get_current_user_id();
@@ -736,7 +1003,7 @@ function mygun_ajax_update_profile() {
 	$bio          = sanitize_textarea_field( $_POST['bio'] ?? '' );
 
 	if ( empty( $display_name ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please enter a display name.', 'გთხოვთ შეიყვანოთ სახელი.', 'Пожалуйста, введите отображаемое имя.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_enter_a_display_name', $lang ) ) );
 	}
 
 	$result = wp_update_user( array(
@@ -746,12 +1013,12 @@ function mygun_ajax_update_profile() {
 	));
 
 	if ( is_wp_error( $result ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Failed to update profile.', 'პროფილის განახლება ვერ მოხერხდა.', 'Не удалось обновить профиль.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.failed_to_update_profile', $lang ) ) );
 	}
 
 	update_user_meta( $user_id, '_user_phone', $phone );
 
-	wp_send_json_success( array( 'message' => mygun_lang_pick( $lang, 'Profile updated successfully!', 'პროფილი წარმატებით განახლდა!', 'Профиль успешно обновлён!' ) ) );
+	wp_send_json_success( array( 'message' => mygun_s_lang( 'messages.profile_updated_successfully', $lang ) ) );
 }
 add_action( 'wp_ajax_mygun_update_profile', 'mygun_ajax_update_profile' );
 
@@ -762,11 +1029,11 @@ function mygun_ajax_change_password() {
 	$lang = isset( $_POST['lang'] ) ? sanitize_text_field( $_POST['lang'] ) : 'ka';
 
 	if ( ! is_user_logged_in() ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'You must be logged in.', 'ავტორიზაცია აუცილებელია.', 'Необходимо войти в систему.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.you_must_be_logged_in', $lang ) ) );
 	}
 
 	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_change_password_nonce' ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Security check failed.', 'უსაფრთხოების შემოწმება ვერ მოხერხდა.', 'Проверка безопасности не пройдена.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.security_check_failed', $lang ) ) );
 	}
 
 	$user         = wp_get_current_user();
@@ -774,15 +1041,15 @@ function mygun_ajax_change_password() {
 	$new_pass     = $_POST['new_password'];
 
 	if ( empty( $current_pass ) || empty( $new_pass ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Please fill in all fields.', 'გთხოვთ შეავსოთ ყველა ველი.', 'Пожалуйста, заполните все поля.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.please_fill_in_all_fields', $lang ) ) );
 	}
 
 	if ( ! wp_check_password( $current_pass, $user->user_pass, $user->ID ) ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'Current password is incorrect.', 'მიმდინარე პაროლი არასწორია.', 'Текущий пароль неверен.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.current_password_is_incorrect', $lang ) ) );
 	}
 
 	if ( strlen( $new_pass ) < 6 ) {
-		wp_send_json_error( array( 'message' => mygun_lang_pick( $lang, 'New password must be at least 6 characters.', 'ახალი პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს.', 'Новый пароль должен содержать минимум 6 символов.' ) ) );
+		wp_send_json_error( array( 'message' => mygun_s_lang( 'messages.new_password_must_be_at_least_6_characters', $lang ) ) );
 	}
 
 	wp_set_password( $new_pass, $user->ID );
@@ -791,7 +1058,7 @@ function mygun_ajax_change_password() {
 	wp_set_current_user( $user->ID );
 	wp_set_auth_cookie( $user->ID );
 
-	wp_send_json_success( array( 'message' => mygun_lang_pick( $lang, 'Password changed successfully!', 'პაროლი წარმატებით შეიცვალა!', 'Пароль успешно изменён!' ) ) );
+	wp_send_json_success( array( 'message' => mygun_s_lang( 'messages.password_changed_successfully', $lang ) ) );
 }
 add_action( 'wp_ajax_mygun_change_password', 'mygun_ajax_change_password' );
 
@@ -803,7 +1070,7 @@ function mygun_ajax_contact_form() {
 
 	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'mygun_contact_nonce' ) ) {
 		wp_send_json_error( array(
-			'message' => mygun_lang_pick( $lang, 'Security check failed.', 'უსაფრთხოების შემოწმება ვერ მოხერხდა.', 'Проверка безопасности не пройдена.' ),
+			'message' => mygun_s_lang( 'messages.security_check_failed', $lang ),
 		) );
 	}
 
@@ -814,18 +1081,18 @@ function mygun_ajax_contact_form() {
 
 	if ( '' === $full_name || '' === $email || '' === $message ) {
 		wp_send_json_error( array(
-			'message' => mygun_lang_pick( $lang, 'Please fill in all required fields.', 'გთხოვთ შეავსოთ ყველა აუცილებელი ველი.', 'Пожалуйста, заполните все обязательные поля.' ),
+			'message' => mygun_s_lang( 'messages.please_fill_in_all_required_fields', $lang ),
 		) );
 	}
 
 	if ( ! is_email( $email ) ) {
 		wp_send_json_error( array(
-			'message' => mygun_lang_pick( $lang, 'Please enter a valid email address.', 'გთხოვთ შეიყვანოთ სწორი ელფოსტის მისამართი.', 'Пожалуйста, введите корректный адрес эл. почты.' ),
+			'message' => mygun_s_lang( 'messages.please_enter_a_valid_email_address', $lang ),
 		) );
 	}
 
-	$to          = 'gegagagua@gmail.com';
-	$mail_subject = $subject ? $subject : ( mygun_lang_pick( $lang, 'New contact message from website', 'ახალი კონტაქტის შეტყობინება საიტიდან', 'Новое сообщение с сайта' ) );
+	$to          = mygun_contact_form_recipient();
+	$mail_subject = $subject ? $subject : ( mygun_s_lang( 'messages.new_contact_message_from_website', $lang ) );
 	$mail_body    = "Name: {$full_name}\n";
 	$mail_body   .= "Email: {$email}\n";
 	$mail_body   .= "Subject: {$subject}\n\n";
@@ -840,15 +1107,43 @@ function mygun_ajax_contact_form() {
 
 	if ( ! $sent ) {
 		wp_send_json_error( array(
-			'message' => mygun_lang_pick( $lang, 'Failed to send message. Please try again later.', 'შეტყობინების გაგზავნა ვერ მოხერხდა. სცადეთ მოგვიანებით.', 'Не удалось отправить сообщение. Повторите попытку позже.' ),
+			'message' => mygun_s_lang( 'messages.failed_to_send_message_please_try_again_late', $lang ),
 		) );
 	}
 
 	wp_send_json_success( array(
-		'message' => mygun_lang_pick( $lang, 'Your message has been sent successfully!', 'თქვენი შეტყობინება წარმატებით გაიგზავნა!', 'Ваше сообщение успешно отправлено!' ),
+		'message' => mygun_s_lang( 'messages.your_message_has_been_sent_successfully', $lang ),
 	) );
 }
 add_action( 'wp_ajax_nopriv_mygun_contact_form', 'mygun_ajax_contact_form' );
+
+/**
+ * Product view counter. Called from single-product.php via AJAX so it still
+ * counts when the page itself is served from cache. Returns the current total.
+ */
+function mygun_ajax_product_view() {
+	$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+	if ( ! $product_id || 'product' !== get_post_type( $product_id ) || 'publish' !== get_post_status( $product_id ) ) {
+		wp_send_json_error();
+	}
+	$views = (int) get_post_meta( $product_id, '_mygun_views', true );
+
+	$should_count = ! empty( $_POST['count'] ) && '1' === $_POST['count'];
+	// Don't count the seller viewing their own product.
+	if ( is_user_logged_in() && (int) get_post_field( 'post_author', $product_id ) === get_current_user_id() ) {
+		$should_count = false;
+	}
+	if ( $should_count ) {
+		$views++;
+		update_post_meta( $product_id, '_mygun_views', $views );
+	}
+	wp_send_json_success( array(
+		'views'           => $views,
+		'views_formatted' => number_format_i18n( $views ),
+	) );
+}
+add_action( 'wp_ajax_mygun_product_view', 'mygun_ajax_product_view' );
+add_action( 'wp_ajax_nopriv_mygun_product_view', 'mygun_ajax_product_view' );
 add_action( 'wp_ajax_mygun_contact_form', 'mygun_ajax_contact_form' );
 
 /**
@@ -888,9 +1183,17 @@ function mygun_render_merged_description_tab() {
 require get_template_directory() . '/inc/mygun-theme-options.php';
 
 /**
+ * UI string catalogue (every fixed label, in every language, stored in the DB).
+ */
+require get_template_directory() . '/inc/mygun-strings.php';
+
+/**
  * Implement the Custom Header feature.
  */
 require get_template_directory() . '/inc/mygun-product-spec.php';
+require get_template_directory() . '/inc/mygun-product-i18n.php';
+require get_template_directory() . '/inc/mygun-favorites.php';
+require get_template_directory() . '/inc/mygun-seo.php';
 require get_template_directory() . '/inc/custom-header.php';
 
 /**
@@ -976,15 +1279,6 @@ function mygun_youtube_channels() {
 			}
 			$handles[] = ltrim( $line, '@' );
 		}
-	}
-
-	if ( empty( $handles ) ) {
-		$handles = array(
-			'adventureslifegeo',
-			'იარაღისგანხილვაზურაკვანჭახაძე',
-			'SSBBMarket',
-			'Practical-shooting',
-		);
 	}
 
 	return apply_filters( 'mygun_youtube_channels', $handles );
@@ -1221,8 +1515,156 @@ function mygun_youtube_clear_cache() {
 		for ( $n = 1; $n <= 50; $n++ ) {
 			delete_transient( 'mygun_yt_' . md5( $handle . '|' . $n ) );
 			delete_transient( 'mygun_yt_v2_' . md5( $handle . '|' . $n ) );
+			delete_transient( 'mygun_ytrss_' . md5( $handle . '|' . $n ) );
 		}
 	}
+}
+
+/* ------------------------------------------------------------------
+ * Keyless YouTube fetch via public RSS feeds (no API key needed).
+ * ---------------------------------------------------------------- */
+
+/**
+ * Resolve a channel handle (or ID / URL fragment) to its UC... channel ID.
+ * Handles are resolved by reading the channel page's canonical link and
+ * remembered permanently in an option (IDs never change).
+ */
+function mygun_youtube_channel_id( $handle ) {
+	$handle = ltrim( trim( (string) $handle ), '@' );
+	if ( preg_match( '/^UC[A-Za-z0-9_-]{22}$/', $handle ) ) {
+		return $handle;
+	}
+
+	$map = get_option( 'mygun_youtube_channel_ids', array() );
+	if ( ! is_array( $map ) ) {
+		$map = array();
+	}
+	if ( ! empty( $map[ $handle ] ) ) {
+		return $map[ $handle ];
+	}
+
+	// Avoid hammering YouTube when a handle can't be resolved.
+	$fail_key = 'mygun_ytid_fail_' . md5( $handle );
+	if ( get_transient( $fail_key ) ) {
+		return '';
+	}
+
+	$resp = wp_remote_get(
+		'https://www.youtube.com/@' . rawurlencode( $handle ),
+		array(
+			'timeout'    => 15,
+			'user-agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+			// Skip the EU cookie-consent interstitial.
+			'headers'    => array(
+				'Accept-Language' => 'en',
+				'Cookie'          => 'SOCS=CAI; CONSENT=YES+1',
+			),
+		)
+	);
+	$html = is_wp_error( $resp ) ? '' : wp_remote_retrieve_body( $resp );
+
+	if ( $html && (
+		preg_match( '#<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[A-Za-z0-9_-]{22})"#', $html, $m )
+		|| preg_match( '#"externalId":"(UC[A-Za-z0-9_-]{22})"#', $html, $m )
+	) ) {
+		$map[ $handle ] = $m[1];
+		update_option( 'mygun_youtube_channel_ids', $map, false );
+		return $m[1];
+	}
+
+	set_transient( $fail_key, 1, HOUR_IN_SECONDS );
+	return '';
+}
+
+/**
+ * Parse a YouTube Atom feed into video arrays. Skips Shorts.
+ */
+function mygun_youtube_parse_feed( $xml_body, $max ) {
+	$out = array();
+	if ( ! $xml_body || ! function_exists( 'simplexml_load_string' ) ) {
+		return $out;
+	}
+
+	$prev = libxml_use_internal_errors( true );
+	$xml  = simplexml_load_string( $xml_body );
+	libxml_use_internal_errors( $prev );
+	if ( ! $xml ) {
+		return $out;
+	}
+
+	foreach ( $xml->entry as $entry ) {
+		$yt    = $entry->children( 'http://www.youtube.com/xml/schemas/2015' );
+		$media = $entry->children( 'http://search.yahoo.com/mrss/' );
+		$id    = (string) $yt->videoId;
+		$link  = isset( $entry->link ) ? (string) $entry->link['href'] : '';
+		if ( ! $id || false !== strpos( $link, '/shorts/' ) ) {
+			continue;
+		}
+
+		$out[] = array(
+			'id'            => $id,
+			'title'         => (string) $entry->title,
+			'description'   => isset( $media->group ) ? (string) $media->group->description : '',
+			'published'     => (string) $entry->published,
+			'thumb'         => 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg',
+			'channel_title' => isset( $entry->author->name ) ? (string) $entry->author->name : '',
+		);
+		if ( count( $out ) >= $max ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Latest $per_channel long-form videos (no Shorts) from every configured
+ * channel, via RSS. Cached per channel for 3 hours (20 min when empty).
+ */
+function mygun_get_youtube_feed_videos( $per_channel = 5 ) {
+	$per_channel = max( 1, min( 15, (int) $per_channel ) );
+	$all         = array();
+
+	foreach ( mygun_youtube_channels() as $handle ) {
+		$cache_key = 'mygun_ytrss_' . md5( $handle . '|' . $per_channel );
+		$videos    = get_transient( $cache_key );
+
+		if ( false === $videos ) {
+			$videos = array();
+			$cid    = mygun_youtube_channel_id( $handle );
+
+			if ( $cid ) {
+				// UULF... = the channel's long-form uploads (excludes Shorts).
+				$feeds = array(
+					'https://www.youtube.com/feeds/videos.xml?playlist_id=UULF' . substr( $cid, 2 ),
+					'https://www.youtube.com/feeds/videos.xml?channel_id=' . $cid,
+				);
+				foreach ( $feeds as $feed ) {
+					$resp = wp_remote_get( $feed, array( 'timeout' => 15 ) );
+					if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
+						continue;
+					}
+					$videos = mygun_youtube_parse_feed( wp_remote_retrieve_body( $resp ), $per_channel );
+					if ( $videos ) {
+						break;
+					}
+				}
+			}
+
+			foreach ( $videos as &$v ) {
+				$v['channel_handle'] = $handle;
+				if ( '' === $v['channel_title'] ) {
+					$v['channel_title'] = $handle;
+				}
+			}
+			unset( $v );
+
+			set_transient( $cache_key, $videos, $videos ? 3 * HOUR_IN_SECONDS : 20 * MINUTE_IN_SECONDS );
+		}
+
+		$all = array_merge( $all, $videos );
+	}
+
+	return $all;
 }
 
 /**
@@ -1252,7 +1694,9 @@ function mygun_render_videos_section() {
 		return $lang === 'en' ? $en : $ka;
 	};
 
-	$videos = function_exists( 'mygun_get_youtube_videos' ) ? mygun_get_youtube_videos( 30 ) : array();
+	// Latest 5 long videos from each channel, in random order on every load.
+	$videos = mygun_get_youtube_feed_videos( 5 );
+	shuffle( $videos );
 
 	$channels = array();
 	foreach ( $videos as $v ) {
@@ -1260,15 +1704,11 @@ function mygun_render_videos_section() {
 			$channels[ $v['channel_handle'] ] = $v['channel_title'];
 		}
 	}
-	$has_api_key = function_exists( 'mygun_youtube_api_key' ) && mygun_youtube_api_key();
 
 	if ( empty( $videos ) ) :
 		?>
 		<div class="mygun-videos-empty">
-			<p><?php echo esc_html( mygun_t( 'No videos available right now.', 'ვიდეოები ამჟამად მიუწვდომელია.', 'Видео пока недоступны.' ) ); ?></p>
-			<?php if ( current_user_can( 'manage_options' ) && ! $has_api_key ) : ?>
-				<p><em><?php echo esc_html( mygun_t( 'Set the YouTube API key under Settings → YouTube Videos.', 'დააყენეთ YouTube API გასაღები აქ: Settings → YouTube Videos.', 'Задайте ключ YouTube API в разделе Настройки → YouTube Videos.' ) ); ?></em></p>
-			<?php endif; ?>
+			<p><?php echo esc_html( mygun_s( 'messages.no_videos_available_right_now' ) ); ?></p>
 		</div>
 		<?php
 		return;
@@ -1276,10 +1716,10 @@ function mygun_render_videos_section() {
 	?>
 	<div class="mygun-videos-controls">
 		<div class="mygun-videos-search">
-			<input type="text" id="mygunVideoSearch" placeholder="<?php echo esc_attr( mygun_t( 'Search videos...', 'ძებნა ვიდეოებში...', 'Поиск видео...' ) ); ?>" />
+			<input type="text" id="mygunVideoSearch" placeholder="<?php echo esc_attr( mygun_s( 'messages.search_videos' ) ); ?>" />
 		</div>
 		<div class="mygun-videos-filters">
-			<button type="button" class="mygun-video-filter active" data-channel="all"><?php echo esc_html( mygun_t( 'All', 'ყველა', 'Все' ) ); ?></button>
+			<button type="button" class="mygun-video-filter active" data-channel="all"><?php echo esc_html( mygun_s( 'common.all' ) ); ?></button>
 			<?php foreach ( $channels as $handle => $title ) : ?>
 				<button type="button" class="mygun-video-filter" data-channel="<?php echo esc_attr( $handle ); ?>"><?php echo esc_html( $title ); ?></button>
 			<?php endforeach; ?>
@@ -1294,7 +1734,7 @@ function mygun_render_videos_section() {
 			?>
 			<div class="col-md-4 col-sm-6 mygun-video-col" data-channel="<?php echo esc_attr( $v['channel_handle'] ); ?>" data-search="<?php echo esc_attr( $search_blob ); ?>">
 				<article class="mygun-video-card">
-					<div class="mygun-video-thumb" data-video-id="<?php echo esc_attr( $v['id'] ); ?>">
+					<div class="mygun-video-thumb" data-video-id="<?php echo esc_attr( $v['id'] ); ?>" data-title="<?php echo esc_attr( $v['title'] ); ?>" data-channel-title="<?php echo esc_attr( $v['channel_title'] ); ?>" data-thumb="<?php echo esc_url( $v['thumb'] ); ?>" role="button" tabindex="0" aria-label="<?php echo esc_attr( $v['title'] ); ?>">
 						<img src="<?php echo esc_url( $v['thumb'] ); ?>" alt="<?php echo esc_attr( $v['title'] ); ?>" loading="lazy" />
 						<span class="mygun-video-play"><i class="fa fa-play"></i></span>
 					</div>
@@ -1313,13 +1753,25 @@ function mygun_render_videos_section() {
 		<?php endforeach; ?>
 	</div>
 
-	<div class="mygun-videos-noresults" style="display:none;"><?php echo esc_html( mygun_t( 'No videos match your search.', 'ვიდეო ვერ მოიძებნა.', 'Видео не найдено.' ) ); ?></div>
+	<div class="mygun-videos-noresults" style="display:none;"><?php echo esc_html( mygun_s( 'messages.no_videos_match_your_search' ) ); ?></div>
 
 	<div class="mygun-video-modal" id="mygunVideoModal" aria-hidden="true">
 		<div class="mygun-video-modal-overlay" data-close="1"></div>
-		<div class="mygun-video-modal-dialog" role="dialog" aria-modal="true">
+		<div class="mygun-video-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="mygunVideoModalTitle">
 			<button type="button" class="mygun-video-modal-close" data-close="1" aria-label="Close">&times;</button>
-			<div class="mygun-video-modal-frame" id="mygunVideoModalFrame"></div>
+			<div class="mygun-video-modal-stage">
+				<button type="button" class="mygun-video-modal-nav prev" id="mygunVideoPrev" aria-label="Previous video"><i class="fa fa-chevron-left"></i></button>
+				<div class="mygun-video-modal-frame" id="mygunVideoModalFrame"></div>
+				<button type="button" class="mygun-video-modal-nav next" id="mygunVideoNext" aria-label="Next video"><i class="fa fa-chevron-right"></i></button>
+			</div>
+			<div class="mygun-video-modal-caption" id="mygunVideoCaption">
+				<div class="mygun-video-modal-meta">
+					<span class="mygun-video-modal-channel" id="mygunVideoModalChannel"></span>
+					<span class="mygun-video-modal-counter" id="mygunVideoModalCounter"></span>
+				</div>
+				<h3 class="mygun-video-modal-title" id="mygunVideoModalTitle"></h3>
+			</div>
+			<div class="mygun-video-modal-strip" id="mygunVideoStrip"></div>
 		</div>
 	</div>
 
@@ -1358,38 +1810,135 @@ function mygun_render_videos_section() {
 			});
 		});
 
-		var modal      = document.getElementById('mygunVideoModal');
-		var modalFrame = document.getElementById('mygunVideoModalFrame');
+		/* ---- Modal slider ---- */
+		var modal     = document.getElementById('mygunVideoModal');
+		var frame     = document.getElementById('mygunVideoModalFrame');
+		var titleEl   = document.getElementById('mygunVideoModalTitle');
+		var channelEl = document.getElementById('mygunVideoModalChannel');
+		var counterEl = document.getElementById('mygunVideoModalCounter');
+		var strip     = document.getElementById('mygunVideoStrip');
+		var prevBtn   = document.getElementById('mygunVideoPrev');
+		var nextBtn   = document.getElementById('mygunVideoNext');
+		var slides    = [];
+		var current   = 0;
+		var lastFocus = null;
+
+		// Move the modal to <body> so the fixed site header can't sit above it.
+		document.body.appendChild(modal);
+
+		// Slides follow the cards currently visible (respects filter + search).
+		function collectSlides() {
+			slides = cards.filter(function (c) { return c.style.display !== 'none'; }).map(function (c) {
+				var t = c.querySelector('.mygun-video-thumb');
+				return {
+					id: t.getAttribute('data-video-id'),
+					title: t.getAttribute('data-title') || '',
+					channel: t.getAttribute('data-channel-title') || '',
+					thumb: t.getAttribute('data-thumb') || ''
+				};
+			});
+		}
+
+		function buildStrip() {
+			strip.innerHTML = '';
+			slides.forEach(function (s, i) {
+				var b = document.createElement('button');
+				b.type = 'button';
+				b.className = 'mygun-video-modal-thumb';
+				b.setAttribute('aria-label', s.title);
+				b.setAttribute('data-index', i);
+				var img = document.createElement('img');
+				img.src = s.thumb;
+				img.alt = '';
+				img.loading = 'lazy';
+				b.appendChild(img);
+				strip.appendChild(b);
+			});
+		}
+
+		function show(i) {
+			if (!slides.length) return;
+			current = (i + slides.length) % slides.length;
+			var s = slides[current];
+			frame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(s.id) +
+				'?autoplay=1&rel=0&playsinline=1" title="' + s.title.replace(/"/g, '&quot;') + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+			titleEl.textContent   = s.title;
+			channelEl.textContent = s.channel;
+			counterEl.textContent = (current + 1) + ' / ' + slides.length;
+			var single = slides.length < 2;
+			prevBtn.style.display = nextBtn.style.display = single ? 'none' : '';
+			strip.style.display = single ? 'none' : '';
+			Array.prototype.forEach.call(strip.children, function (el, k) {
+				el.classList.toggle('active', k === current);
+			});
+			var act = strip.children[current];
+			if (act) {
+				strip.scrollLeft = act.offsetLeft - (strip.clientWidth - act.offsetWidth) / 2;
+			}
+		}
 
 		function openModal(id) {
-			if (!modal || !modalFrame || !id) return;
-			modalFrame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id +
-				'?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+			collectSlides();
+			var idx = 0;
+			slides.forEach(function (s, k) { if (s.id === id) idx = k; });
+			buildStrip();
+			lastFocus = document.activeElement;
 			modal.classList.add('open');
 			modal.setAttribute('aria-hidden', 'false');
 			document.body.style.overflow = 'hidden';
+			show(idx);
+			nextBtn.focus({ preventScroll: true });
 		}
 		function closeModal() {
-			if (!modal) return;
+			if (!modal.classList.contains('open')) return;
 			modal.classList.remove('open');
 			modal.setAttribute('aria-hidden', 'true');
-			modalFrame.innerHTML = '';
+			frame.innerHTML = '';
 			document.body.style.overflow = '';
+			if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 		}
 
 		grid.addEventListener('click', function (e) {
+			var card = e.target.closest ? e.target.closest('.mygun-video-card') : null;
+			var thumb = card ? card.querySelector('.mygun-video-thumb') : null;
+			if (thumb) openModal(thumb.getAttribute('data-video-id'));
+		});
+		grid.addEventListener('keydown', function (e) {
 			var thumb = e.target.closest ? e.target.closest('.mygun-video-thumb') : null;
-			if (!thumb) return;
-			openModal(thumb.getAttribute('data-video-id'));
+			if (thumb && (e.key === 'Enter' || e.key === ' ')) {
+				e.preventDefault();
+				openModal(thumb.getAttribute('data-video-id'));
+			}
 		});
 
-		if (modal) {
-			modal.addEventListener('click', function (e) {
-				if (e.target.getAttribute && e.target.getAttribute('data-close')) closeModal();
-			});
-		}
+		prevBtn.addEventListener('click', function () { show(current - 1); });
+		nextBtn.addEventListener('click', function () { show(current + 1); });
+		strip.addEventListener('click', function (e) {
+			var b = e.target.closest ? e.target.closest('.mygun-video-modal-thumb') : null;
+			if (b) show(parseInt(b.getAttribute('data-index'), 10));
+		});
+		modal.addEventListener('click', function (e) {
+			if (e.target.getAttribute && e.target.getAttribute('data-close')) closeModal();
+		});
 		document.addEventListener('keydown', function (e) {
-			if (e.key === 'Escape' || e.keyCode === 27) closeModal();
+			if (!modal.classList.contains('open')) return;
+			if (e.key === 'Escape') closeModal();
+			else if (e.key === 'ArrowLeft') show(current - 1);
+			else if (e.key === 'ArrowRight') show(current + 1);
+		});
+
+		// Swipe left/right on the caption area (the iframe itself swallows touches).
+		var cap = document.getElementById('mygunVideoCaption');
+		var sx = null, sy = null;
+		cap.addEventListener('touchstart', function (e) {
+			sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+		}, { passive: true });
+		cap.addEventListener('touchend', function (e) {
+			if (sx === null) return;
+			var dx = e.changedTouches[0].clientX - sx;
+			var dy = e.changedTouches[0].clientY - sy;
+			if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+			sx = sy = null;
 		});
 	})();
 	</script>
@@ -1450,7 +1999,7 @@ function mygun_youtube_settings_page() {
 					<th scope="row"><label for="mygun_youtube_handles">Channels</label></th>
 					<td>
 						<textarea name="mygun_youtube_handles" id="mygun_youtube_handles" rows="6" class="large-text code" placeholder="adventureslifegeo&#10;SSBBMarket"><?php echo esc_textarea( get_option( 'mygun_youtube_handles', '' ) ); ?></textarea>
-						<p class="description">One channel per line — accepts <code>@handle</code>, bare handle, channel ID, or full channel URL. Leave empty to use the four defaults.</p>
+						<p class="description">One channel per line — accepts <code>@handle</code>, bare handle, channel ID, or full channel URL. Leave empty to show no channel videos.</p>
 					</td>
 				</tr>
 			</table>

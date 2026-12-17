@@ -1,6 +1,15 @@
 (function ($) {
  "use strict";
 
+	// If a vendor plugin is missing on a page, stub it so one failure does not
+	// abort every init below it (sliders, menus, galleries).
+	['meanmenu', 'owlCarousel', 'slider', 'magnificPopup', 'bxSlider', 'masonry', 'slick', 'TouchSpin'].forEach(function (name) {
+		if (typeof $.fn[name] !== 'function') {
+			$.fn[name] = function () { return this; };
+		}
+	});
+	$.magnificPopup = $.magnificPopup || { defaults: {} };
+
 // Preloader -section
     //-------------------------------------------------------
   // Preloader 
@@ -29,11 +38,6 @@
 		}
 	});	
 	
-/*----------------------------
-4. wow js active
------------------------------- */
-	new WOW().init();
- 
 /*----------------------------
 5. owl active
 ------------------------------ */

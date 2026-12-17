@@ -1,2 +1,14 @@
+# Runtime / user content (not in git)
 wp-content/uploads/
 wp-content/upgrade/
+wp-content/upgrade-temp-backup/
+wp-content/cache/
+wp-content/wc-logs/
+
+# Secrets / environment-specific
+wp-config.php
+
+# Logs & OS junk
+*.log
+error_log
+.DS_Store

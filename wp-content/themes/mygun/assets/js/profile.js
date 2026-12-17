@@ -3,8 +3,9 @@
 
 	var lang = mygun_auth.lang || 'ka';
 
-	function t(en, ka) {
-		return lang === 'en' ? en : ka;
+	function t(key) {
+		var dict = (typeof mygun_auth !== 'undefined' && mygun_auth.i18n) ? mygun_auth.i18n : {};
+		return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
 	}
 
 	/* ========================================
@@ -57,11 +58,11 @@
 		if (/[^a-zA-Z0-9]/.test(password)) score++;
 
 		if (score <= 2) {
-			return { level: 'weak', text: t('Weak', 'სუსტი') };
+			return { level: 'weak', text: t('js.weak') };
 		} else if (score <= 3) {
-			return { level: 'medium', text: t('Medium', 'საშუალო') };
+			return { level: 'medium', text: t('js.medium') };
 		} else {
-			return { level: 'strong', text: t('Strong', 'ძლიერი') };
+			return { level: 'strong', text: t('js.strong') };
 		}
 	}
 
@@ -80,7 +81,7 @@
 
 		if (!displayName) {
 			$('#profile_display_name').addClass('error');
-			showAlert('profileAlert', 'error', t('Please enter a display name.', 'გთხოვთ შეიყვანოთ სახელი.'));
+			showAlert('profileAlert', 'error', t('messages.please_enter_a_display_name'));
 			return;
 		}
 
@@ -107,7 +108,7 @@
 				setLoading($btn, false);
 			},
 			error: function () {
-				showAlert('profileAlert', 'error', t('An error occurred. Please try again later.', 'დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.'));
+				showAlert('profileAlert', 'error', t('js.an_error_occurred_please_try_again_later'));
 				setLoading($btn, false);
 			}
 		});
@@ -128,19 +129,19 @@
 
 		if (!currentPass) {
 			$('#current_password').addClass('error');
-			showAlert('passwordAlert', 'error', t('Please enter your current password.', 'გთხოვთ შეიყვანოთ მიმდინარე პაროლი.'));
+			showAlert('passwordAlert', 'error', t('js.please_enter_your_current_password'));
 			return;
 		}
 
 		if (!newPass || newPass.length < 6) {
 			$('#new_password').addClass('error');
-			showAlert('passwordAlert', 'error', t('New password must be at least 6 characters.', 'ახალი პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს.'));
+			showAlert('passwordAlert', 'error', t('messages.new_password_must_be_at_least_6_characters'));
 			return;
 		}
 
 		if (newPass !== confirmPass) {
 			$('#confirm_new_password').addClass('error');
-			showAlert('passwordAlert', 'error', t('Passwords do not match.', 'პაროლები არ ემთხვევა.'));
+			showAlert('passwordAlert', 'error', t('js.passwords_do_not_match'));
 			return;
 		}
 
@@ -169,7 +170,7 @@
 				setLoading($btn, false);
 			},
 			error: function () {
-				showAlert('passwordAlert', 'error', t('An error occurred. Please try again later.', 'დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.'));
+				showAlert('passwordAlert', 'error', t('js.an_error_occurred_please_try_again_later'));
 				setLoading($btn, false);
 			}
 		});

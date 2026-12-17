@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_template_directory() . '/inc/mygun-manufacturer-country.php';
+require_once get_template_directory() . '/inc/mygun-taxonomy-admin.php';
 
 /**
  * Spec taxonomies (slug => admin label).
@@ -17,20 +18,15 @@ require_once get_template_directory() . '/inc/mygun-manufacturer-country.php';
  * @return array<string, string>
  */
 function mygun_product_spec_taxonomy_definitions() {
-	return array(
-		'mygun_charging'       => 'დატენვის მექანიზმი (Charging)',
-		'mygun_caliber'        => 'კალიბრი (Caliber)',
-		'mygun_firearm_type'   => 'ცეცხლსასროლი იარაღის სახეობა (Firearm type)',
-		'mygun_stock'          => 'კონდახი (Stock)',
-		'mygun_double_barrel'  => 'ორლულიანი (Double-barrel)',
-		'mygun_location'       => 'მდებარეობა (Location)',
-		'mygun_installment'    => 'განვადებით (Installment)',
-		'mygun_item_state'     => 'ნივთის მდგომარეობა (Condition)',
-		'mygun_seller'         => 'გამყიდველის ტიპი (Seller type)',
-		'mygun_store'          => 'მაღაზიები (Stores)',
-		'mygun_ad_type'        => 'განცხადების ტიპი (Ad type)',
-		'mygun_body'           => 'კორპუსი (Body)',
-	);
+	$out = array();
+	foreach ( mygun_tax_labels_all() as $slug => $row ) {
+		// mygun_delivery has no taxonomy of its own; it is a filter label only.
+		if ( 'mygun_delivery' === $slug ) {
+			continue;
+		}
+		$out[ $slug ] = isset( $row['admin'] ) && '' !== $row['admin'] ? $row['admin'] : $slug;
+	}
+	return $out;
 }
 
 /**
@@ -106,6 +102,74 @@ function mygun_product_spec_default_terms() {
 			array( 'slug' => 'abasha', 'name_ka' => 'აბაშა', 'name_en' => 'Abasha' ),
 			array( 'slug' => 'adigeni', 'name_ka' => 'ადიგენი', 'name_en' => 'Adigeni' ),
 			array( 'slug' => 'ambrolauri', 'name_ka' => 'ამბროლაური', 'name_en' => 'Ambrolauri' ),
+			array( 'slug' => 'akhaltsikhe', 'name_ka' => 'ახალციხე', 'name_en' => 'Akhaltsikhe' ),
+			array( 'slug' => 'akhalkalaki', 'name_ka' => 'ახალქალაქი', 'name_en' => 'Akhalkalaki' ),
+			array( 'slug' => 'akhmeta', 'name_ka' => 'ახმეტა', 'name_en' => 'Akhmeta' ),
+			array( 'slug' => 'aspindza', 'name_ka' => 'ასპინძა', 'name_en' => 'Aspindza' ),
+			array( 'slug' => 'bagdati', 'name_ka' => 'ბაღდათი', 'name_en' => 'Baghdati' ),
+			array( 'slug' => 'bolnisi', 'name_ka' => 'ბოლნისი', 'name_en' => 'Bolnisi' ),
+			array( 'slug' => 'borjomi', 'name_ka' => 'ბორჯომი', 'name_en' => 'Borjomi' ),
+			array( 'slug' => 'chiatura', 'name_ka' => 'ჭიათურა', 'name_en' => 'Chiatura' ),
+			array( 'slug' => 'chokhatauri', 'name_ka' => 'ჩოხატაური', 'name_en' => 'Chokhatauri' ),
+			array( 'slug' => 'chkhorotsku', 'name_ka' => 'ჩხოროწყუ', 'name_en' => 'Chkhorotsku' ),
+			array( 'slug' => 'dedoplistskaro', 'name_ka' => 'დედოფლისწყარო', 'name_en' => 'Dedoplistskaro' ),
+			array( 'slug' => 'dmanisi', 'name_ka' => 'დმანისი', 'name_en' => 'Dmanisi' ),
+			array( 'slug' => 'dusheti', 'name_ka' => 'დუშეთი', 'name_en' => 'Dusheti' ),
+			array( 'slug' => 'gardabani', 'name_ka' => 'გარდაბანი', 'name_en' => 'Gardabani' ),
+			array( 'slug' => 'gori', 'name_ka' => 'გორი', 'name_en' => 'Gori' ),
+			array( 'slug' => 'gurjaani', 'name_ka' => 'გურჯაანი', 'name_en' => 'Gurjaani' ),
+			array( 'slug' => 'kareli', 'name_ka' => 'ქარელი', 'name_en' => 'Kareli' ),
+			array( 'slug' => 'kaspi', 'name_ka' => 'კასპი', 'name_en' => 'Kaspi' ),
+			array( 'slug' => 'kazbegi', 'name_ka' => 'სტეფანწმინდა', 'name_en' => 'Stepantsminda' ),
+			array( 'slug' => 'keda', 'name_ka' => 'ქედა', 'name_en' => 'Keda' ),
+			array( 'slug' => 'kharagauli', 'name_ka' => 'ხარაგაული', 'name_en' => 'Kharagauli' ),
+			array( 'slug' => 'khashuri', 'name_ka' => 'ხაშური', 'name_en' => 'Khashuri' ),
+			array( 'slug' => 'khelvachauri', 'name_ka' => 'ხელვაჩაური', 'name_en' => 'Khelvachauri' ),
+			array( 'slug' => 'khobi', 'name_ka' => 'ხობი', 'name_en' => 'Khobi' ),
+			array( 'slug' => 'khoni', 'name_ka' => 'ხონი', 'name_en' => 'Khoni' ),
+			array( 'slug' => 'khulo', 'name_ka' => 'ხულო', 'name_en' => 'Khulo' ),
+			array( 'slug' => 'kobuleti', 'name_ka' => 'ქობულეთი', 'name_en' => 'Kobuleti' ),
+			array( 'slug' => 'lagodekhi', 'name_ka' => 'ლაგოდეხი', 'name_en' => 'Lagodekhi' ),
+			array( 'slug' => 'lanchkhuti', 'name_ka' => 'ლანჩხუთი', 'name_en' => 'Lanchkhuti' ),
+			array( 'slug' => 'lentekhi', 'name_ka' => 'ლენტეხი', 'name_en' => 'Lentekhi' ),
+			array( 'slug' => 'marneuli', 'name_ka' => 'მარნეული', 'name_en' => 'Marneuli' ),
+			array( 'slug' => 'martvili', 'name_ka' => 'მარტვილი', 'name_en' => 'Martvili' ),
+			array( 'slug' => 'mestia', 'name_ka' => 'მესტია', 'name_en' => 'Mestia' ),
+			array( 'slug' => 'mtskheta', 'name_ka' => 'მცხეთა', 'name_en' => 'Mtskheta' ),
+			array( 'slug' => 'ninotsminda', 'name_ka' => 'ნინოწმინდა', 'name_en' => 'Ninotsminda' ),
+			array( 'slug' => 'oni', 'name_ka' => 'ონი', 'name_en' => 'Oni' ),
+			array( 'slug' => 'ozurgeti', 'name_ka' => 'ოზურგეთი', 'name_en' => 'Ozurgeti' ),
+			array( 'slug' => 'sachkhere', 'name_ka' => 'საჩხერე', 'name_en' => 'Sachkhere' ),
+			array( 'slug' => 'sagarejo', 'name_ka' => 'საგარეჯო', 'name_en' => 'Sagarejo' ),
+			array( 'slug' => 'samtredia', 'name_ka' => 'სამტრედია', 'name_en' => 'Samtredia' ),
+			array( 'slug' => 'senaki', 'name_ka' => 'სენაკი', 'name_en' => 'Senaki' ),
+			array( 'slug' => 'shuakhevi', 'name_ka' => 'შუახევი', 'name_en' => 'Shuakhevi' ),
+			array( 'slug' => 'sighnaghi', 'name_ka' => 'სიღნაღი', 'name_en' => 'Sighnaghi' ),
+			array( 'slug' => 'telavi', 'name_ka' => 'თელავი', 'name_en' => 'Telavi' ),
+			array( 'slug' => 'terjola', 'name_ka' => 'თერჯოლა', 'name_en' => 'Terjola' ),
+			array( 'slug' => 'tetritskaro', 'name_ka' => 'თეთრიწყარო', 'name_en' => 'Tetritskaro' ),
+			array( 'slug' => 'tianeti', 'name_ka' => 'თიანეთი', 'name_en' => 'Tianeti' ),
+			array( 'slug' => 'tkibuli', 'name_ka' => 'ტყიბული', 'name_en' => 'Tkibuli' ),
+			array( 'slug' => 'tsageri', 'name_ka' => 'ცაგერი', 'name_en' => 'Tsageri' ),
+			array( 'slug' => 'tsalenjikha', 'name_ka' => 'წალენჯიხა', 'name_en' => 'Tsalenjikha' ),
+			array( 'slug' => 'tsalka', 'name_ka' => 'წალკა', 'name_en' => 'Tsalka' ),
+			array( 'slug' => 'tskaltubo', 'name_ka' => 'წყალტუბო', 'name_en' => 'Tskaltubo' ),
+			array( 'slug' => 'vani', 'name_ka' => 'ვანი', 'name_en' => 'Vani' ),
+			array( 'slug' => 'zestafoni', 'name_ka' => 'ზესტაფონი', 'name_en' => 'Zestaponi' ),
+			array( 'slug' => 'zugdidi', 'name_ka' => 'ზუგდიდი', 'name_en' => 'Zugdidi' ),
+			array( 'slug' => 'kvareli', 'name_ka' => 'ყვარელი', 'name_en' => 'Kvareli' ),
+			array( 'slug' => 'zhinvali', 'name_ka' => 'ჟინვალი', 'name_en' => 'Zhinvali' ),
+			array( 'slug' => 'bakuriani', 'name_ka' => 'ბაკურიანი', 'name_en' => 'Bakuriani' ),
+			array( 'slug' => 'gudauri', 'name_ka' => 'გუდაური', 'name_en' => 'Gudauri' ),
+			array( 'slug' => 'ureki', 'name_ka' => 'ურეკი', 'name_en' => 'Ureki' ),
+			array( 'slug' => 'anaklia', 'name_ka' => 'ანაკლია', 'name_en' => 'Anaklia' ),
+			array( 'slug' => 'tsnori', 'name_ka' => 'წნორი', 'name_en' => 'Tsnori' ),
+			array( 'slug' => 'jvari', 'name_ka' => 'ჯვარი', 'name_en' => 'Jvari' ),
+			array( 'slug' => 'abastumani', 'name_ka' => 'აბასთუმანი', 'name_en' => 'Abastumani' ),
+			array( 'slug' => 'sairme', 'name_ka' => 'საირმე', 'name_en' => 'Sairme' ),
+			array( 'slug' => 'shovi', 'name_ka' => 'შოვი', 'name_en' => 'Shovi' ),
+			array( 'slug' => 'kojori', 'name_ka' => 'კოჯორი', 'name_en' => 'Kojori' ),
+			array( 'slug' => 'tskneti', 'name_ka' => 'წყნეთი', 'name_en' => 'Tskneti' ),
 		),
 	);
 }
@@ -249,7 +313,7 @@ add_action( 'admin_init', 'mygun_maybe_seed_body_terms' );
  * Seed mygun_location (Georgian cities / towns).
  */
 function mygun_maybe_seed_location_terms() {
-	if ( get_option( 'mygun_location_extensions_v1' ) ) {
+	if ( get_option( 'mygun_location_extensions_v2' ) ) {
 		return;
 	}
 	$taxonomy = 'mygun_location';
@@ -270,21 +334,32 @@ function mygun_maybe_seed_location_terms() {
 			array( 'slug' => $row['slug'] )
 		);
 	}
-	update_option( 'mygun_location_extensions_v1', 1 );
+	update_option( 'mygun_location_extensions_v2', 1 );
 }
-add_action( 'admin_init', 'mygun_maybe_seed_location_terms' );
+add_action( 'init', 'mygun_maybe_seed_location_terms', 20 );
 
 /**
  * @param WP_Term $term
  * @param string  $lang ka|en
  */
 function mygun_product_spec_term_label( $term, $lang = 'ka' ) {
-	$name = $term->name;
-	if ( strpos( $name, ' / ' ) !== false ) {
-		$parts = explode( ' / ', $name, 2 );
-		return $lang === 'ka' ? trim( $parts[0] ) : trim( $parts[1] );
+	if ( ! $term instanceof WP_Term ) {
+		return '';
 	}
-	return $name;
+
+	$lang = in_array( $lang, array( 'ka', 'en', 'ru' ), true ) ? $lang : 'ka';
+
+	// Per-language names set on the term edit screen win.
+	$order = 'ru' === $lang ? array( 'ru', 'en', 'ka' ) : array( $lang, 'ka', 'en', 'ru' );
+	foreach ( $order as $l ) {
+		$value = get_term_meta( $term->term_id, 'mygun_name_' . $l, true );
+		if ( '' !== trim( (string) $value ) ) {
+			return (string) $value;
+		}
+	}
+
+	// Terms seeded before per-language meta existed store "ქართული / English".
+	return mygun_legacy_term_label( $term, 'ka' === $lang ? 'ka' : 'en' );
 }
 
 /**
@@ -293,19 +368,15 @@ function mygun_product_spec_term_label( $term, $lang = 'ka' ) {
  * @return array<string, array{ka: string, en: string}>
  */
 function mygun_product_spec_public_tax_labels() {
-	return array(
-		'mygun_charging'      => array( 'ka' => 'დატენვის მექანიზმი', 'en' => 'Charging mechanism', 'ru' => 'Механизм заряжания' ),
-		'mygun_caliber'       => array( 'ka' => 'კალიბრი', 'en' => 'Caliber', 'ru' => 'Калибр' ),
-		'mygun_firearm_type'  => array( 'ka' => 'ცეცხლსასროლი იარაღის სახეობა', 'en' => 'Firearm type', 'ru' => 'Тип оружия' ),
-		'mygun_stock'         => array( 'ka' => 'კონდახი', 'en' => 'Stock', 'ru' => 'Приклад' ),
-		'mygun_double_barrel' => array( 'ka' => 'ორლულიანი', 'en' => 'Double-barrel', 'ru' => 'Двуствольное' ),
-		'mygun_location'      => array( 'ka' => 'მდებარეობა', 'en' => 'Location', 'ru' => 'Местоположение' ),
-		'mygun_delivery'      => array( 'ka' => 'მიწოდების ფორმა', 'en' => 'Delivery', 'ru' => 'Доставка' ),
-		'mygun_installment'   => array( 'ka' => 'განვადებით', 'en' => 'Installment', 'ru' => 'Рассрочка' ),
-		'mygun_item_state'    => array( 'ka' => 'ნივთის მდგომარეობა', 'en' => 'Condition', 'ru' => 'Состояние' ),
-		'mygun_seller'        => array( 'ka' => 'გამყიდველის ტიპი', 'en' => 'Seller type', 'ru' => 'Тип продавца' ),
-		'mygun_body'          => array( 'ka' => 'კორპუსი', 'en' => 'Body', 'ru' => 'Корпус' ),
-	);
+	$out = array();
+	foreach ( mygun_tax_labels_all() as $slug => $row ) {
+		$out[ $slug ] = array(
+			'ka' => isset( $row['ka'] ) ? $row['ka'] : '',
+			'en' => isset( $row['en'] ) ? $row['en'] : '',
+			'ru' => isset( $row['ru'] ) ? $row['ru'] : '',
+		);
+	}
+	return $out;
 }
 
 /**
@@ -344,23 +415,23 @@ function mygun_render_product_specifications( $post_id, $lang = 'ka' ) {
 	$optics = get_post_meta( $post_id, '_mygun_optics', true );
 	if ( 'yes' === $optics || 'no' === $optics ) {
 		$rows[] = array(
-			'label' => mygun_t( 'Optics', 'ოპტიკა', 'Оптика' ),
-			'value' => 'yes' === $optics ? ( mygun_t( 'Yes', 'დიახ', 'Да' ) ) : ( mygun_t( 'No', 'არა', 'Нет' ) ),
+			'label' => mygun_s( 'common.optics' ),
+			'value' => 'yes' === $optics ? ( mygun_s( 'common.yes' ) ) : ( mygun_s( 'common.no' ) ),
 		);
 	}
 
 	$stock_inc = get_post_meta( $post_id, '_mygun_stock_included', true );
 	if ( 'yes' === $stock_inc || 'no' === $stock_inc ) {
 		$rows[] = array(
-			'label' => mygun_t( 'Stock', 'კონდახი', 'Приклад' ),
-			'value' => 'yes' === $stock_inc ? ( mygun_t( 'Yes', 'დიახ', 'Да' ) ) : ( mygun_t( 'No', 'არა', 'Нет' ) ),
+			'label' => mygun_s( 'common.stock' ),
+			'value' => 'yes' === $stock_inc ? ( mygun_s( 'common.yes' ) ) : ( mygun_s( 'common.no' ) ),
 		);
 	}
 
 	$mag = get_post_meta( $post_id, '_mygun_mag_capacity', true );
 	if ( $mag !== '' && $mag !== null && is_numeric( $mag ) ) {
 		$rows[] = array(
-			'label' => mygun_t( 'Magazine capacity', 'მჭიდის ტევადობა', 'Ёмкость магазина' ),
+			'label' => mygun_s( 'common.magazine_capacity' ),
 			'value' => (string) (int) $mag,
 		);
 	}
@@ -368,7 +439,7 @@ function mygun_render_product_specifications( $post_id, $lang = 'ka' ) {
 	$len = get_post_meta( $post_id, '_mygun_length_mm', true );
 	if ( $len !== '' && $len !== null && is_numeric( $len ) ) {
 		$rows[] = array(
-			'label' => mygun_t( 'Length (mm)', 'სიგრძე', 'Длина (мм)' ),
+			'label' => mygun_s( 'common.length_mm' ),
 			'value' => (string) (int) $len,
 		);
 	}
@@ -376,7 +447,7 @@ function mygun_render_product_specifications( $post_id, $lang = 'ka' ) {
 	$weight = get_post_meta( $post_id, '_mygun_weight_g', true );
 	if ( $weight !== '' && $weight !== null && is_numeric( $weight ) ) {
 		$rows[] = array(
-			'label' => mygun_t( 'Weight (g)', 'წონა', 'Вес (г)' ),
+			'label' => mygun_s( 'common.weight_g' ),
 			'value' => (string) (int) $weight,
 		);
 	}
@@ -386,7 +457,7 @@ function mygun_render_product_specifications( $post_id, $lang = 'ka' ) {
 		$mfc_label = function_exists( 'mygun_manufacturer_country_label' ) ? mygun_manufacturer_country_label( (string) $mfc_country, $lang ) : '';
 		if ( $mfc_label !== '' ) {
 			$rows[] = array(
-				'label' => mygun_t( 'Country of manufacture', 'მწარმოებელი ქვეყანა', 'Страна производства' ),
+				'label' => mygun_s( 'common.country_of_manufacture' ),
 				'value' => $mfc_label,
 			);
 		}
@@ -416,7 +487,7 @@ function mygun_render_product_specifications( $post_id, $lang = 'ka' ) {
 		return;
 	}
 
-	$heading = mygun_t( 'Specifications', 'მახასიათებლები', 'Характеристики' );
+	$heading = mygun_s( 'specs.specifications' );
 	echo '<div class="product-single-specs">';
 	echo '<h2 class="product-single-specs-title">' . esc_html( $heading ) . '</h2>';
 	echo '<dl class="product-single-specs-list">';
@@ -430,12 +501,28 @@ function mygun_render_product_specifications( $post_id, $lang = 'ka' ) {
 }
 
 /**
+ * A wp-admin label for one catalogue key: "ქართული / English", both sides taken
+ * from MyGun Content → UI Strings.
+ *
+ * @param string $key Catalogue key.
+ * @return string
+ */
+function mygun_admin_label( $key ) {
+	$ka = mygun_s_lang( $key, 'ka' );
+	$en = mygun_s_lang( $key, 'en' );
+	if ( '' === $ka || $ka === $en ) {
+		return $en;
+	}
+	return $ka . ' / ' . $en;
+}
+
+/**
  * Admin meta box.
  */
 function mygun_product_spec_add_meta_box() {
 	add_meta_box(
 		'mygun_product_spec',
-		'Product specifications / პროდუქტის მახასიათებლები',
+		mygun_admin_label( 'specs.specifications' ),
 		'mygun_product_spec_render_meta_box',
 		'product',
 		'normal',
@@ -457,35 +544,40 @@ function mygun_product_spec_render_meta_box( $post ) {
 	$weight    = get_post_meta( $post->ID, '_mygun_weight_g', true );
 	$mfc_sel   = get_post_meta( $post->ID, '_mygun_manufacturer_country', true );
 
-	echo '<p><label for="mygun_optics_sel"><strong>ოპტიკა (Optics)</strong></label></p>';
+	$yes_label = mygun_admin_label( 'common.yes' );
+	$no_label  = mygun_admin_label( 'common.no' );
+	$all_label = mygun_admin_label( 'common.all' );
+	$not_set   = mygun_admin_label( 'add_product.not_set' );
+
+	echo '<p><label for="mygun_optics_sel"><strong>' . esc_html( mygun_admin_label( 'common.optics' ) ) . '</strong></label></p>';
 	echo '<select id="mygun_optics_sel" name="mygun_optics" class="widefat">';
-	echo '<option value=""' . selected( $optics, '', false ) . '>— / All</option>';
-	echo '<option value="yes"' . selected( $optics, 'yes', false ) . '>დიახ / Yes</option>';
-	echo '<option value="no"' . selected( $optics, 'no', false ) . '>არა / No</option>';
+	echo '<option value=""' . selected( $optics, '', false ) . '>' . esc_html( $all_label ) . '</option>';
+	echo '<option value="yes"' . selected( $optics, 'yes', false ) . '>' . esc_html( $yes_label ) . '</option>';
+	echo '<option value="no"' . selected( $optics, 'no', false ) . '>' . esc_html( $no_label ) . '</option>';
 	echo '</select>';
 
-	echo '<p><label for="mygun_stock_included_sel"><strong>კონდახი (Stock — yes/no)</strong></label></p>';
+	echo '<p><label for="mygun_stock_included_sel"><strong>' . esc_html( mygun_admin_label( 'common.stock' ) ) . '</strong></label></p>';
 	echo '<select id="mygun_stock_included_sel" name="mygun_stock_included" class="widefat">';
-	echo '<option value=""' . selected( $stock_inc, '', false ) . '>— / All</option>';
-	echo '<option value="yes"' . selected( $stock_inc, 'yes', false ) . '>დიახ / Yes</option>';
-	echo '<option value="no"' . selected( $stock_inc, 'no', false ) . '>არა / No</option>';
+	echo '<option value=""' . selected( $stock_inc, '', false ) . '>' . esc_html( $all_label ) . '</option>';
+	echo '<option value="yes"' . selected( $stock_inc, 'yes', false ) . '>' . esc_html( $yes_label ) . '</option>';
+	echo '<option value="no"' . selected( $stock_inc, 'no', false ) . '>' . esc_html( $no_label ) . '</option>';
 	echo '</select>';
 
-	echo '<p><strong>მჭიდის ტევადობა (Magazine capacity)</strong></p>';
+	echo '<p><strong>' . esc_html( mygun_admin_label( 'common.magazine_capacity' ) ) . '</strong></p>';
 	echo '<input type="number" step="1" name="mygun_mag_capacity" value="' . esc_attr( $mag ) . '" class="small-text" />';
 
-	echo '<p><strong>სიგრძე (მმ) / Length (mm)</strong></p>';
+	echo '<p><strong>' . esc_html( mygun_admin_label( 'common.length_mm' ) ) . '</strong></p>';
 	echo '<input type="number" step="1" name="mygun_length_mm" value="' . esc_attr( $len ) . '" class="small-text" />';
 
-	echo '<p><strong>წონა (გრ) / Weight (g)</strong></p>';
+	echo '<p><strong>' . esc_html( mygun_admin_label( 'common.weight_g' ) ) . '</strong></p>';
 	echo '<input type="number" step="1" name="mygun_weight_g" value="' . esc_attr( $weight ) . '" class="small-text" />';
 
-	echo '<p><label for="mygun_manufacturer_country"><strong>მწარმოებელი ქვეყანა (Country of manufacture)</strong></label></p>';
+	echo '<p><label for="mygun_manufacturer_country"><strong>' . esc_html( mygun_admin_label( 'common.country_of_manufacture' ) ) . '</strong></label></p>';
 	echo '<select id="mygun_manufacturer_country" name="mygun_manufacturer_country" class="widefat">';
-	echo '<option value="">' . esc_html( '— / არ არის არჩეული / Not set' ) . '</option>';
+	echo '<option value="">' . esc_html( $not_set ) . '</option>';
 	if ( function_exists( 'mygun_manufacturer_country_choices' ) ) {
 		foreach ( mygun_manufacturer_country_choices() as $slug => $pair ) {
-			echo '<option value="' . esc_attr( $slug ) . '"' . selected( strtolower( (string) $mfc_sel ), $slug, false ) . '>' . esc_html( $pair['ka'] . ' / ' . $pair['en'] ) . '</option>';
+			echo '<option value="' . esc_attr( $slug ) . '"' . selected( strtolower( (string) $mfc_sel ), $slug, false ) . '>' . esc_html( trim( $pair['ka'] . ' / ' . $pair['en'], ' /' ) ) . '</option>';
 		}
 	}
 	echo '</select>';
@@ -493,7 +585,7 @@ function mygun_product_spec_render_meta_box( $post ) {
 	foreach ( mygun_product_spec_taxonomies_for_editor() as $tax => $label ) {
 		$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) );
 		if ( is_wp_error( $terms ) || empty( $terms ) ) {
-			echo '<p><strong>' . esc_html( $label ) . '</strong> — <em>no terms yet (add under Products or via Quick Edit URL).</em></p>';
+			echo '<p><strong>' . esc_html( $label ) . '</strong> — <em>' . esc_html__( 'No options yet — add them under Products.', 'mygun' ) . '</em></p>';
 			continue;
 		}
 		$selected = wp_get_post_terms( $post->ID, $tax, array( 'fields' => 'slugs' ) );
@@ -503,7 +595,7 @@ function mygun_product_spec_render_meta_box( $post ) {
 		$current = ! empty( $selected ) ? $selected[0] : '';
 		echo '<p><label for="mygun-tax-sel-' . esc_attr( $tax ) . '"><strong>' . esc_html( $label ) . '</strong></label></p>';
 		echo '<select id="mygun-tax-sel-' . esc_attr( $tax ) . '" name="' . esc_attr( $tax ) . '" class="widefat">';
-		echo '<option value="">— / ' . esc_html( 'არ არის არჩეული / Not set' ) . '</option>';
+		echo '<option value="">' . esc_html( $not_set ) . '</option>';
 		foreach ( $terms as $term ) {
 			echo '<option value="' . esc_attr( $term->slug ) . '"' . selected( $current, $term->slug, false ) . '>' . esc_html( $term->name ) . '</option>';
 		}

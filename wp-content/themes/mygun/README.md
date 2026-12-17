@@ -1,3 +1,61 @@
+MyGun theme
+===========
+
+Every piece of front-end content is stored in the database and edited from
+**wp-admin → MyGun Content**, in all three site languages (ქართული / English /
+Русский). No template holds a literal string, image path, phone number, email
+address or analytics ID.
+
+Where things live
+-----------------
+
+| Admin screen | What it manages | Storage |
+| --- | --- | --- |
+| MyGun Content → *(tabs)* | Section headings, body copy, buttons, images, contact details, and the repeating lists: hero slides, service cards, gallery, training features and form dropdowns, footer links, social links | `mygun_options` |
+| MyGun Content → Analytics & Scripts | Google Analytics ID, extra `<head>` / footer snippets | `mygun_options` |
+| MyGun Content → UI Strings | Every fixed label, button and message on the site and in the browser JavaScript (~230 strings, grouped and searchable) | `mygun_strings` |
+| MyGun Content → Filters & Countries | Shop filter headings, and the country list for "Country of manufacture" | `mygun_tax_labels`, `mygun_countries` |
+| Products → *(each filter taxonomy)* | The individual filter options, each with its own ka / en / ru name | term meta `mygun_name_ka|en|ru` |
+| Products → Categories | Category name and the icon used on the homepage cards | term meta `icon` |
+| Settings → YouTube Videos | API key, allowed referer, channel list | `mygun_youtube_*` |
+
+Using content in a template
+---------------------------
+
+```php
+mygun_s( 'common.read_more' )                  // a UI string, current language
+mygun_s( 'shop.of_total_results', array( '%total%' => 42 ) )
+mygun_s_lang( 'messages.security_check_failed', $lang )   // AJAX, explicit language
+
+mygun_opt( 'about_heading' )                   // a translated content field
+mygun_opt_raw( 'contact_phone' )               // a plain field
+mygun_opt_img( 'site_logo', 'full' )           // an image field
+
+foreach ( mygun_opt_rows( 'hero_slides' ) as $row ) {     // a repeater
+    mygun_row( $row, 'title' );
+    mygun_row_img( $row, 'image', 'full' );
+}
+```
+
+Adding a field or a string
+--------------------------
+
+* **Content field / repeater** — add it to `mygun_options_schema()` in
+  `inc/mygun-theme-options.php`. It appears in the admin immediately.
+* **UI string** — add it to `inc/mygun-strings-registry.php` and bump
+  `MYGUN_STRINGS_SEED_VERSION` in `inc/mygun-strings.php` so the new key is
+  backfilled into the database. JavaScript strings also need their key listed in
+  `mygun_strings_js_keys()`; the front-end reads them from `mygun_auth.i18n`.
+
+The registry file is a first-install seed and a safety net only — once a site has
+run, the database is the source of truth and the admin screens are how the site
+is edited.
+
+---
+
+Originally generated from `_s` / Underscores; the notes below are from that
+starter theme.
+
 [![Build Status](https://travis-ci.org/Automattic/_s.svg?branch=master)](https://travis-ci.org/Automattic/_s)
 
 _s

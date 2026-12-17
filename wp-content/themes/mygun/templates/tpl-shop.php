@@ -45,11 +45,11 @@ get_header();
                         <?php endif; ?>
 
                         <div class="wighet categories">
-                            <h3><?= mygun_t( 'Categ<span>ories</span>', 'კატეგ<span>ორიები</span>', 'Катег<span>ории</span>' ); ?></h3>
+                            <h3><?= mygun_s( 'shop.categories' ); ?></h3>
                             <ul>
                                 <li>
                                     <a href="<?php echo esc_url( function_exists( 'mygun_shop_all_products_url' ) ? mygun_shop_all_products_url() : $shop_base_url ); ?>">
-                                        <i class="fa fa-angle-double-right"></i><?= mygun_t( 'All Products', 'ყველა პროდუქტი', 'Все товары' ); ?>
+                                        <i class="fa fa-angle-double-right"></i><?= mygun_s( 'shop.all_products' ); ?>
                                     </a>
                                 </li>
                                 <?php if ( ! empty( $shop_categories ) && ! is_wp_error( $shop_categories ) ) : ?>
@@ -71,20 +71,20 @@ get_header();
                         </div>
 
                         <div class="wighet filter mygun-filter-optics">
-                            <label class="mygun-filter-select-label" for="mygun_shop_optics"><?= mygun_t( 'Optics', 'ოპტიკა', 'Оптика' ); ?></label>
+                            <label class="mygun-filter-select-label" for="mygun_shop_optics"><?= mygun_s( 'common.optics' ); ?></label>
                             <select id="mygun_shop_optics" name="mygun_optics" class="mygun-filter-select widefat">
-                                <option value="" <?php selected( $shop_optics_get, '' ); ?>><?= mygun_t( 'All', 'ყველა', 'Все' ); ?></option>
-                                <option value="yes" <?php selected( $shop_optics_get, 'yes' ); ?>><?= mygun_t( 'Yes', 'დიახ', 'Да' ); ?></option>
-                                <option value="no" <?php selected( $shop_optics_get, 'no' ); ?>><?= mygun_t( 'No', 'არა', 'Нет' ); ?></option>
+                                <option value="" <?php selected( $shop_optics_get, '' ); ?>><?= mygun_s( 'common.all' ); ?></option>
+                                <option value="yes" <?php selected( $shop_optics_get, 'yes' ); ?>><?= mygun_s( 'common.yes' ); ?></option>
+                                <option value="no" <?php selected( $shop_optics_get, 'no' ); ?>><?= mygun_s( 'common.no' ); ?></option>
                             </select>
                         </div>
 
                         <div class="wighet filter mygun-filter-stock-included">
-                            <label class="mygun-filter-select-label" for="mygun_shop_stock_included"><?= mygun_t( 'Stock', 'კონდახი', 'Приклад' ); ?></label>
+                            <label class="mygun-filter-select-label" for="mygun_shop_stock_included"><?= mygun_s( 'common.stock' ); ?></label>
                             <select id="mygun_shop_stock_included" name="mygun_stock_included" class="mygun-filter-select widefat">
-                                <option value="" <?php selected( $shop_stock_included_get, '' ); ?>><?= mygun_t( 'All', 'ყველა', 'Все' ); ?></option>
-                                <option value="yes" <?php selected( $shop_stock_included_get, 'yes' ); ?>><?= mygun_t( 'Yes', 'დიახ', 'Да' ); ?></option>
-                                <option value="no" <?php selected( $shop_stock_included_get, 'no' ); ?>><?= mygun_t( 'No', 'არა', 'Нет' ); ?></option>
+                                <option value="" <?php selected( $shop_stock_included_get, '' ); ?>><?= mygun_s( 'common.all' ); ?></option>
+                                <option value="yes" <?php selected( $shop_stock_included_get, 'yes' ); ?>><?= mygun_s( 'common.yes' ); ?></option>
+                                <option value="no" <?php selected( $shop_stock_included_get, 'no' ); ?>><?= mygun_s( 'common.no' ); ?></option>
                             </select>
                         </div>
 
@@ -104,7 +104,7 @@ get_header();
                             <div class="wighet mygun-filter-select-wrap">
                                 <label class="mygun-filter-select-label" for="mygun_shop_<?php echo esc_attr( $tax ); ?>"><?php echo esc_html( $lab ); ?></label>
                                 <select id="mygun_shop_<?php echo esc_attr( $tax ); ?>" name="<?php echo esc_attr( $tax ); ?>" class="mygun-filter-select widefat">
-                                    <option value=""><?php echo esc_html( mygun_t( 'All', 'ყველა', 'Все' ) ); ?></option>
+                                    <option value=""><?php echo esc_html( mygun_s( 'common.all' ) ); ?></option>
                                     <?php foreach ( $terms as $term ) : ?>
                                         <?php
                                         $tl = function_exists( 'mygun_product_spec_term_label' ) ? mygun_product_spec_term_label( $term, $shop_lang ) : $term->name;
@@ -116,24 +116,24 @@ get_header();
                         <?php endforeach; ?>
 
                         <details class="mygun-filter-block wighet">
-                            <summary><?= mygun_t( 'Magazine capacity', 'მჭიდის ტევადობა', 'Ёмкость магазина' ); ?></summary>
+                            <summary><?= mygun_s( 'common.magazine_capacity' ); ?></summary>
                             <div class="mygun-range-row">
-                                <input type="number" name="mygun_mag_min" min="0" step="1" placeholder="<?php echo esc_attr( mygun_t( 'From', 'დან', 'От' ) ); ?>" value="<?php echo isset( $_GET['mygun_mag_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_mag_min'] ) ) ) : ''; ?>" />
-                                <input type="number" name="mygun_mag_max" min="0" step="1" placeholder="<?php echo esc_attr( mygun_t( 'To', 'მდე', 'До' ) ); ?>" value="<?php echo isset( $_GET['mygun_mag_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_mag_max'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_mag_min" min="0" step="1" placeholder="<?php echo esc_attr( mygun_s( 'shop.from' ) ); ?>" value="<?php echo isset( $_GET['mygun_mag_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_mag_min'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_mag_max" min="0" step="1" placeholder="<?php echo esc_attr( mygun_s( 'shop.to' ) ); ?>" value="<?php echo isset( $_GET['mygun_mag_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_mag_max'] ) ) ) : ''; ?>" />
                             </div>
                         </details>
                         <details class="mygun-filter-block wighet">
-                            <summary><?= mygun_t( 'Length (mm)', 'სიგრძე', 'Длина (мм)' ); ?></summary>
+                            <summary><?= mygun_s( 'common.length_mm' ); ?></summary>
                             <div class="mygun-range-row">
-                                <input type="number" name="mygun_len_min" min="0" step="1" placeholder="<?php echo esc_attr( mygun_t( 'From', 'დან', 'От' ) ); ?>" value="<?php echo isset( $_GET['mygun_len_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_len_min'] ) ) ) : ''; ?>" />
-                                <input type="number" name="mygun_len_max" min="0" step="1" placeholder="<?php echo esc_attr( mygun_t( 'To', 'მდე', 'До' ) ); ?>" value="<?php echo isset( $_GET['mygun_len_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_len_max'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_len_min" min="0" step="1" placeholder="<?php echo esc_attr( mygun_s( 'shop.from' ) ); ?>" value="<?php echo isset( $_GET['mygun_len_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_len_min'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_len_max" min="0" step="1" placeholder="<?php echo esc_attr( mygun_s( 'shop.to' ) ); ?>" value="<?php echo isset( $_GET['mygun_len_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_len_max'] ) ) ) : ''; ?>" />
                             </div>
                         </details>
                         <details class="mygun-filter-block wighet">
-                            <summary><?= mygun_t( 'Weight (g)', 'წონა', 'Вес (г)' ); ?></summary>
+                            <summary><?= mygun_s( 'common.weight_g' ); ?></summary>
                             <div class="mygun-range-row">
-                                <input type="number" name="mygun_w_min" min="0" step="1" placeholder="<?php echo esc_attr( mygun_t( 'From', 'დან', 'От' ) ); ?>" value="<?php echo isset( $_GET['mygun_w_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_w_min'] ) ) ) : ''; ?>" />
-                                <input type="number" name="mygun_w_max" min="0" step="1" placeholder="<?php echo esc_attr( mygun_t( 'To', 'მდე', 'До' ) ); ?>" value="<?php echo isset( $_GET['mygun_w_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_w_max'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_w_min" min="0" step="1" placeholder="<?php echo esc_attr( mygun_s( 'shop.from' ) ); ?>" value="<?php echo isset( $_GET['mygun_w_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_w_min'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_w_max" min="0" step="1" placeholder="<?php echo esc_attr( mygun_s( 'shop.to' ) ); ?>" value="<?php echo isset( $_GET['mygun_w_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_w_max'] ) ) ) : ''; ?>" />
                             </div>
                         </details>
 
@@ -149,7 +149,7 @@ get_header();
                             <div class="wighet mygun-filter-select-wrap mygun-filter-body-wrap">
                                 <label class="mygun-filter-select-label" for="mygun_shop_body"><?php echo esc_html( $body_lab ); ?></label>
                                 <select id="mygun_shop_body" name="<?php echo esc_attr( $body_tax ); ?>" class="mygun-filter-select widefat">
-                                    <option value=""><?php echo esc_html( mygun_t( 'All', 'ყველა', 'Все' ) ); ?></option>
+                                    <option value=""><?php echo esc_html( mygun_s( 'common.all' ) ); ?></option>
                                     <?php foreach ( $body_terms as $body_term ) : ?>
                                         <?php
                                         $btl = function_exists( 'mygun_product_spec_term_label' ) ? mygun_product_spec_term_label( $body_term, $shop_lang ) : $body_term->name;
@@ -164,22 +164,22 @@ get_header();
                         ?>
 
                         <div class="wighet filter mygun-filter-price">
-                            <h3><?= mygun_t( 'Filter by <span>price</span>', 'ფილტრი <span>ფასით</span>', 'Фильтр по <span>цене</span>' ); ?></h3>
+                            <h3><?= mygun_s( 'shop.filter_by_price' ); ?></h3>
                             <div class="mygun-range-row">
-                                <input type="number" name="mygun_price_min" min="0" step="0.01" placeholder="<?php echo esc_attr( mygun_t( 'Min ₾', 'მინ. ₾', 'Мин ₾' ) ); ?>" value="<?php echo isset( $_GET['mygun_price_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_price_min'] ) ) ) : ''; ?>" />
-                                <input type="number" name="mygun_price_max" min="0" step="0.01" placeholder="<?php echo esc_attr( mygun_t( 'Max ₾', 'მაქს. ₾', 'Макс ₾' ) ); ?>" value="<?php echo isset( $_GET['mygun_price_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_price_max'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_price_min" min="0" step="0.01" placeholder="<?php echo esc_attr( mygun_s( 'shop.min' ) ); ?>" value="<?php echo isset( $_GET['mygun_price_min'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_price_min'] ) ) ) : ''; ?>" />
+                                <input type="number" name="mygun_price_max" min="0" step="0.01" placeholder="<?php echo esc_attr( mygun_s( 'shop.max' ) ); ?>" value="<?php echo isset( $_GET['mygun_price_max'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['mygun_price_max'] ) ) ) : ''; ?>" />
                             </div>
                         </div>
 
                         <div class="wighet filter mygun-filter-submit-wrap">
-                            <button type="submit" class="btn1"><?= mygun_t( 'FILTER', 'გაფილტვრა', 'ФИЛЬТР' ); ?></button>
+                            <button type="submit" class="btn1"><?= mygun_s( 'shop.filter' ); ?></button>
                             <?php
                             $clear_url = $shop_base_url;
                             if ( $active_shop_cat !== '' ) {
                                 $clear_url = add_query_arg( 'product_cat', $active_shop_cat, $clear_url );
                             }
                             ?>
-                            <a class="mygun-filter-clear" href="<?php echo esc_url( $clear_url ); ?>"><?= mygun_t( 'Clear filters', 'გასუფთავება', 'Сбросить фильтры' ); ?></a>
+                            <a class="mygun-filter-clear" href="<?php echo esc_url( $clear_url ); ?>"><?= mygun_s( 'shop.clear_filters' ); ?></a>
                         </div>
                     </form>
                 </div>
@@ -213,15 +213,24 @@ get_header();
                 $shop_total      = (int) $shop_products->found_posts;
                 $shop_start      = $shop_total > 0 ? ( ( $shop_paged - 1 ) * $shop_per_page + 1 ) : 0;
                 $shop_end        = min( $shop_paged * $shop_per_page, $shop_total );
+
+                $shop_heading = mygun_s( 'shop.all_products_heading' );
+                if ( $active_shop_cat ) {
+                    $shop_heading_term = get_term_by( 'slug', $active_shop_cat, 'product_cat' );
+                    if ( $shop_heading_term && ! is_wp_error( $shop_heading_term ) ) {
+                        $shop_heading = $shop_heading_term->name;
+                    }
+                }
                 ?>
+                <h1 class="mygun-shop-title"><?php echo esc_html( $shop_heading ); ?></h1>
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="filter-area mygun-shop-filter-bar">
-                            <label class="visually-hidden" for="mygun-shop-order"><?= mygun_t( 'Sort products', 'პროდუქტების დალაგება', 'Сортировать товары' ); ?></label>
+                            <label class="visually-hidden" for="mygun-shop-order"><?= mygun_s( 'shop.sort_products' ); ?></label>
                             <select id="mygun-shop-order" class="mygun-shop-order-select">
-                                <option value="newest" <?php selected( $shop_order_val, 'newest' ); ?>><?= mygun_t( 'Newest', 'უახლესი', 'Новые' ); ?></option>
-                                <option value="price_asc" <?php selected( $shop_order_val, 'price_asc' ); ?>><?= mygun_t( 'Price: Low to High', 'ფასი: დაბლიდან მაღლისკენ', 'Цена: по возрастанию' ); ?></option>
-                                <option value="price_desc" <?php selected( $shop_order_val, 'price_desc' ); ?>><?= mygun_t( 'Price: High to Low', 'ფასი: მაღლიდან დაბლისკენ', 'Цена: по убыванию' ); ?></option>
+                                <option value="newest" <?php selected( $shop_order_val, 'newest' ); ?>><?= mygun_s( 'shop.newest' ); ?></option>
+                                <option value="price_asc" <?php selected( $shop_order_val, 'price_asc' ); ?>><?= mygun_s( 'shop.price_low_to_high' ); ?></option>
+                                <option value="price_desc" <?php selected( $shop_order_val, 'price_desc' ); ?>><?= mygun_s( 'shop.price_high_to_low' ); ?></option>
                             </select>
                             <div class="list-grid">
                                 <ul class="list-inline">
@@ -231,9 +240,13 @@ get_header();
                             </div>
                             <div class="showpro">
                                 <?php if ( $shop_total < 1 ) : ?>
-                                    <p><span><?php echo esc_html( mygun_t( 'No products to show.', 'პროდუქტები არ არის.', 'Нет товаров для показа.' ) ); ?></span></p>
+                                    <p><span><?php echo esc_html( mygun_s( 'shop.no_products_to_show' ) ); ?></span></p>
                                 <?php else : ?>
-                                    <p><span><?php echo esc_html( mygun_t( "Showing {$shop_start}–{$shop_end}", "აჩვენებს {$shop_start}–{$shop_end}", "Показано {$shop_start}–{$shop_end}" ) ); ?></span> <?php echo esc_html( mygun_t( "of {$shop_total} results", "{$shop_total} შედეგიდან", "из {$shop_total}" ) ); ?></p>
+                                    <?php
+                                    $shop_showing = strtr( mygun_s( 'shop.showing_start_end' ), array( '%start%' => $shop_start, '%end%' => $shop_end ) );
+                                    $shop_of      = strtr( mygun_s( 'shop.of_total_results' ), array( '%total%' => $shop_total ) );
+                                    ?>
+                                    <p><span><?php echo esc_html( $shop_showing ); ?></span> <?php echo esc_html( $shop_of ); ?></p>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -254,12 +267,13 @@ get_header();
                                     }
                                     ?>
                                     <div class="col-sm-4 products">
+                                        <?= mygun_product_card_overlay( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in helper. ?>
                                         <figure>
                                             <a href="<?php the_permalink(); ?>">
                                                 <?php if ( has_post_thumbnail() ) : ?>
                                                     <?php the_post_thumbnail( 'medium_large', array( 'alt' => get_the_title() ) ); ?>
                                                 <?php else : ?>
-                                                    <img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/products/1.jpg' ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
+                                                    <img src="<?php echo esc_url( mygun_placeholder_product_image() ); ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" />
                                                 <?php endif; ?>
                                             </a>
                                         </figure>
@@ -271,11 +285,11 @@ get_header();
                                                 if ( $shop_product_price !== '' && $shop_product_price !== false ) {
                                                     echo esc_html( $shop_product_price ) . ' ₾';
                                                 } else {
-                                                    echo mygun_t( 'Price on request', 'ფასი მოთხოვნით', 'Цена по запросу' );
+                                                    echo mygun_s( 'common.price_on_request' );
                                                 }
                                                 ?>
                                             </span>
-                                            <a href="<?php the_permalink(); ?>" class="btn4"><?= mygun_t( 'View Product', 'პროდუქტის ნახვა', 'Смотреть товар' ); ?></a>
+                                            <a href="<?php the_permalink(); ?>" class="btn4"><?= mygun_s( 'common.view_product' ); ?></a>
                                         </div>
                                     </div>
                                     <?php
@@ -285,7 +299,7 @@ get_header();
                                 ?>
                                 <div class="col-sm-12">
                                     <p class="text-center" style="padding: 20px 0; color:#aaa;">
-                                        <?= mygun_t( 'No products found.', 'პროდუქტები ვერ მოიძებნა.', 'Товары не найдены.' ); ?>
+                                        <?= mygun_s( 'shop.no_products_found' ); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>
@@ -301,8 +315,8 @@ get_header();
                                     'current'   => $shop_paged,
                                     'total'     => (int) $shop_products->max_num_pages,
                                     'type'      => 'array',
-                                    'prev_text' => '<span>' . ( mygun_t( 'Previous', 'წინა', 'Назад' ) ) . '</span>',
-                                    'next_text' => '<span>' . ( mygun_t( 'Next', 'შემდეგი', 'Вперёд' ) ) . '</span>',
+                                    'prev_text' => '<span>' . ( mygun_s( 'common.previous' ) ) . '</span>',
+                                    'next_text' => '<span>' . ( mygun_s( 'common.next' ) ) . '</span>',
                                     'add_args'  => $shop_pagination_add_args,
                                 ) );
                                 if ( ! empty( $shop_pagination_links ) ) :

@@ -37,7 +37,11 @@ body {
 	line-height: 1.7;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
-	overflow-x: hidden;
+	/* No overflow here. `overflow-x: hidden` on <body> turns <body> into a
+	   scroll container (overflow-y computes to `auto`), so the page renders a
+	   second scrollbar next to the document one. Horizontal clipping lives on
+	   <html> with `overflow-x: clip` (custom.css), which clips without
+	   creating a scroll box. */
 }
 body::selection, ::selection { background: var(--mg-accent); color: #0d0f12; }
 
@@ -126,22 +130,22 @@ header {
 	backdrop-filter: blur(14px);
 	border-bottom: 1px solid var(--mg-border);
 }
-header .container-fluid { padding: 0 34px; }
-.logo-area { padding: 14px 0; }
-.logo-area img { max-height: 54px; width: auto; }
+header .container-fluid { padding: 0 26px; }
+.logo-area { padding: 12px 0; }
+.logo-area img { max-height: 46px; width: auto; }
 .main-header { display: flex; justify-content: flex-end; align-items: center; }
 .main-menus nav > ul.mamnu {
-	display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none;
+	display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none;
 	justify-content: flex-end; flex-wrap: wrap;
 }
 .main-menus nav ul.mamnu > li { position: relative; }
 .main-menus nav ul.mamnu > li > a {
-	display: block; padding: 26px 15px; font-family: var(--mg-font-head);
-	font-weight: 500; font-size: 15px; letter-spacing: .6px; text-transform: uppercase;
+	display: block; padding: 22px 12px; font-family: var(--mg-font-head);
+	font-weight: 500; font-size: 14px; letter-spacing: .4px; text-transform: uppercase;
 	color: var(--mg-text); position: relative;
 }
 .main-menus nav ul.mamnu > li > a::after {
-	content: ""; position: absolute; left: 15px; right: 15px; bottom: 18px; height: 2px;
+	content: ""; position: absolute; left: 12px; right: 12px; bottom: 15px; height: 2px;
 	background: var(--mg-accent); transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
 }
 .main-menus nav ul.mamnu > li:hover > a { color: var(--mg-accent); }
@@ -153,16 +157,20 @@ header .container-fluid { padding: 0 34px; }
 
 /* Dropdowns */
 .main-menus nav ul.mamnu .sub-menu {
-	position: absolute; top: 100%; left: 0; min-width: 210px; margin: 0; padding: 8px; list-style: none;
+	position: absolute; top: 100%; left: 0; min-width: 280px; margin: 0; padding: 7px; list-style: none;
 	background: var(--mg-bg-2); border: 1px solid var(--mg-border); border-radius: var(--mg-radius-sm);
 	box-shadow: var(--mg-shadow); opacity: 0; visibility: hidden; transform: translateY(10px);
 	transition: all .25s ease; z-index: 1000;
 }
 .main-menus nav ul.mamnu > li:hover > .sub-menu { opacity: 1; visibility: visible; transform: translateY(0); }
 .main-menus nav ul.mamnu .sub-menu li a {
-	display: flex; align-items: center; gap: 9px; padding: 10px 14px; border-radius: 8px;
-	font-size: 14px; color: var(--mg-muted);
+	display: flex; align-items: center; gap: 9px; padding: 9px 13px; border-radius: 8px;
+	font-size: 13.5px; color: var(--mg-muted);
 }
+
+/* The nav sits flush against the right edge, so the trailing dropdowns
+   (account / language) must open leftwards or they overflow the viewport. */
+.main-menus nav ul.mamnu > li:nth-last-child(-n+2) > .sub-menu { left: auto; right: 0; }
 .main-menus nav ul.mamnu .sub-menu li a:hover { background: var(--mg-glass-2); color: var(--mg-accent); }
 
 /* Mobile menu */
@@ -184,11 +192,11 @@ header .container-fluid { padding: 0 34px; }
 }
 .slider-area .contents { max-width: 640px; padding: 40px 0; }
 .slider-area .contents.text-center { max-width: 780px; margin: 0 auto; }
-.slider-area .contents h2 {
+.slider-area .contents h2, .slider-area .contents h1 {
 	font-size: clamp(38px, 6vw, 76px); font-weight: 700; text-transform: uppercase;
 	line-height: 1.02; margin-bottom: 22px; letter-spacing: 1px;
 }
-.slider-area .contents h2::first-line { color: var(--mg-text); }
+.slider-area .contents h2::first-line, .slider-area .contents h1::first-line { color: var(--mg-text); }
 .slider-area .contents p { font-size: 18px; color: #d4d7dd; margin-bottom: 34px; }
 .slider-area .contents .buttons { display: flex; gap: 14px; flex-wrap: wrap; }
 .slider-area .contents.text-center .buttons { justify-content: center; }
@@ -294,7 +302,8 @@ header .container-fluid { padding: 0 34px; }
 	padding: 8px 22px; border-radius: 999px; margin-bottom: 24px;
 }
 .training-con h2 { font-size: 38px; text-transform: uppercase; margin-bottom: 18px; }
-.training-con h1 { color: var(--mg-accent); font-size: 32px; font-family: var(--mg-font-head); margin: 20px 0; }
+.training-con h1, .training-con .training-phone { color: var(--mg-accent); font-size: 32px; font-family: var(--mg-font-head); margin: 20px 0; }
+.training-con .training-phone { line-height: 1.2; }
 .training-con ul { list-style: none; padding: 0; margin: 22px 0 0; }
 .training-con ul li { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: var(--mg-text); border-bottom: 1px solid var(--mg-border); }
 .training-con ul li i { color: var(--mg-accent); }
@@ -431,7 +440,7 @@ footer h2 a { color: var(--mg-text); }
 .mygun-video-filter.active { background: var(--mg-accent); color: #14100a; border-color: var(--mg-accent); }
 .mygun-video-card {
 	background: var(--mg-bg-2); border: 1px solid var(--mg-border); border-radius: var(--mg-radius);
-	overflow: hidden; margin-bottom: 24px; height: 100%; transition: transform .3s ease, border-color .3s ease;
+	overflow: hidden; margin-bottom: 24px; height: 100%; cursor: pointer; transition: transform .3s ease, border-color .3s ease;
 }
 .mygun-video-card:hover { transform: translateY(-5px); border-color: var(--mg-accent); }
 .mygun-video-thumb { position: relative; aspect-ratio: 16/9; cursor: pointer; overflow: hidden; }
@@ -477,7 +486,121 @@ footer h2 a { color: var(--mg-text); }
 @media (max-width: 575px) {
 	.subscribe { padding: 30px 22px; }
 	.item-thumbnail > a { flex: 1 1 100%; }
-	.slider-area .contents h2 { font-size: 40px; }
+	.slider-area .contents h2, .slider-area .contents h1 { font-size: 40px; }
+}
+
+/* -------------------------------------------- Product description -- */
+/* The theme resets list markers globally; bring them back inside the
+   product copy so spec bullets read as a list. */
+.product-single-description ul,
+.product-single-description ol {
+	list-style: disc outside;
+	padding-left: 20px;
+	margin: 0 0 18px;
+}
+.product-single-description ol { list-style: decimal outside; }
+.product-single-description li {
+	color: var(--mg-muted);
+	margin-bottom: 8px;
+	display: list-item;
+}
+.product-single-description li::marker { color: var(--mg-accent); }
+
+/* ------------------------------------------------------- News page -- */
+.mygun-page-hero-sub {
+	margin: 14px auto 0; max-width: 640px; color: var(--mg-muted); font-size: 17px;
+}
+
+.news-area { background: var(--mg-bg) !important; padding: 64px 0 84px; }
+
+/* Filter chips */
+.news-filter {
+	display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+	margin: 0 0 42px;
+}
+.news-filter-chip {
+	display: inline-flex; align-items: center; gap: 8px;
+	padding: 9px 18px; border: 1px solid var(--mg-border); border-radius: 999px;
+	background: var(--mg-glass); color: var(--mg-muted);
+	font-family: var(--mg-font-head); text-transform: uppercase;
+	letter-spacing: .8px; font-size: 13px; line-height: 1;
+	transition: color .25s ease, background .25s ease, border-color .25s ease;
+}
+.news-filter-chip:hover { color: var(--mg-text); border-color: var(--mg-border-2); }
+.news-filter-chip.is-active {
+	background: var(--mg-accent); border-color: var(--mg-accent); color: #0d0f12;
+}
+.news-filter-count {
+	font-size: 11px; padding: 2px 7px; border-radius: 999px;
+	background: rgba(255, 255, 255, .1); color: inherit;
+}
+.news-filter-chip.is-active .news-filter-count { background: rgba(13, 15, 18, .18); }
+
+/* Cards — restyled onto the dark tactical palette */
+.news-card {
+	background: var(--mg-bg-2); border: 1px solid var(--mg-border);
+	border-radius: var(--mg-radius); overflow: hidden;
+}
+.news-card:hover {
+	border-color: var(--mg-accent); box-shadow: var(--mg-shadow);
+}
+.news-card-thumb { height: 230px; }
+.news-no-thumb { background: var(--mg-bg-3); color: var(--mg-muted-2); }
+.news-card-cat {
+	background: var(--mg-accent); color: #0d0f12; font-family: var(--mg-font-head);
+	font-weight: 600; font-size: 11px;
+}
+.news-card-body { padding: 24px; }
+.news-card-date { color: var(--mg-muted-2); }
+.news-card-date i, .news-card-author i { color: var(--mg-accent); }
+.news-card-title { font-size: 20px; line-height: 1.3; }
+.news-card-excerpt { color: var(--mg-muted); }
+.news-card-link {
+	margin-top: auto; color: var(--mg-accent); font-family: var(--mg-font-head);
+	text-transform: uppercase; letter-spacing: 1px; font-size: 13px;
+}
+
+/* Lead article — image left, text right, full container width */
+.news-card--feature { flex-direction: row; align-items: stretch; }
+.news-card--feature .news-card-thumb { flex: 0 0 55%; height: auto; min-height: 420px; }
+/* The thumb box is sized by the body column, so the image is pinned to it —
+   `height: 100%` alone would resolve against an auto height and letterbox. */
+.news-card--feature .news-card-thumb > a { position: absolute; inset: 0; display: block; }
+.news-card--feature .news-card-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.news-card--feature .news-card-body { flex: 1; padding: 42px; justify-content: center; }
+.news-card--feature .news-card-title { font-size: 34px; text-transform: uppercase; }
+.news-card--feature .news-card-excerpt { font-size: 17px; }
+.news-card-flag {
+	position: absolute; top: 16px; left: 16px;
+	padding: 5px 14px; border-radius: 999px;
+	background: rgba(13, 15, 18, .78); border: 1px solid var(--mg-accent);
+	color: var(--mg-accent); font-family: var(--mg-font-head);
+	text-transform: uppercase; letter-spacing: 1.4px; font-size: 11px;
+}
+
+/* Pagination */
+.news-pagination .page-numbers {
+	border: 1px solid var(--mg-border); background: var(--mg-glass);
+	color: var(--mg-muted); border-radius: 10px;
+}
+.news-pagination .page-numbers:hover,
+.news-pagination .page-numbers.current {
+	background: var(--mg-accent); border-color: var(--mg-accent); color: #0d0f12;
+}
+
+/* Empty state */
+.no-news-msg > i { color: var(--mg-muted-2); opacity: .45; }
+.no-news-msg p { color: var(--mg-text); font-family: var(--mg-font-head); text-transform: uppercase; letter-spacing: 1px; }
+.no-news-hint { display: block; margin-top: 10px; color: var(--mg-muted); }
+.no-news-back { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; }
+
+@media (max-width: 991px) {
+	.news-card--feature { flex-direction: column; }
+	.news-card--feature .news-card-thumb { flex: none; height: 260px; min-height: 0; }
+	.news-card--feature .news-card-thumb > a,
+	.news-card--feature .news-card-thumb img { position: static; inset: auto; }
+	.news-card--feature .news-card-body { padding: 28px; }
+	.news-card--feature .news-card-title { font-size: 26px; }
 }
 
 /* ---------------------------------------------------- Contact page -- */
@@ -502,17 +625,127 @@ footer h2 a { color: var(--mg-text); }
 .mygun-contact-list p { margin: 4px 0 0; }
 .mygun-contact-list a { color: var(--mg-muted); }
 .mygun-contact-list a:hover { color: var(--mg-accent); }
-.contact-area .feld { position: relative; margin-bottom: 18px; }
-.contact-area .feld input, .contact-area .feld textarea {
-	width: 100%; background: var(--mg-bg); border: 1px solid var(--mg-border); border-radius: var(--mg-radius-sm);
-	color: var(--mg-text); padding: 14px 16px 14px 44px; font-family: var(--mg-font-body);
+/* Contact form fields: icon sits in its own 46px slot on the left of each input.
+   Selectors are long on purpose to beat the older rules in assets/style.css. */
+.contact-area .form-area form fieldset { margin-bottom: 0; }
+.contact-area .form-area form fieldset .feld { position: relative; margin-bottom: 18px; }
+.contact-area .form-area form fieldset .feld input,
+.contact-area .form-area form fieldset .feld textarea {
+	display: block; width: 100%; height: 52px; margin: 0;
+	background: var(--mg-bg); border: 1px solid var(--mg-border); border-radius: var(--mg-radius-sm);
+	color: var(--mg-text); font-family: var(--mg-font-body); font-size: 15px;
+	padding: 0 16px 0 48px; transition: border-color .25s, box-shadow .25s;
 }
-.contact-area .feld textarea { min-height: 150px; padding-top: 14px; }
-.contact-area .feld input:focus, .contact-area .feld textarea:focus { outline: none; border-color: var(--mg-accent); }
-.contact-area .feld input::placeholder, .contact-area .feld textarea::placeholder { color: var(--mg-muted-2); }
-.contact-area .feld > span { position: absolute; left: 15px; top: 16px; color: var(--mg-accent); }
-.contact-area .feld > span.msg { top: 16px; }
+.contact-area .form-area form fieldset .feld textarea { height: auto; min-height: 170px; padding: 15px 16px 15px 48px; resize: vertical; }
+.contact-area .form-area form fieldset .feld input:focus,
+.contact-area .form-area form fieldset .feld textarea:focus {
+	outline: none; border-color: var(--mg-accent); box-shadow: 0 0 0 3px rgba(200, 162, 74, .18);
+}
+.contact-area .form-area form fieldset .feld input.error,
+.contact-area .form-area form fieldset .feld textarea.error { border-color: #d82e2e; }
+.contact-area .form-area form fieldset .feld input::placeholder,
+.contact-area .form-area form fieldset .feld textarea::placeholder { color: var(--mg-muted-2); text-transform: none; font-size: 15px; }
+.contact-area .form-area form fieldset .feld > span,
+.contact-area .form-area form fieldset .feld > span.msg {
+	position: absolute; top: 0; left: 0; right: auto; width: 48px; height: 52px;
+	display: flex; align-items: center; justify-content: center;
+	line-height: 1; font-size: 15px; color: var(--mg-muted-2); pointer-events: none; transition: color .25s;
+}
+/* Fields that are also grid columns have side padding, so shift the icon by the gutter. */
+.contact-area .form-area form fieldset .row > .feld > span { left: calc(var(--bs-gutter-x, 1.5rem) * .5); }
+.contact-area .form-area form fieldset .feld input:focus + span,
+.contact-area .form-area form fieldset .feld textarea:focus + span { color: var(--mg-accent); }
 .contact-area .btn-area { margin-top: 6px; }
 .contact-area .response { margin-bottom: 14px; }
 .mygun-contact-map { margin-top: 34px; border-radius: var(--mg-radius); overflow: hidden; border: 1px solid var(--mg-border); }
 .mygun-contact-map iframe { display: block; width: 100%; min-height: 380px; border: 0; filter: grayscale(.3) invert(.9) hue-rotate(180deg); }
+
+/* ---- Video modal slider (/videos/) ---- */
+.mygun-video-modal { padding: 20px; z-index: 2147483000; }
+.mygun-video-modal-overlay { background: rgba(0,0,0,.92); }
+.mygun-video-modal-dialog { width: min(1100px, 100%, calc((100vh - 230px) * 16 / 9 + 140px)); max-width: 100%; }
+.mygun-video-modal-stage { display: flex; align-items: center; gap: 14px; }
+.mygun-video-modal-stage .mygun-video-modal-frame { flex: 1 1 auto; min-width: 0; background: #000; border-radius: var(--mg-radius); box-shadow: var(--mg-shadow); }
+.mygun-video-modal-nav {
+	flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	background: var(--mg-glass-2); border: 1px solid var(--mg-border-2); color: #fff;
+	font-size: 18px; cursor: pointer; transition: background .2s, border-color .2s, color .2s;
+}
+.mygun-video-modal-nav:hover, .mygun-video-modal-nav:focus-visible { background: var(--mg-accent); border-color: var(--mg-accent); color: #14100a; outline: none; }
+.mygun-video-modal-caption { padding: 16px 66px 0; }
+.mygun-video-modal-meta { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.mygun-video-modal-channel { color: var(--mg-accent); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.mygun-video-modal-counter { color: var(--mg-muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mygun-video-modal-title { color: var(--mg-text); font-size: 18px; line-height: 1.35; margin: 6px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mygun-video-modal-strip { display: flex; gap: 10px; overflow-x: auto; padding: 14px 66px 6px; scrollbar-width: thin; }
+.mygun-video-modal-thumb {
+	flex: 0 0 120px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent; border-radius: var(--mg-radius-sm);
+	overflow: hidden; background: #000; cursor: pointer; opacity: .55; transition: opacity .2s, border-color .2s;
+}
+.mygun-video-modal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mygun-video-modal-thumb:hover { opacity: .9; }
+.mygun-video-modal-thumb.active { opacity: 1; border-color: var(--mg-accent); }
+@media (max-width: 767px) {
+	.mygun-video-modal { padding: 12px; }
+	.mygun-video-modal-dialog { width: 100%; }
+	.mygun-video-modal-stage { display: block; position: relative; }
+	/* Arrows sit under the video, either side of the caption, so they never cover the player controls. */
+	.mygun-video-modal-nav { position: absolute; top: calc(100% + 14px); width: 40px; height: 40px; font-size: 15px; }
+	.mygun-video-modal-nav.prev { left: 0; }
+	.mygun-video-modal-nav.next { right: 0; }
+	.mygun-video-modal-caption { padding: 14px 50px 0; min-height: 68px; }
+	.mygun-video-modal-strip { padding-left: 0; padding-right: 0; }
+	.mygun-video-modal-title { font-size: 16px; }
+	.mygun-video-modal-thumb { flex-basis: 96px; }
+}
+
+/* ---------------------------------------- Single product: description --
+   Desktop: description sits under the slider (left column).
+   Phones: photos → title/price/specs → description. */
+.product-single-gallery-col > .product-single-description { margin-top: 18px; }
+@media (max-width: 767.98px) {
+	.product-single-gallery-col { display: contents; }
+	.product-single-gallery-col > .product-single-media-wrap,
+	.product-single-gallery-col > .product-single-description {
+		flex: 0 0 100%; width: 100%; max-width: 100%;
+		padding-left: calc(var(--bs-gutter-x, 1.5rem) * .5);
+		padding-right: calc(var(--bs-gutter-x, 1.5rem) * .5);
+		margin-top: var(--bs-gutter-y, 0);
+	}
+	.product-single-gallery-col > .product-single-media-wrap { order: 1; }
+	.product-single-info-col { order: 2; }
+	.product-single-gallery-col > .product-single-description { order: 3; }
+}
+
+/* Phone number in the product meta row is a tap-to-call link. */
+.product-single-meta a.product-single-phone { color: #aaa; font-size: 14px; text-decoration: none; transition: color .2s; }
+.product-single-meta a.product-single-phone:hover,
+.product-single-meta a.product-single-phone:focus { color: var(--mg-accent); }
+
+/* ---------------------------------------- Single product: share row -- */
+.product-single-share { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.product-single-share-label { color: #aaa; font-size: 14px; margin-right: 4px; }
+.product-share-btn {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 36px; height: 36px; padding: 0; border-radius: 50%;
+	background: var(--mg-glass, rgba(255,255,255,.06)); border: 1px solid var(--mg-border, #2a2a2a);
+	color: #ddd; font-size: 15px; line-height: 1; cursor: pointer; text-decoration: none;
+	transition: background-color .2s, border-color .2s, color .2s, transform .2s;
+}
+.product-share-btn[hidden] { display: none; }
+.product-share-btn:hover, .product-share-btn:focus-visible { color: #fff; transform: translateY(-2px); outline: none; }
+.product-share-facebook:hover, .product-share-facebook:focus-visible { background: #1877f2; border-color: #1877f2; }
+.product-share-messenger:hover, .product-share-messenger:focus-visible { background: #0084ff; border-color: #0084ff; }
+.product-share-whatsapp:hover, .product-share-whatsapp:focus-visible { background: #25d366; border-color: #25d366; }
+.product-share-viber:hover, .product-share-viber:focus-visible { background: #7360f2; border-color: #7360f2; }
+.product-share-telegram:hover, .product-share-telegram:focus-visible { background: #229ed9; border-color: #229ed9; }
+.product-share-x:hover, .product-share-x:focus-visible { background: #000; border-color: #555; }
+.product-share-copy:hover, .product-share-copy:focus-visible,
+.product-share-native:hover, .product-share-native:focus-visible { background: var(--mg-accent); border-color: var(--mg-accent); color: #111; }
+.product-share-toast {
+	position: absolute; left: 0; top: calc(100% + 6px); padding: 4px 10px; border-radius: 6px;
+	background: var(--mg-accent); color: #111; font-size: 13px; white-space: nowrap;
+	opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.product-share-toast.is-visible { opacity: 1; transform: none; }

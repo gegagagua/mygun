@@ -15,14 +15,8 @@
 $footer_shop_url = mygun_get_shop_page_url();
 $footer_logo     = mygun_opt_img( 'site_logo_light', 'full', mygun_opt_img( 'site_logo', 'full', get_template_directory_uri() . '/assets/images/logo/logo.png' ) );
 
-// Social links (only rendered when a URL is set in MyGun Content → General).
-$footer_socials = array(
-	'social_facebook'  => 'fab fa-facebook-f',
-	'social_youtube'   => 'fab fa-youtube',
-	'social_instagram' => 'fab fa-instagram',
-	'social_tiktok'    => 'fab fa-tiktok',
-	'social_linkedin'  => 'fab fa-linkedin-in',
-);
+// Social links — MyGun Content → General & Contact. Rows with no URL are skipped.
+$footer_socials = mygun_opt_rows( 'social_links' );
 
 // Latest products with a thumbnail for the footer shop teaser.
 $footer_products = get_posts( array(
@@ -34,17 +28,19 @@ $footer_products = get_posts( array(
 	'order'          => 'DESC',
 ) );
 
-$footer_copy = mygun_opt( 'footer_copyright', mygun_t( 'Copyright', 'საავტორო უფლება', 'Все права защищены' ) . ' © %year% MyGun' );
+$footer_copy = mygun_opt( 'footer_copyright', '' );
 $footer_copy = str_replace( '%year%', gmdate( 'Y' ), $footer_copy );
 
-$footer_bottom_links = array(
-	array( 'text' => mygun_opt( 'footer_link1_text', mygun_t( 'Privacy Policy', 'კონფიდენციალურობის პოლიტიკა', 'Политика конфиденциальности' ) ), 'url' => mygun_opt_raw( 'footer_link1_url', '#' ) ),
-	array( 'text' => mygun_opt( 'footer_link2_text', mygun_t( 'Terms & Conditions', 'წესები და პირობები', 'Условия использования' ) ), 'url' => mygun_opt_raw( 'footer_link2_url', '#' ) ),
-);
+$footer_bottom_links = mygun_opt_rows( 'footer_links' );
+
+$footer_about_url = mygun_opt_raw( 'footer_about_btn_url', '' );
+if ( '' === trim( (string) $footer_about_url ) ) {
+	$footer_about_url = $footer_shop_url;
+}
 ?>
 
 <!--Footer area start here-->
-<footer class="jarallax">
+<footer>
 	<div class="footer-top section">
 		<div class="container">
 			<div class="row">
@@ -52,18 +48,20 @@ $footer_bottom_links = array(
 					<div class="foo-about">
 						<figure><img src="<?php echo esc_url( $footer_logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" /></figure>
 						<div class="contents">
-							<p><?php echo esc_html( mygun_opt( 'footer_about', mygun_t( 'All modern weapon enthusiasts can appreciate our broad services and experienced support team.', 'თანამედროვე იარაღის მოყვარულებისთვის გვაქვს ფართო სერვისები და გამოცდილი მხარდაჭერის გუნდი.', 'Все ценители современного оружия оценят наш широкий сервис и опытную команду поддержки.' ) ) ); ?></p>
-							<a href="<?php echo esc_url( $footer_shop_url ); ?>" class="btn3"><?php echo esc_html( mygun_t( 'Read More', 'დაწვრილებით', 'Подробнее' ) ); ?> <i class="fas fa-arrow-right"></i></a>
+							<p><?php echo esc_html( mygun_opt( 'footer_about', mygun_s( 'footer.all_modern_weapon_enthusiasts_can_appreciate' ) ) ); ?></p>
+							<a href="<?php echo esc_url( $footer_about_url ); ?>" class="btn3"><?php echo esc_html( mygun_opt( 'footer_about_btn', mygun_s( 'common.read_more' ) ) ); ?> <i class="fas fa-arrow-right"></i></a>
 						</div>
 						<ul class="foo-social">
 							<?php
-							foreach ( $footer_socials as $opt_key => $icon ) :
-								$url = mygun_opt_raw( $opt_key, '' );
+							foreach ( $footer_socials as $social ) :
+								$url = mygun_row( $social, 'url' );
 								if ( ! $url ) {
 									continue;
 								}
+								$icon  = mygun_row( $social, 'icon', 'fas fa-link' );
+								$title = mygun_row( $social, 'title' );
 								?>
-								<li><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener"><i class="<?php echo esc_attr( $icon ); ?>"></i></a></li>
+								<li><a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener" title="<?php echo esc_attr( $title ); ?>"><i class="<?php echo esc_attr( $icon ); ?>"></i><span class="screen-reader-text"><?php echo esc_html( $title ); ?></span></a></li>
 							<?php endforeach; ?>
 						</ul>
 					</div>
@@ -71,7 +69,7 @@ $footer_bottom_links = array(
 				<div class="col-md-3 col-sm-6">
 				</div>
 				<div class="col-md-4 col-sm-6">
-					<h2><a href="<?php echo esc_url( $footer_shop_url ); ?>"><?php echo esc_html( mygun_opt( 'footer_shop_heading', mygun_t( 'Product Shop', 'პროდუქტების მაღაზია', 'Магазин' ) ) ); ?></a></h2>
+					<h2><a href="<?php echo esc_url( $footer_shop_url ); ?>"><?php echo esc_html( mygun_opt( 'footer_shop_heading', mygun_s( 'footer.product_shop' ) ) ); ?></a></h2>
 					<div class="products-foo">
 						<?php if ( ! empty( $footer_products ) ) : ?>
 						<ul>
@@ -85,8 +83,8 @@ $footer_bottom_links = array(
 							<?php endforeach; ?>
 						</ul>
 						<?php endif; ?>
-						<p><?php echo esc_html( mygun_opt( 'footer_shop_text', mygun_t( 'For more products and offers, click here!', 'მეტი პროდუქტისა და შეთავაზებისთვის დააჭირეთ აქ!', 'Больше товаров и предложений — нажмите здесь!' ) ) ); ?></p>
-						<a href="<?php echo esc_url( $footer_shop_url ); ?>" class="btn1"><?php echo esc_html( mygun_t( 'Shop', 'მაღაზია', 'Магазин' ) ); ?></a>
+						<p><?php echo esc_html( mygun_opt( 'footer_shop_text', mygun_s( 'footer.for_more_products_and_offers_click_here' ) ) ); ?></p>
+						<a href="<?php echo esc_url( $footer_shop_url ); ?>" class="btn1"><?php echo esc_html( mygun_opt( 'footer_shop_btn', mygun_s( 'common.shop' ) ) ); ?></a>
 					</div>
 				</div>
 			</div>
@@ -104,7 +102,7 @@ $footer_bottom_links = array(
 					<div class="foo-links sm-t-center">
 						<ul>
 							<?php foreach ( $footer_bottom_links as $fl ) : ?>
-								<li><a href="<?php echo esc_url( $fl['url'] ? $fl['url'] : '#' ); ?>"><?php echo esc_html( $fl['text'] ); ?></a></li>
+								<li><a href="<?php echo esc_url( mygun_row( $fl, 'url', '#' ) ); ?>"><?php echo esc_html( mygun_row( $fl, 'text' ) ); ?></a></li>
 							<?php endforeach; ?>
 						</ul>
 					</div>
@@ -120,52 +118,49 @@ $footer_bottom_links = array(
 <!-- All JavaScript Here -->
 
 <!-- jQuery latest version -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery-3.6.0.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery-3.6.0.js' ) ); ?>"></script>
 <!-- tether JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/tether.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/tether.min.js' ) ); ?>"></script>
 <!-- Bootstrap Core JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/bootstrap.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/bootstrap.min.js' ) ); ?>"></script>
 <!-- Owl.carousel JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/owl.carousel.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/owl.carousel.min.js' ) ); ?>"></script>
 <!-- Bxslider JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery.bxslider.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.bxslider.min.js' ) ); ?>"></script>
 <!-- isotope JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/isotope.pkgd.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/isotope.pkgd.min.js' ) ); ?>"></script>
 <!-- Magnific Popup JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery.magnific-popup.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.magnific-popup.min.js' ) ); ?>"></script>
 <!-- meanmenu JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery.meanmenu.js"></script>
-<!-- jarallax JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jarallax.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.meanmenu.js' ) ); ?>"></script>
 <!-- jQuery-ui JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery-ui.min.js"></script>
-<!-- Progressbar Animation JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery.waypoints.min.js"></script>
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery.counterup.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery-ui.min.js' ) ); ?>"></script>
 <!-- masonry JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/masonry.pkgd.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/masonry.pkgd.min.js' ) ); ?>"></script>
 <!-- bootstrap-touchspin JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/jquery.bootstrap-touchspin.min.js"></script>
-
-<!-- wow JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/wow.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.bootstrap-touchspin.min.js' ) ); ?>"></script>
 <!-- slick JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/slick.min.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/slick.min.js' ) ); ?>"></script>
 <!-- Init JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/main.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/main.js' ) ); ?>"></script>
 <!-- Auth JavaScript -->
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/auth.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/auth.js' ) ); ?>"></script>
+<!-- Favorites JavaScript -->
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/favorites.js' ) ); ?>"></script>
 <?php if ( is_page_template( 'templates/tpl-contact.php' ) ) : ?>
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/contact_form.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/contact_form.js' ) ); ?>"></script>
 <?php endif; ?>
 <?php if ( is_page_template( 'templates/tpl-add-product.php' ) ) : ?>
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/add-product.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/add-product.js' ) ); ?>"></script>
+<?php endif; ?>
+<?php if ( is_page_template( 'templates/tpl-my-products.php' ) ) : ?>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/my-products.js' ) ); ?>"></script>
 <?php endif; ?>
 <?php if ( is_page_template( 'templates/tpl-profile.php' ) ) : ?>
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/profile.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/profile.js' ) ); ?>"></script>
 <?php endif; ?>
 <?php if ( is_singular( 'product' ) ) : ?>
-<script src="<?php echo get_template_directory_uri(); ?>/assets/js/single-product.js"></script>
+<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/single-product.js' ) ); ?>"></script>
 <?php endif; ?>
 
 <?php if ( ! is_user_logged_in() ) :
@@ -176,7 +171,7 @@ $footer_bottom_links = array(
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="loginModalLabel"><i class="fas fa-sign-in-alt"></i> <?= mygun_t( 'Authorization', 'ავტორიზაცია', 'Авторизация' ); ?></h4>
+				<h4 class="modal-title" id="loginModalLabel"><i class="fas fa-sign-in-alt"></i> <?= mygun_s( 'footer.authorization' ); ?></h4>
 				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
@@ -184,13 +179,13 @@ $footer_bottom_links = array(
 				<form id="loginForm" novalidate>
 					<?php wp_nonce_field( 'mygun_login_nonce', 'login_nonce' ); ?>
 					<div class="form-group">
-						<label for="login_username"><i class="fas fa-user"></i> <?= mygun_t( 'Username or Email', 'მომხმარებლის სახელი ან ელფოსტა', 'Имя пользователя или Email' ); ?></label>
-						<input type="text" class="form-control" id="login_username" name="login_username" required placeholder="<?= mygun_t( 'Enter username or email', 'შეიყვანეთ სახელი ან ელფოსტა', 'Введите имя или email' ); ?>">
+						<label for="login_username"><i class="fas fa-user"></i> <?= mygun_s( 'footer.username_or_email' ); ?></label>
+						<input type="text" class="form-control" id="login_username" name="login_username" required placeholder="<?= mygun_s( 'footer.enter_username_or_email' ); ?>">
 					</div>
 					<div class="form-group">
-						<label for="login_password"><i class="fas fa-lock"></i> <?= mygun_t( 'Password', 'პაროლი', 'Пароль' ); ?></label>
+						<label for="login_password"><i class="fas fa-lock"></i> <?= mygun_s( 'footer.password' ); ?></label>
 						<div class="password-field">
-							<input type="password" class="form-control" id="login_password" name="login_password" required placeholder="<?= mygun_t( 'Enter password', 'შეიყვანეთ პაროლი', 'Введите пароль' ); ?>">
+							<input type="password" class="form-control" id="login_password" name="login_password" required placeholder="<?= mygun_s( 'footer.enter_password' ); ?>">
 							<button type="button" class="toggle-password" data-target="#login_password">
 								<i class="fas fa-eye"></i>
 							</button>
@@ -200,17 +195,17 @@ $footer_bottom_links = array(
 						<label class="custom-checkbox">
 							<input type="checkbox" name="remember_me" value="1">
 							<span class="checkmark"></span>
-							<?= mygun_t( 'Remember me', 'დამიმახსოვრე', 'Запомнить меня' ); ?>
+							<?= mygun_s( 'footer.remember_me' ); ?>
 						</label>
 					</div>
 					<button type="submit" class="auth-submit-btn" id="loginSubmit">
-						<span class="btn-text"><?= mygun_t( 'Login', 'შესვლა', 'Вход' ); ?></span>
+						<span class="btn-text"><?= mygun_s( 'common.login' ); ?></span>
 						<span class="btn-loader" style="display:none;"><i class="fas fa-spinner fa-spin"></i></span>
 					</button>
 				</form>
 				<div class="auth-footer">
-					<p><?= mygun_t( "Don't have an account?", 'არ გაქვთ ანგარიში?', 'Нет аккаунта?' ); ?> <a href="#" class="switch-modal" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal"><?= mygun_t( 'Register', 'რეგისტრაცია', 'Регистрация' ); ?></a></p>
-					<p><a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" class="forgot-password-link"><?= mygun_t( 'Forgot password?', 'დაგავიწყდათ პაროლი?', 'Забыли пароль?' ); ?></a></p>
+					<p><?= mygun_s( 'footer.don_t_have_an_account' ); ?> <a href="#" class="switch-modal" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal"><?= mygun_s( 'common.register' ); ?></a></p>
+					<p><a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" class="forgot-password-link"><?= mygun_s( 'footer.forgot_password' ); ?></a></p>
 				</div>
 			</div>
 		</div>
@@ -222,7 +217,7 @@ $footer_bottom_links = array(
 	<div class="modal-dialog modal-dialog-centered" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="registerModalLabel"><i class="fas fa-user-plus"></i> <?= mygun_t( 'Registration', 'რეგისტრაცია', 'Регистрация' ); ?></h4>
+				<h4 class="modal-title" id="registerModalLabel"><i class="fas fa-user-plus"></i> <?= mygun_s( 'footer.registration' ); ?></h4>
 				<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
@@ -230,17 +225,17 @@ $footer_bottom_links = array(
 				<form id="registerForm" novalidate>
 					<?php wp_nonce_field( 'mygun_register_nonce', 'register_nonce' ); ?>
 					<div class="form-group">
-						<label for="reg_username"><i class="fas fa-user"></i> <?= mygun_t( 'Username', 'მომხმარებლის სახელი', 'Имя пользователя' ); ?></label>
-						<input type="text" class="form-control" id="reg_username" name="reg_username" required placeholder="<?= mygun_t( 'Enter username', 'შეიყვანეთ სახელი', 'Введите имя' ); ?>" minlength="3">
+						<label for="reg_username"><i class="fas fa-user"></i> <?= mygun_s( 'footer.username' ); ?></label>
+						<input type="text" class="form-control" id="reg_username" name="reg_username" required placeholder="<?= mygun_s( 'footer.enter_username' ); ?>" minlength="3">
 					</div>
 					<div class="form-group">
-						<label for="reg_email"><i class="fas fa-envelope"></i> <?= mygun_t( 'Email', 'ელფოსტა', 'Email' ); ?></label>
-						<input type="email" class="form-control" id="reg_email" name="reg_email" required placeholder="<?= mygun_t( 'Enter email', 'შეიყვანეთ ელფოსტა', 'Введите email' ); ?>">
+						<label for="reg_email"><i class="fas fa-envelope"></i> <?= mygun_s( 'common.email' ); ?></label>
+						<input type="email" class="form-control" id="reg_email" name="reg_email" required placeholder="<?= mygun_s( 'footer.enter_email' ); ?>">
 					</div>
 					<div class="form-group">
-						<label for="reg_password"><i class="fas fa-lock"></i> <?= mygun_t( 'Password', 'პაროლი', 'Пароль' ); ?></label>
+						<label for="reg_password"><i class="fas fa-lock"></i> <?= mygun_s( 'footer.password' ); ?></label>
 						<div class="password-field">
-							<input type="password" class="form-control" id="reg_password" name="reg_password" required placeholder="<?= mygun_t( 'Enter password', 'შეიყვანეთ პაროლი', 'Введите пароль' ); ?>" minlength="6">
+							<input type="password" class="form-control" id="reg_password" name="reg_password" required placeholder="<?= mygun_s( 'footer.enter_password' ); ?>" minlength="6">
 							<button type="button" class="toggle-password" data-target="#reg_password">
 								<i class="fas fa-eye"></i>
 							</button>
@@ -248,21 +243,21 @@ $footer_bottom_links = array(
 						<div class="password-strength" id="passwordStrength"></div>
 					</div>
 					<div class="form-group">
-						<label for="reg_password_confirm"><i class="fas fa-lock"></i> <?= mygun_t( 'Confirm Password', 'გაიმეორეთ პაროლი', 'Повторите пароль' ); ?></label>
+						<label for="reg_password_confirm"><i class="fas fa-lock"></i> <?= mygun_s( 'common.confirm_password' ); ?></label>
 						<div class="password-field">
-							<input type="password" class="form-control" id="reg_password_confirm" name="reg_password_confirm" required placeholder="<?= mygun_t( 'Confirm password', 'გაიმეორეთ პაროლი', 'Повторите пароль' ); ?>">
+							<input type="password" class="form-control" id="reg_password_confirm" name="reg_password_confirm" required placeholder="<?= mygun_s( 'footer.confirm_password' ); ?>">
 							<button type="button" class="toggle-password" data-target="#reg_password_confirm">
 								<i class="fas fa-eye"></i>
 							</button>
 						</div>
 					</div>
 					<button type="submit" class="auth-submit-btn" id="registerSubmit">
-						<span class="btn-text"><?= mygun_t( 'Register', 'რეგისტრაცია', 'Регистрация' ); ?></span>
+						<span class="btn-text"><?= mygun_s( 'common.register' ); ?></span>
 						<span class="btn-loader" style="display:none;"><i class="fas fa-spinner fa-spin"></i></span>
 					</button>
 				</form>
 				<div class="auth-footer">
-					<p><?= mygun_t( 'Already have an account?', 'უკვე გაქვთ ანგარიში?', 'Уже есть аккаунт?' ); ?> <a href="#" class="switch-modal" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#loginModal"><?= mygun_t( 'Login', 'შესვლა', 'Вход' ); ?></a></p>
+					<p><?= mygun_s( 'footer.already_have_an_account' ); ?> <a href="#" class="switch-modal" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#loginModal"><?= mygun_s( 'common.login' ); ?></a></p>
 				</div>
 			</div>
 		</div>
@@ -270,15 +265,7 @@ $footer_bottom_links = array(
 </div>
 <?php endif; ?>
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-M08KFZ8XZM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-M08KFZ8XZM');
-</script>
+<?php // Analytics and any extra scripts are emitted by the theme options (MyGun Content → Analytics & Scripts). ?>
 
 </body>
 

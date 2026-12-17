@@ -1,31 +1,35 @@
-# Translation of WordPress - 6.9.x - Development - Administration - Network Admin in Georgian
-# This file is distributed under the same license as the WordPress - 6.9.x - Development - Administration - Network Admin package.
+# Translation of WordPress - 7.1.x - Development - Administration - Network Admin in Georgian
+# This file is distributed under the same license as the WordPress - 7.1.x - Development - Administration - Network Admin package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2025-11-17 10:37:57+0000\n"
+"PO-Revision-Date: 2026-10-01 12:07:35+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: GlotPress/4.0.3\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: ka_GE\n"
-"Project-Id-Version: WordPress - 6.9.x - Development - Administration - Network Admin\n"
+"Project-Id-Version: WordPress - 7.1.x - Development - Administration - Network Admin\n"
+
+#: wp-admin/network/users.php:343
+msgid "No users were deleted because no user was selected for content reassignment."
+msgstr "არცერთი მომხმარებელი არ წაშლილა, რადგან შიგთავსის გადასაბარებლად მომხმარებელი არ იყო მონიშნული."
 
 #: wp-admin/network/sites.php:361
 msgid "Site flagged for deletion."
-msgstr "საიტი მონიშნულია წაშლისთვის."
+msgstr "საიტი წაშლისთვის მონიშნულია."
 
 #: wp-admin/network/sites.php:358
 msgid "Site deletion flag removed."
-msgstr "საიტის წაშლის დროშა წაშლილია."
+msgstr "საიტის წაშლის მონიშვნა გაუქმებულია."
 
 #: wp-admin/network/sites.php:346
 msgid "Site permanently deleted."
-msgstr "საიტი სამუდამოდ წაიშალა."
+msgstr "საიტი სამუდამოდ წაშლილია."
 
 #: wp-admin/network/sites.php:343
 msgid "Sites permanently deleted."
-msgstr "საიტები სამუდამოდ წაიშალა."
+msgstr "საიტები სამუდამოდ წაშლილია."
 
 #: wp-admin/network/sites.php:237
 msgid "Delete these sites permanently"
@@ -33,41 +37,41 @@ msgstr "ამ საიტების სამუდამოდ წაშლ
 
 #: wp-admin/network/sites.php:137
 msgid "Flagging a site for deletion makes the site unavailable to its users and visitors. This is a reversible action. A super admin can permanently delete the site at a later date."
-msgstr "საიტის წაშლის მიზნით მონიშვნა მას მომხმარებლებისა და ვიზიტორებისთვის მიუწვდომელს ხდის. ეს შექცევადი ქმედებაა. სუპერ ადმინისტრატორს შეუძლია საიტის სამუდამოდ წაშლა მოგვიანებით."
+msgstr "საიტის წაშლისთვის მონიშვნა ხდის საიტს მიუწვდომელს მის მომხმარებლებსა და ვიზიტორებისთვის. ეს შექცევადი მოქმედებაა. მთავარ ადმინს შეუძლია საიტის სამუდამოდ წაშლა მოგვიანებით."
 
 #: wp-admin/network/sites.php:131
 msgid "Archiving a site makes the site unavailable to its users and visitors. This is a reversible action."
-msgstr "საიტის დაარქივება მას მომხმარებლებისა და ვიზიტორებისთვის მიუწვდომელს ხდის. ეს შექცევადი ქმედებაა."
+msgstr "საიტის დაარქივება ხდის საიტს მიუწვდომელს მის მომხმარებლებსა და ვიზიტორებისთვის. ეს შექცევადი მოქმედებაა."
 
 #. translators: %s: Site URL.
 #: wp-admin/network/sites.php:66
 msgid "You are about to flag the site %s for deletion."
-msgstr "თქვენ აპირებთ საიტის %s წასაშლელად მონიშვნას."
+msgstr "გეგმავთ საიტის %s წაშლისთვის მონიშვნას."
 
 #. translators: %s: Site URL.
 #: wp-admin/network/sites.php:64
 msgid "You are about to remove the deletion flag from the site %s."
-msgstr "თქვენ აპირებთ საიტიდან %s წაშლის დროშის მოხსნას."
+msgstr "გეგმავთ წაშლის მონიშვნის გაუქმებას საიტიდან %s."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:772
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:796
 msgid "Flag for Deletion"
-msgstr "წაშლის მონიშვნა"
+msgstr "წაშლისთვის მონიშვნა"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:761
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:785
 msgctxt "site"
 msgid "Remove Deletion Flag"
-msgstr "წაშლის დროშის მოხსნა"
+msgstr "წაშლის მონიშვნის გაუქმება"
 
 #. translators: %s: Number of sites.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:258
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:265
 msgid "Flagged for Deletion <span class=\"count\">(%s)</span>"
 msgid_plural "Flagged for Deletion <span class=\"count\">(%s)</span>"
-msgstr[0] "მონიშნულია წაშლისთვის <span class=\"count\">(%s)</span>"
+msgstr[0] "წაშლისთვის მონიშნული <span class=\"count\">(%s)</span>"
 
 #: wp-admin/includes/class-wp-ms-sites-list-table.php:40
 #: wp-admin/network/site-info.php:205
 msgid "Flagged for Deletion"
-msgstr "მონიშნულია წაშლისთვის"
+msgstr "წაშლისთვის მონიშნული"
 
 #: wp-admin/network/upgrade.php:37
 msgid "<a href=\"https://developer.wordpress.org/advanced-administration/multisite/admin/#network-admin-updates-screen\">Documentation on Upgrade Network</a>"
@@ -83,7 +87,7 @@ msgstr "ამ საიტის სამუდამოდ წაშლა"
 
 #: wp-admin/network/sites.php:38
 msgid "Visit to go to the front-end of the live site."
-msgstr "აქტიური საიტის საჯარო მხარეზე."
+msgstr "ვიზიტი აქტიური საიტის საჯარო მხარეზე."
 
 #: wp-admin/network/settings.php:64
 msgid "<a href=\"https://developer.wordpress.org/advanced-administration/multisite/admin/settings/\">Documentation on Network Settings</a>"
@@ -97,7 +101,7 @@ msgstr "<a href=\"https://developer.wordpress.org/advanced-administration/multis
 msgid "<a href=\"https://developer.wordpress.org/advanced-administration/multisite/create-network/\">Documentation on Creating a Network</a>"
 msgstr "<a href=\"https://developer.wordpress.org/advanced-administration/multisite/create-network/\">დოკუმენტაცია ქსელის შექმნის შესახებ</a>"
 
-#: wp-admin/includes/network.php:680
+#: wp-admin/includes/network.php:683
 msgid "https://developer.wordpress.org/advanced-administration/server/web-server/nginx/"
 msgstr "https://developer.wordpress.org/advanced-administration/server/web-server/nginx/"
 
@@ -109,62 +113,62 @@ msgstr "საიტის სათაური მითითებული 
 msgid "Table ordered by User Registered Date."
 msgstr "ცხრილი დალაგებულია მომხმარებლის რეგისტრაციის თარიღის მიხედვით."
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:348
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:358
 msgid "Table ordered by Theme Name."
 msgstr "ცხრილი დალაგებულია თემების სახელების მიხედვით."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:404
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:427
 msgid "Table ordered by Site Registered Date."
-msgstr "ცხრილი დალაგებულია საიტის რეგისტრაციის თარიღის მიხედვით."
+msgstr "ცხრილი დალაგებულია საიტის რეგისტრაციის თარიღით."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:403
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:426
 msgid "Table ordered by Last Updated."
 msgstr "ცხრილი დალაგებულია ბოლო განახლების მიხედვით."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:398
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:421
 msgid "Table ordered by Site Path."
 msgstr "ცხრილი დალაგებულია საიტის მდებარეობის მიხედვით."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:395
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:418
 msgid "Table ordered by Site Domain Name."
 msgstr "ცხრილი დალაგებულია საიტის დომენის მიხედვით."
 
-#: wp-admin/includes/network.php:588
+#: wp-admin/includes/network.php:591
 msgid "Network configuration authentication keys"
 msgstr "ქსელის კონფიგურაციის ავთენტიფიკაციის გასაღებები"
 
 #. translators: %s: File name (wp-config.php, .htaccess or web.config).
-#: wp-admin/includes/network.php:525 wp-admin/includes/network.php:664
-#: wp-admin/includes/network.php:726
+#: wp-admin/includes/network.php:528 wp-admin/includes/network.php:667
+#: wp-admin/includes/network.php:729
 msgid "Network configuration rules for %s"
 msgstr "ქსელის კონფიგურაციის წესები ფაილისათვის: %s"
 
 #: wp-admin/network/upgrade.php:142
 msgid "WordPress has been updated! Next and final step is to individually upgrade the sites in your network."
-msgstr "WordPress განახლდა! შემდეგი და საბოლოო ნაბიჯი არის თქვენი ქსელის საიტების ინდივიდუალური განახლება."
+msgstr "WordPress განახლდა! შემდეგი და საბოლოო ნაბიჯი არის თქვენს ქსელში საიტების ინდივიდუალურად განახლება."
 
 #: wp-admin/network/site-new.php:40
 msgid "Cannot create an empty site."
 msgstr "არ შეიძლება ცარიელი საიტის შექმნა."
 
 #. translators: %s: wp-config.php
-#: wp-admin/includes/network.php:496
+#: wp-admin/includes/network.php:499
 msgid "You should back up your existing %s file."
 msgstr "უნდა შექმნათ არსებული %s ფაილის მარქაფი."
 
 #. translators: 1: wp-config.php, 2: .htaccess
 #. translators: 1: wp-config.php, 2: web.config
-#: wp-admin/includes/network.php:482 wp-admin/includes/network.php:489
+#: wp-admin/includes/network.php:485 wp-admin/includes/network.php:492
 msgid "You should back up your existing %1$s and %2$s files."
 msgstr "უნდა შექმნათ არსებული %1$s და %2$s ფაილების მარქაფი."
 
 #. translators: %s: Theme name.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:744
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:759
 msgid "Visit theme site for %s"
 msgstr "თემის საიტზე გადასვლა: %s"
 
 #. translators: %s: Theme name.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:757
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:772
 msgid "Child theme of %s"
 msgstr "%s-ის შვილობილი თემა"
 
@@ -173,10 +177,10 @@ msgctxt "site"
 msgid "Public"
 msgstr "საჯარო"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:297
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:308
 msgctxt "site"
 msgid "Not spam"
-msgstr "არ არის სპამი"
+msgstr "სპამი არ არის"
 
 #. translators: %s: Number of themes.
 #: wp-admin/network/themes.php:438
@@ -192,63 +196,63 @@ msgstr[0] "%s თემა ავტომატურად განახლ�
 
 #: wp-admin/network/themes.php:240
 msgid "Sorry, you are not allowed to change themes automatic update settings."
-msgstr "უკაცრავად, თქვენ არ გაქვთ თემების ავტომატური განახლების პარამეტრების შეცვლის უფლება."
+msgstr "უკაცრავად, თქვენ არ გაქვთ უფლება შეცვალოთ თემების ავტომატური განახლების პარამეტრები."
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:322
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:328
 msgid "No themes are currently available."
 msgstr "ამჟამად თემები არ არის ხელმისაწვდომი."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:503
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:528
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:526
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:551
 #: wp-admin/includes/class-wp-ms-users-list-table.php:346
 msgid "Y/m/d g:i:s a"
 msgstr "d.m.Y H:i:s"
 
 #. translators: %s: Documentation URL.
-#: wp-admin/includes/network.php:679
+#: wp-admin/includes/network.php:682
 msgid "It seems your network is running with Nginx web server. <a href=\"%s\">Learn more about further configuration</a>."
-msgstr "როგორც ჩანს, თქვენი ქსელი მუშაობს Nginx-სერვერის გამოყენებით. <a href=\"%s\">გაიგეთ მეტი კონფიგურაციის შესახებ</a> ."
+msgstr "როგორც ჩანს, თქვენი ქსელი მუშაობს Nginx-სერვერის გამოყენებით. <a href=\"%s\">შეიტყვეთ მეტი შემდგომი კონფიგურაციის შესახებ</a> ."
 
 #. translators: %s: Number of sites.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:251
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:258
 msgctxt "sites"
 msgid "Spam <span class=\"count\">(%s)</span>"
 msgid_plural "Spam <span class=\"count\">(%s)</span>"
-msgstr[0] "სპამი <span class=\"count\">(%s)</span>"
+msgstr[0] "სპამი: <span class=\"count\">(%s)</span>"
 
 #. translators: %s: Number of sites.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:245
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:252
 msgid "Mature <span class=\"count\">(%s)</span>"
 msgid_plural "Mature <span class=\"count\">(%s)</span>"
-msgstr[0] "სრულწლოვანთა <span class=\"count\">(%s)</span>"
+msgstr[0] "სრულწლოვანთა <span class=“count”>(%s)</span>"
 
 #. translators: %s: Number of sites.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:239
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:246
 msgid "Archived <span class=\"count\">(%s)</span>"
 msgid_plural "Archived <span class=\"count\">(%s)</span>"
 msgstr[0] "დაარქივებული <span class=\"count\">(%s)</span>"
 
 #. translators: %s: Number of sites.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:233
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:240
 msgid "Public <span class=\"count\">(%s)</span>"
 msgid_plural "Public <span class=\"count\">(%s)</span>"
-msgstr[0] "საჯარო <span class=\"count\">(%s)</span>"
+msgstr[0] "საჯარო <span class=“count”>(%s)</span>"
 
 #. translators: %s: Number of sites.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:226
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:233
 msgctxt "sites"
 msgid "All <span class=\"count\">(%s)</span>"
 msgid_plural "All <span class=\"count\">(%s)</span>"
-msgstr[0] "ყველა <span class=\"count\">(%s)</span>"
+msgstr[0] "ყველა: <span class=\"count\">(%s)</span>"
 
 #. translators: %s: Number of themes.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:407
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:420
 msgctxt "themes"
 msgid "Update Available <span class=\"count\">(%s)</span>"
 msgid_plural "Update Available <span class=\"count\">(%s)</span>"
-msgstr[0] "განახლება ხელმისაწვდომია <span class=“count”>(%s)</span>"
+msgstr[0] "განახლება ხელმისაწვდომია <span class=\"count\">(%s)</span>"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:652
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:675
 msgid "Main"
 msgstr "მთავარი"
 
@@ -269,31 +273,31 @@ msgstr "თქვენ აპირებთ შემდეგი საიტ
 msgid "User could not be added to this site."
 msgstr "მომხმარებელი ვერ დაემატება ამ საიტზე."
 
-#: wp-admin/network/site-new.php:287
+#: wp-admin/network/site-new.php:288
 msgid "The username and a link to set the password will be mailed to this email address."
-msgstr "მომხმარებლის სახელი და ბმული პაროლის დასაყენებლად გამოგზავნილია ელფოსტის ამ მისამართზე."
+msgstr "მომხმარებლის სახელი და ბმული პაროლის დასაყენებლად გამოგზავნილია ამ ელფოსტის მისამართზე."
 
 #. translators: %s: New network admin email.
 #: wp-admin/network/settings.php:177
 msgid "There is a pending change of the network admin email to %s."
-msgstr "მიმდინარეობს ქსელის ადმინისტრატორის ელფოსტის მისამართის ცვლილება, %s."
+msgstr "ქსელის ადმინისტრატორის ელფოსტის მისამართი ელოდება ცვლილებას, %s."
 
-#: wp-admin/includes/network.php:352
+#: wp-admin/includes/network.php:355
 msgid "Sub-domain Installation"
 msgstr "ქვე-დომენზე დაყენება"
 
-#: wp-admin/includes/network.php:321 wp-admin/includes/network.php:339
+#: wp-admin/includes/network.php:324 wp-admin/includes/network.php:342
 msgid "Sub-directory Installation"
 msgstr "ქვე-საქაღალდეში დაყენება"
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:950
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:965
 msgid "Active Child Theme"
 msgstr "აქტიური შვილობილი თემა"
 
 #. translators: %s: File size in kilobytes.
 #: wp-admin/network/settings.php:438
 msgid "%s KB"
-msgstr "%s კბაიტი"
+msgstr "%s კბ"
 
 #. translators: %s: Default network title.
 #: wp-admin/includes/network.php:179
@@ -337,13 +341,13 @@ msgstr "პირველი კომენტარის ავტორი�
 #. is localized. You can check the localized release package or
 #. https://i18n.svn.wordpress.org/<locale code>/branches/<wp
 #. version>/dist/wp-config-sample.php
-#: wp-admin/includes/network.php:517
+#: wp-admin/includes/network.php:520
 msgid "That&#8217;s all, stop editing! Happy publishing."
-msgstr "სულ ეს არის, შეწყვიტე რედაქტირება! წარმატებები!"
+msgstr "That&#8217;s all, stop editing! Happy publishing."
 
 #. translators: 1: wp-config.php, 2: Location of wp-config file, 3: Translated
 #. version of "That's all, stop editing! Happy publishing."
-#: wp-admin/includes/network.php:509
+#: wp-admin/includes/network.php:512
 msgid "Add the following to your %1$s file in %2$s <strong>above</strong> the line reading %3$s:"
 msgstr "დაამატეთ შემდეგი სტრიქონები ფაილში %1$s, რომელიც განთავსებულია აქ %2$s, ამ სტრიქონის <strong>ზემოთ</strong> %3$s:"
 
@@ -353,56 +357,56 @@ msgctxt "theme"
 msgid "%1$s by %2$s"
 msgstr "თემა: %1$s, ავტორი: %2$s"
 
-#: wp-admin/network/site-new.php:229
+#: wp-admin/network/site-new.php:230
 msgid "Only lowercase letters (a-z), numbers, and hyphens are allowed."
 msgstr "ნებადართულია მხოლოდ ლათინური ასოები ქვედა რეგისტრში (a-z), ტირეები და ციფრები."
 
 #. translators: %s: wp-config.php
-#: wp-admin/includes/network.php:581
+#: wp-admin/includes/network.php:584
 msgid "These unique authentication keys are also missing from your %s file."
-msgstr "ავთენტიფიკაციის შემდეგი უნიკალური გასაღები ასევე არ არის თქვენს ფაილში: %s."
+msgstr "ავთენტიფიკაციის შემდეგი უნიკალური გასაღებები ასევე არ არის ფაილში: %s."
 
 #. translators: %s: wp-config.php
-#: wp-admin/includes/network.php:575
+#: wp-admin/includes/network.php:578
 msgid "This unique authentication key is also missing from your %s file."
 msgstr "ეს უნიკალური ავთენტიფიკაციის გასაღები ასევე აკლია თქვენს %s ფაილს."
 
 #. translators: 1: localhost, 2: localhost.localdomain
-#: wp-admin/includes/network.php:326
+#: wp-admin/includes/network.php:329
 msgid "Because you are using %1$s, the sites in your WordPress network must use sub-directories. Consider using %2$s if you wish to use sub-domains."
-msgstr "ვინაიდან თქვენ იყენებთ %1$s, თქვენი ქსელის საიტები უნდა იყენებდნენ ქვე-საქაღალდეებს. თუ თქვენ გსურთ გამოიყენოთ ქვე-დომენები, უნდა გამოიყენოთ %2$s."
+msgstr "ვინაიდან თქვენ იყენებთ %1$s-ს, თქვენი ქსელის საიტები უნდა იყენებდნენ ქვე-საქაღალდეებს. თუ თქვენ გსურთ გამოიყენოთ ქვე-დომენები, უნდა გამოიყენოთ %2$s."
 
 #. translators: %s: Host name.
-#: wp-admin/includes/network.php:308 wp-admin/includes/network.php:368
+#: wp-admin/includes/network.php:311 wp-admin/includes/network.php:371
 msgid "The internet address of your network will be %s."
-msgstr "თქვენი ქსელის ინტერნეტ-მისამართია: %s."
+msgstr "თქვენი ქსელის ინტერნეტ-მისამართი: %s."
 
 #. translators: 1: Site URL, 2: Host name, 3: www.
-#: wp-admin/includes/network.php:294
+#: wp-admin/includes/network.php:297
 msgid "You should consider changing your site domain to %1$s before enabling the network feature. It will still be possible to visit your site using the %3$s prefix with an address like %2$s but any links will not have the %3$s prefix."
 msgstr "ქსელის ფუნქციის ჩართვამდე უნდა შეცვალოთ საიტის დომენის %1$s-ზე. თქვენი საიტის მონახულება მაინც იქნება შესაძლებელი %3$s პრეფიქსის გამოყენებით მისამართზე: %2$s, მაგრამ ბმულს არ ექნება %3$s პრეფიქსი."
 
-#: wp-admin/includes/network.php:242
+#: wp-admin/includes/network.php:245
 msgid "You cannot change this later."
 msgstr "ვერ შეძლებთ ამის შემდგომში შეცვლას."
 
-#: wp-admin/includes/network.php:241
+#: wp-admin/includes/network.php:244
 msgid "Please choose whether you would like sites in your WordPress network to use sub-domains or sub-directories."
-msgstr "გთხოვთ აირჩიოთ, თუ რისი გამოყენება გსურთ ქსელის საიტებისათვის: ქვე-დომენები, თუ ქვე-საქაღალდეები."
+msgstr "გთხოვთ აირჩიოთ, თუ რისი გამოყენება გსურთ WordPress-ქსელში მყოფი საიტებისათვის: ქვე-დომენების, თუ ქვე-საქაღალდეების."
 
 #. translators: 1: mod_rewrite, 2: mod_rewrite documentation URL, 3: Google
 #. search for mod_rewrite.
-#: wp-admin/includes/network.php:222
+#: wp-admin/includes/network.php:225
 msgid "If %1$s is disabled, ask your administrator to enable that module, or look at the <a href=\"%2$s\">Apache documentation</a> or <a href=\"%3$s\">elsewhere</a> for help setting it up."
-msgstr "თუ %1$s გამორთულია, სთხოვეთ თქვენს ადმინისტრატორს ჩართოს მოდული, ან იხილეთ <a href=“%2$s”>Apache-ის დოკუმენტაცია</a>, ან <a href=“%3$s”>სხვა რესურსები</a> დახმარების მისაღებად."
+msgstr "თუ %1$s გამორთულია, სთხოვეთ თქვენს ადმინისტრატორს ჩართოს მოდული, ან იხილეთ <a href=“%2$s”>Apache-ის დოკუმენტაცია</a>, ან <a href=“%3$s”>სხვაგან</a> დახმარების მისაღებად."
 
 #. translators: %s: mod_rewrite
-#: wp-admin/includes/network.php:214
+#: wp-admin/includes/network.php:217
 msgid "It looks like the Apache %s module is not installed."
 msgstr "როგორც ჩანს, Apache-ის %s მოდული არ არის დაყენებული."
 
 #. translators: %s: mod_rewrite
-#: wp-admin/includes/network.php:206
+#: wp-admin/includes/network.php:209
 msgid "Please make sure the Apache %s module is installed as it will be used at the end of this installation."
 msgstr "დარწმუნდით, რომ Apache-ის %s მოდული არის დაყენებული. ინსტალაციის შემდეგ ის გამოყენებული იქნება."
 
@@ -410,7 +414,7 @@ msgstr "დარწმუნდით, რომ Apache-ის %s მოდუ�
 #: wp-admin/includes/class-wp-ms-users-list-table.php:218
 msgctxt "user"
 msgid "Registered"
-msgstr "რეგისტრირებული"
+msgstr "დარეგისტრირებული"
 
 #. translators: Number of users.
 #: wp-admin/includes/class-wp-ms-users-list-table.php:159
@@ -421,130 +425,130 @@ msgstr[0] "სუპერ ადმინისტრატორი <span clas
 #: wp-admin/includes/class-wp-ms-users-list-table.php:117
 msgctxt "user"
 msgid "Not spam"
-msgstr "არ არის სპამი"
+msgstr "სპამი არ არის"
 
 #: wp-admin/includes/class-wp-ms-users-list-table.php:116
 msgctxt "user"
 msgid "Mark as spam"
 msgstr "სპამად მონიშვნა"
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:750
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:765
 msgid "Visit Theme Site"
 msgstr "თემის საიტზე გადასვლა"
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:707
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:722
 msgid "Broken Theme:"
 msgstr "დაზიანებული თემა:"
 
 #. translators: %s: Theme name.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:613
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:628
 msgid "Network Disable %s"
-msgstr "აკრძალულია ქსელისთვის: %s"
+msgstr "გამორთული: %s"
 
 #. translators: %s: Theme name.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:610
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:625
 msgid "Disable %s"
-msgstr "გამორთვა: %s"
+msgstr "გამორთული: %s"
 
 #. translators: %s: Theme name.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:587
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:602
 msgid "Network Enable %s"
-msgstr "ნებადართულია ქსელისთვის: %s"
+msgstr "აქტიური: %s"
 
 #. translators: %s: Theme name.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:584
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:599
 msgid "Enable %s"
 msgstr "ჩართვა: %s"
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:472
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:620
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:487
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:635
 msgid "Network Disable"
 msgstr "აკრძალულია ქსელისთვის"
 
 #. translators: %s: Number of themes.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:416
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:429
 msgctxt "themes"
 msgid "Broken <span class=\"count\">(%s)</span>"
 msgid_plural "Broken <span class=\"count\">(%s)</span>"
-msgstr[0] "დაზიანებული <span class=\"count\">(%s)</span>"
+msgstr[0] "დაზიანებული <span class=“count”>(%s)</span>"
 
 #. translators: %s: Number of themes.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:398
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:411
 msgctxt "themes"
 msgid "Disabled <span class=\"count\">(%s)</span>"
 msgid_plural "Disabled <span class=\"count\">(%s)</span>"
-msgstr[0] "აკრძალული <span class=\"count\">(%s)</span>"
+msgstr[0] "გამორთული <span class=\"count\">(%s)</span>"
 
 #. translators: %s: Number of themes.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:389
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:402
 msgctxt "themes"
 msgid "Enabled <span class=\"count\">(%s)</span>"
 msgid_plural "Enabled <span class=\"count\">(%s)</span>"
-msgstr[0] "ნებადართული <span class=\"count\">(%s)</span>"
+msgstr[0] "ჩართული <span class=\"count\">(%s)</span>"
 
 #. translators: %s: Number of themes.
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:380
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:393
 msgctxt "themes"
 msgid "All <span class=\"count\">(%s)</span>"
 msgid_plural "All <span class=\"count\">(%s)</span>"
-msgstr[0] "ყველა <span class=\"count\">(%s)</span>"
+msgstr[0] "ყველა: <span class=\"count\">(%s)</span>"
 
-#: wp-admin/includes/class-wp-ms-themes-list-table.php:320
+#: wp-admin/includes/class-wp-ms-themes-list-table.php:326
 msgid "No themes found."
 msgstr "თემები ვერ მოიძებნა."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:796
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:820
 msgctxt "verb; site"
 msgid "Archive"
-msgstr "დაარქივება"
+msgstr "არქივი"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:785
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:809
 msgid "Unarchive"
-msgstr "არქივიდან"
+msgstr "დეარქივირება"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:507
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:530
 msgid "Never"
 msgstr "არასდროს"
 
 #. translators: 1: Site title, 2: Site tagline.
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:479
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:502
 msgid "%1$s &#8211; %2$s"
-msgstr "%1$s – %2$s"
+msgstr "%1$s &#8211; %2$s"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:369
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:404
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:388
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:427
 #: wp-admin/network/site-info.php:191
 msgctxt "site"
 msgid "Registered"
-msgstr "რეგისტრირებული"
+msgstr "დარეგისტრირებული"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:368
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:403
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:387
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:426
 #: wp-admin/network/site-info.php:195
 msgid "Last Updated"
 msgstr "ბოლო განახლება"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:809
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:833
 msgctxt "site"
 msgid "Not Spam"
-msgstr "არ არის სპამი"
+msgstr "სპამი არ არის"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:296
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:307
 msgctxt "site"
 msgid "Mark as spam"
 msgstr "სპამად მონიშვნა"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:211
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:218
 msgid "No sites found."
-msgstr "საიტები ვერ მოიძებნა."
+msgstr "საიტები არ მოიძებნა."
 
 #: wp-admin/includes/class-wp-ms-sites-list-table.php:41
 #: wp-admin/network/site-info.php:207
 msgid "Mature"
-msgstr "სრულწლოვანთა"
+msgstr "ასაკიანები"
 
 #: wp-admin/includes/class-wp-ms-sites-list-table.php:39
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:820
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:844
 #: wp-admin/network/site-info.php:204
 msgctxt "site"
 msgid "Spam"
@@ -583,15 +587,15 @@ msgstr "საიტების სიაში ნავიგაცია"
 
 #: wp-admin/network/site-users.php:27
 msgid "Site users list"
-msgstr "საიტის მომხმარებელთა სია"
+msgstr "საიტის მომხმარებლების სია"
 
 #: wp-admin/network/site-users.php:26
 msgid "Site users list navigation"
-msgstr "საიტის მომხმარებელთა სიაში ნავიგაცია"
+msgstr "საიტის მომხმარებლების სიაში ნავიგაცია"
 
 #: wp-admin/network/site-users.php:25
 msgid "Filter site users list"
-msgstr "საიტის მომხმარებლების სიის გაფილტვრა"
+msgstr "საიტის მომხმარებლების სიის დაფილტვრა"
 
 #: wp-admin/network/site-themes.php:24
 msgid "Site themes list"
@@ -603,15 +607,15 @@ msgstr "საიტის თემების სიაში ნავიგ
 
 #: wp-admin/network/site-themes.php:22
 msgid "Filter site themes list"
-msgstr "საიტის თემების სიის გაფილტვრა"
+msgstr "საიტის თემების სიის დაფილტვრა"
 
 #: wp-admin/network/site-new.php:125
 msgid "The domain or path entered conflicts with an existing username."
-msgstr "დომენი, ან მდებარეობა შეუთავსებელია არსებულ სახელთან."
+msgstr "შეტანილი დომენი, ან გზა შეუთავსებელია არსებულ სახელთან."
 
 #: wp-admin/network/sites.php:88
 msgid "The requested action is not valid."
-msgstr "მოთხოვნილი ქმედება არასწორია."
+msgstr "მოთხოვნილი მოქმედება არასწორია."
 
 #. translators: %s: Site URL.
 #: wp-admin/network/sites.php:80
@@ -631,7 +635,7 @@ msgstr "თქვენ აპირებთ შემდეგი საიტ
 #. translators: %s: Site URL.
 #: wp-admin/network/sites.php:74
 msgid "You are about to mark the site %s as spam."
-msgstr "თქვენ აპირებთ შემდეგი საიტის მონიშვნას, როგორიც სპამი: %s."
+msgstr "თქვენ აპირებთ შემდეგი საიტის სპამად მონიშვნას: %s."
 
 #. translators: %s: Site URL.
 #: wp-admin/network/sites.php:72
@@ -653,15 +657,15 @@ msgstr "თქვენ აპირებთ შემდეგი საიტ
 msgid "The requested site does not exist."
 msgstr "მოთხოვნილი საიტი არ არსებობს."
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:397
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:420
 msgid "Path"
-msgstr "მდებარეობა"
+msgstr "ბილიკი"
 
-#: wp-admin/includes/class-wp-ms-sites-list-table.php:394
+#: wp-admin/includes/class-wp-ms-sites-list-table.php:417
 msgid "Domain"
 msgstr "დომენი"
 
-#: wp-admin/network/user-new.php:29 wp-admin/network/users.php:242
+#: wp-admin/network/user-new.php:29 wp-admin/network/users.php:297
 msgid "<a href=\"https://codex.wordpress.org/Network_Admin_Users_Screen\">Documentation on Network Users</a>"
 msgstr "<a href=\"https://codex.wordpress.org/Network_Admin_Users_Screen\">დოკუმენტაცია ქსელის მომხმარებლების შესახებ</a>"
 
@@ -684,13 +688,13 @@ msgstr[0] "%s თემა წაიშალა."
 #: wp-admin/network/site-themes.php:214 wp-admin/network/themes.php:405
 msgid "%s theme disabled."
 msgid_plural "%s themes disabled."
-msgstr[0] "%s თემა აკრძალულია."
+msgstr[0] "%s თემა გამოირთო."
 
 #. translators: %s: Number of themes.
 #: wp-admin/network/site-themes.php:197 wp-admin/network/themes.php:394
 msgid "%s theme enabled."
 msgid_plural "%s themes enabled."
-msgstr[0] "%s თემა ნებადართულია."
+msgstr[0] "%s თემა ჩაირთო."
 
 #: wp-admin/network/themes.php:190
 msgid "Yes, delete these themes"
@@ -702,7 +706,7 @@ msgstr "თქვენ აპირებთ შემდეგი თემე
 
 #: wp-admin/network/themes.php:151
 msgid "These themes may be active on other sites in the network."
-msgstr "ეს თემები შეიძლება იყოს აქტიური ქსელის სხვა საიტებზე."
+msgstr "ეს თემები შეიძლება აქტიური იყოს ქსელის სხვა საიტებზე."
 
 #: wp-admin/network/themes.php:148
 msgid "Delete Themes"
@@ -718,7 +722,7 @@ msgid "Allowed file types. Separate types by spaces."
 msgstr "ფაილის დაშვებული ტიპები. დაყოფილია ჰარის საშუალებით."
 
 #. translators: 1: File name (.htaccess or web.config), 2: File path.
-#: wp-admin/includes/network.php:651 wp-admin/includes/network.php:713
+#: wp-admin/includes/network.php:654 wp-admin/includes/network.php:716
 msgid "Add the following to your %1$s file in %2$s, <strong>replacing</strong> other WordPress rules:"
 msgstr "დაამატეთ შემდეგი სტრიქონები ფაილში %1$s, რომელიც განთავსებულია აქ %2$s, და ამით <strong>ჩაანაცვლეთ</strong> WordPress-ის სხვა წესები:"
 
@@ -726,7 +730,7 @@ msgstr "დაამატეთ შემდეგი სტრიქონე�
 msgid "Confirm your action"
 msgstr "დაადასტურეთ თქვენი მოქმედება"
 
-#: wp-admin/network/users.php:232
+#: wp-admin/network/users.php:287
 msgid "Hover over any user on the list to make the edit links appear. The Edit link on the left will take you to their Edit User profile page; the Edit link on the right by any site name goes to an Edit Site screen for that site."
 msgstr "მიუთითეთ მაუსი ნებისმიერ მომხმარებელზე სიაში, რათა გამოჩნდეს ჩასწორების ბმული. მარცხნივ განთავსებული ჩასწორების ბმული გადაგიყვანთ მომხმარებლის პროფილის ჩასწორების გვერდზე; მარჯვნივ განთავსებული ჩასწორების ბმული გადაგიყვანთ საიტის ჩასწორების ეკრანზე ამ საიტისთვის."
 
@@ -740,11 +744,11 @@ msgstr "მომხმარებლის მოსაძებნად, <st
 
 #: wp-admin/network/index.php:41
 msgid "To add a new site, <strong>click Create a New Site</strong>."
-msgstr "ახალი საიტის დასამატებლად <strong>დააწკაპუნეთ ახალი საიტის შექმნაზე</strong> ."
+msgstr "ახალი საიტის დასამატებლად <strong>დააწკაპუნეთ „ახალი საიტის შექმნა“-ზე</strong>."
 
 #: wp-admin/network/index.php:40
 msgid "To add a new user, <strong>click Create a New User</strong>."
-msgstr "ახალი მომხმარებლის დასამატებლად <strong>დააწკაპუნეთ ახალი მომხმარებლის შექმნაზე</strong> ."
+msgstr "ახალი მომხმარებლის დასამატებლად <strong>დააწკაპუნეთ „ახალი მომხმარებლის შექმნა“-ზე</strong>."
 
 #: wp-admin/network/index.php:49
 msgid "Quick Tasks"
@@ -752,7 +756,7 @@ msgstr "სწრაფი წვდომა"
 
 #: wp-admin/network/index.php:42
 msgid "To search for a user or site, use the search boxes."
-msgstr "მომხმარებლის ან საიტის მოსაძებნად გამოიყენეთ საძიებო ველები."
+msgstr "მომხმარებლის ან საიტის საძიებლად, გამოიყენეთ საძიებო ველები."
 
 #: wp-admin/network/index.php:39
 msgid "The Right Now widget on this screen provides current user and site counts on your network."
@@ -768,7 +772,7 @@ msgstr "საკუთარი ქსელის განახლება"
 
 #: wp-admin/network/index.php:27
 msgid "Install and activate themes or plugins"
-msgstr "თემებისა და პლაგინების დაყენება და გააქტიურება"
+msgstr "თემების, ან პლაგინების დაყება და გააქტიურება"
 
 #: wp-admin/network/index.php:26
 msgid "Add and manage sites or users"
@@ -791,14 +795,14 @@ msgstr "გამოიყენეთ ეს ეკრანი მხოლო
 msgid "Upgrade Network"
 msgstr "ქსელის განახლება"
 
-#: wp-admin/includes/network.php:277 wp-admin/includes/network.php:657
-#: wp-admin/includes/network.php:719
+#: wp-admin/includes/network.php:280 wp-admin/includes/network.php:660
+#: wp-admin/includes/network.php:722
 msgid "Subdirectory networks may not be fully compatible with custom wp-content directories."
 msgstr "ქვე-საქაღალდეების რეჟიმის ქსელების თავსებადობა wp-content-ის საქაღალდეებთან შესაძლოა სრული არ იყოს."
 
 #: wp-admin/network.php:64
 msgid "Add the designated lines of code to wp-config.php (just before <code>/*...stop editing...*/</code>) and <code>.htaccess</code> (replacing the existing WordPress rules)."
-msgstr "დაამატეთ კოდის მითითებული ფრაგმენტები ფაილებში wp-config.php (ამ სტრიქონამდე <code>/*...stop editing...*/</code> ) და <code>.htaccess</code> (შეცვლის WordPress-ის არსებულ წესებს)."
+msgstr "დაამატეთ შემდეგი კოდის ფრაგმენტები თქვენს wp-config.php ფაილში (ხაზამდე <code>/*...stop editing...*/</code> ) და <code>.htaccess</code> ფაილში (არსებული WordPress წესების ჩანაცვლებით)."
 
 #: wp-admin/network/settings.php:457
 msgid "Language Settings"
@@ -806,7 +810,7 @@ msgstr "ენის პარამეტრები"
 
 #: wp-admin/network/settings.php:249
 msgid "Allow site administrators to add new users to their site via the \"Users &rarr; Add User\" page"
-msgstr "ნება დაერთოს ადმინისტრატორს დაამატოს ახალი მომხმარებელი საიტებზე გვერდის „მომხმარებელი &rarr; ახლის დამატება“ საშუალებით"
+msgstr "ადმინისტრატორებს მიეცით საშუალება, დაამატონ ახალი მომხმარებლები თავიანთ საიტზე „მომხმარებლები → მომხმარებლის დამატება“ გვერდის მეშვეობით"
 
 #: wp-admin/network/settings.php:58
 msgid "Super admins can no longer be added on the Options screen. You must now go to the list of existing users on Network Admin > Users and click on Username or the Edit action link below that name. This goes to an Edit User page where you can check a box to grant super admin privileges."
@@ -838,7 +842,7 @@ msgstr "მომხმარებელი უკვე არის ამ �
 
 #: wp-admin/network/site-settings.php:78
 msgid "Site options updated."
-msgstr "საიტის პარამეტრები განახლებულია."
+msgstr "საიტის პარამეტრები განახლდა."
 
 #. translators: 1: Dashboard URL, 2: Network admin edit URL.
 #: wp-admin/network/site-new.php:174
@@ -871,7 +875,7 @@ msgstr "დიახ, წაიშალოს ეს თემა"
 
 #: wp-admin/network/themes.php:174
 msgid "Are you sure you want to delete these themes?"
-msgstr "დარწმუნებული ხართ, რომ გსურთ ამ თემების წაშლა?"
+msgstr "დარწმუნებული ხართ, რომ ამ თემების წაშლა გსურთ?"
 
 #: wp-admin/network/themes.php:146
 msgid "You are about to remove the following theme:"
@@ -879,7 +883,7 @@ msgstr "თქვენ აპირებთ შემდეგი თემი
 
 #: wp-admin/network/themes.php:140
 msgid "This theme may be active on other sites in the network."
-msgstr "ეს თემა შეიძლება იყოს აქტიური ქსელის სხვა საიტებზე."
+msgstr "ეს თემა შეიძლება აქტიური იყოს ქსელის სხვა საიტებზე."
 
 #: wp-admin/network/themes.php:137
 msgid "Delete Theme"
@@ -895,7 +899,7 @@ msgstr "თემა არჩეული არ არის."
 
 #: wp-admin/network/site-themes.php:211 wp-admin/network/themes.php:401
 msgid "Theme disabled."
-msgstr "თემა აკრძალულია."
+msgstr "თემა გამორთულია."
 
 #: wp-admin/network/site-themes.php:194 wp-admin/network/themes.php:390
 msgid "Theme enabled."
@@ -919,23 +923,23 @@ msgstr "უკაცრავად, თქვენ არ გაქვთ %s �
 
 #: wp-admin/network/sites.php:37
 msgid "Delete Permanently which is a permanent action after the confirmation screen."
-msgstr "„წაშლა“ არის ქმედება, რომლის გაუქმება შეუძლებელია „დადასტურების“ შემდგომ."
+msgstr "სამუდამოდ წაშლა, რაც მუდმივი მოქმედებაა დადასტურების ეკრანის შემდეგ."
 
 #: wp-admin/network/sites.php:35
 msgid "Dashboard leads to the Dashboard for that site."
-msgstr "„კონსოლს“ გადავყავართ ამ საიტის სამართავ არეში."
+msgstr "კონსოლს გადავყავართ ამ საიტის სამართავ არეში."
 
 #: wp-admin/network/sites.php:34
 msgid "An Edit link to a separate Edit Site screen."
-msgstr "ბმულს „ჩასწორება“ გადაყავს ცალკე რედაქტირების ეკრანზე."
+msgstr "ჩასწორება არის ბმული საიტის ცალკე რედაქტირების ეკრანზე."
 
 #: wp-admin/network/sites.php:31
 msgid "Add Site takes you to the screen for adding a new site to the network. You can search for a site by Name, ID number, or IP address. Screen Options allows you to choose how many sites to display on one page."
-msgstr "ღილაკი „ახალი საიტის დამატება“ გადაგიყვანთ ქსელში ახალი საიტის დამატების ეკრანზე. შესაძლებელია საიტის ძებნა სახელის, იდენტიფიკატორის, ან IP მისამართის მიხედვით. ეკრანის პარამეტრები საშუალებას გაძლევთ აირჩიოთ საიტების რაოდენობა ერთ გვერდზე საჩვენებლად."
+msgstr "„საიტის დამატება“ გადაგიყვანთ ეკრანზე ქსელში ახალი საიტის დასამატებლად. შეგიძლიათ მოძებნოთ საიტი სახელის, ID ნომრის ან IP მისამართის მიხედვით. ეკრანის პარამეტრები საშუალებას გაძლევთ აირჩიოთ, რამდენი საიტი გამოჩნდეს ერთ გვერდზე."
 
 #: wp-admin/network/settings.php:247
 msgid "Add Users"
-msgstr "მომხმარებლის დამატება"
+msgstr "მომხმარებლების დამატება"
 
 #: wp-admin/network/user-new.php:55
 msgid "Cannot add user."
@@ -943,7 +947,7 @@ msgstr "ვერ მოხერხდა მომხმარებლის 
 
 #: wp-admin/network/user-new.php:22
 msgid "Add User will set up a new user account on the network and send that person an email with username and password."
-msgstr "„მომხმარებლის დამატება“ შექმნის ახალი მომხმარებლის ანგარიშს ქსელში და გაუგზავნის მას ელწერილს მომხმარებლის სახელითა და პაროლით."
+msgstr "ამ ეკრანიდან შეგიძლიათ შექმნათ ახალი ანგარიში და მფლობელს გაუგზავნოთ ელფოსტა მომხმარებლის სახელითა და პაროლით."
 
 #: wp-admin/network/menu.php:46
 msgid "Updates"
@@ -951,7 +955,7 @@ msgstr "განახლებები"
 
 #: wp-admin/network/menu.php:116 wp-admin/network/settings.php:21
 msgid "Network Settings"
-msgstr "ქსელის პარამეტრები"
+msgstr "ქსელის მორგება"
 
 #: wp-admin/network/menu.php:85
 msgid "Installed Themes"
@@ -961,93 +965,93 @@ msgstr "დაყენებული თემები"
 msgid "All Sites"
 msgstr "ყველა საიტი"
 
-#: wp-admin/includes/network.php:740
+#: wp-admin/includes/network.php:743
 msgid "Once you complete these steps, your network is enabled and configured. You will have to log in again."
 msgstr "ამ სამი ნაბიჯის დასრულების შემდგომ თქვენი ქსელი გააქტიურდება. თქვენ დაგჭირდებათ ხელახალი ავტორიზაცია."
 
-#: wp-admin/includes/network.php:586
+#: wp-admin/includes/network.php:589
 msgid "To make your installation more secure, you should also add:"
-msgstr "ქსელის უსაფრთხოების გაზრდის მიზნით, საჭიროა შემდეგი:"
+msgstr "ქსელის უსაფრთხოების გაზრდის მიზნით, საჭიროა დამატება:"
 
-#: wp-admin/includes/network.php:471
+#: wp-admin/includes/network.php:474
 msgid "Complete the following steps to enable the features for creating a network of sites."
-msgstr "შეასრულეთ შემდეგი ბიჯები, ქსელის გააქტიურებსათვის."
+msgstr "შეასრულეთ შემდეგი ბიჯები, რათა გააქტიუროთ ქსელი."
 
-#: wp-admin/includes/network.php:470
+#: wp-admin/includes/network.php:473
 msgid "Enabling the Network"
 msgstr "ქსელის ჩართვა"
 
-#: wp-admin/includes/network.php:459
+#: wp-admin/includes/network.php:462
 msgid "Please complete the configuration steps. To create a new network, you will need to empty or remove the network database tables."
-msgstr "გთხოვთ დაასრულოთ კონფიგურაციის ნაბიჯები. ახალი ქსელის შექმნისათვის, უნდა გააცარიელოთ, ან წაშალოთ ქსელის ცხრილები მონაცემთა ბაზაში."
+msgstr "გთხოვთ შეავსოთ კონფიგურაციის ნაბიჯები. ახალი ქსელის შექმნისათვის, უნდა წაშალოთ, ან ამოიღონ ქსელის მონაცემთა ბაზის ცხრილები."
 
-#: wp-admin/includes/network.php:453
+#: wp-admin/includes/network.php:456
 msgid "An existing WordPress network was detected."
-msgstr "გამოვლინდა WordPress-ის არსებული ქსელი."
+msgstr "გამოვლინდა WordPress-ის ქსელი."
 
-#: wp-admin/includes/network.php:447
+#: wp-admin/includes/network.php:450
 msgid "The original configuration steps are shown here for reference."
 msgstr "დაყენების საწყისი ნაბიჯები ნაჩვენებია საცნობარო მიზნებით."
 
-#: wp-admin/includes/network.php:389
+#: wp-admin/includes/network.php:392
 msgid "Your email address."
-msgstr "თქვენი ელფოსტის მისამართი."
+msgstr "თქვენი ელ-ფოსტის მისამართი."
 
-#: wp-admin/includes/network.php:380
+#: wp-admin/includes/network.php:383
 msgid "What would you like to call your network?"
-msgstr "რა სახელი გსურთ თქვენი ქსელისათვის?"
+msgstr "რა სახელი გნებავთ თქვენი ქსელისათვის?"
 
-#: wp-admin/includes/network.php:376 wp-admin/network/settings.php:159
+#: wp-admin/includes/network.php:379 wp-admin/network/settings.php:159
 msgid "Network Title"
 msgstr "ქსელის დასახელება"
 
-#: wp-admin/includes/network.php:355
+#: wp-admin/includes/network.php:358
 msgid "Because your installation is not new, the sites in your WordPress network must use sub-domains."
 msgstr "ვინაიდან თქვენი ინსტალაცია ახალი არ არის, თქვენი WordPress-ის ქსელის საიტებმა უნდა გამოიყენონ ქვე-დომენები."
 
-#: wp-admin/includes/network.php:342
+#: wp-admin/includes/network.php:345
 msgid "Because your installation is in a directory, the sites in your WordPress network must use sub-directories."
 msgstr "ვინაიდან თქვენი ინსტალაცია დირექტორიაშია, თქვენი WordPress-ის ქსელის საიტებმა უნდა გამოიყენონ ქვე-საქაღალდეები."
 
-#: wp-admin/includes/network.php:332 wp-admin/includes/network.php:345
-#: wp-admin/includes/network.php:356
+#: wp-admin/includes/network.php:335 wp-admin/includes/network.php:348
+#: wp-admin/includes/network.php:359
 msgid "The main site in a sub-directory installation will need to use a modified permalink structure, potentially breaking existing links."
 msgstr "ქვე-საქაღალდეების რეჟიმში საჭირო იქნება მუდმივი ბმულების სტრუქტურის შეცვლა მთავარ საიტზე, ამ დროს არსებობს არსებული ბმულების მუშაობის დარღვევის ალბათობა."
 
-#: wp-admin/includes/network.php:317
+#: wp-admin/includes/network.php:320
 msgid "Network Details"
 msgstr "ქსელის დეტალები"
 
-#: wp-admin/includes/network.php:289 wp-admin/includes/network.php:303
-#: wp-admin/includes/network.php:363
+#: wp-admin/includes/network.php:292 wp-admin/includes/network.php:306
+#: wp-admin/includes/network.php:366
 msgid "Server Address"
 msgstr "სერვერის მისამართი"
 
 #. translators: 1: Host name.
-#: wp-admin/includes/network.php:264
+#: wp-admin/includes/network.php:267
 msgctxt "subdirectory examples"
 msgid "like <code>%1$s/site1</code> and <code>%1$s/site2</code>"
 msgstr "მაგალითად: <code>%1$s/site1</code> და <code>%1$s/site2</code>"
 
-#: wp-admin/includes/network.php:259
+#: wp-admin/includes/network.php:262
 msgid "Sub-directories"
 msgstr "ქვე-საქაღალდეები"
 
 #. translators: 1: Host name.
-#: wp-admin/includes/network.php:252
+#: wp-admin/includes/network.php:255
 msgctxt "subdomain examples"
 msgid "like <code>site1.%1$s</code> and <code>site2.%1$s</code>"
 msgstr "მაგალითად: <code>site1.%1$s</code> და <code>site2.%1$s</code>"
 
-#: wp-admin/includes/network.php:247
+#: wp-admin/includes/network.php:250
 msgid "Sub-domains"
 msgstr "ქვე-დომენები"
 
-#: wp-admin/includes/network.php:243
+#: wp-admin/includes/network.php:246
 msgid "You will need a wildcard DNS record if you are going to use the virtual host (sub-domain) functionality."
 msgstr "თქვენ დაგჭირდებათ DNS-ის ტრაფარეტ-ჩანაწერი, თუ აპირებთ ვირტუალური ჰოსტის (ქვე-დომენის) ფუნქციის გამოყენებას."
 
-#: wp-admin/includes/network.php:240
+#: wp-admin/includes/network.php:243
 msgid "Addresses of Sites in your Network"
 msgstr "თქვენი ქსელის საიტების მისამართები"
 
@@ -1057,20 +1061,20 @@ msgstr "შეავსეთ ქვემოთ მოცემული ინ
 
 #: wp-admin/includes/network.php:188
 msgid "Welcome to the Network installation process!"
-msgstr "მოგესალმებით ქსელის დაყენების პროცესში!"
+msgstr "მოგესალმებით ქსელის ინსტალაციის პროცესში!"
 
 #: wp-admin/includes/network.php:161
 msgid "The network could not be created."
-msgstr "შეცდომა: ქსელის შექმნა ვერ მოხერხდა."
+msgstr "ქსელის შექმნა ვერ მოხერხდა."
 
 #: wp-admin/includes/network.php:146
 msgid "Once the network is created, you may reactivate your plugins."
-msgstr "ქსელის შექმნის შემდგომ, შეიძლება პლაგინების ხელახლა ჩართვა."
+msgstr "როგორც კი ქსელი შეიქმნება, შეგეძლებათ ხელახლა ჩართოთ თქვენი პლაგინები."
 
 #. translators: %s: URL to Plugins screen.
 #: wp-admin/includes/network.php:141
 msgid "Please <a href=\"%s\">deactivate your plugins</a> before enabling the Network feature."
-msgstr "ქსელის შექმნამდე გთხოვთ <a href=\"%s\">გათიშოთ პლაგინები</a>."
+msgstr "სანამ ჩართავდეთ ქსელის შესაძლებლობას, გთხოვთ <a href=\"%s\">გათიშოთ თქვენი პლაგინები</a>."
 
 #: wp-admin/network.php:74
 msgid "Network"
@@ -1081,8 +1085,8 @@ msgid "The choice of subdirectory sites is disabled if this setup is more than a
 msgstr "ქვე-დირექტორის რეჟიმი გამორთულია, თუ ეს საიტი ერთ თვეზე მეტი ხნისაა, &#8220;/blog/&#8221;-ის მუდმივ ბმულებთან დაკავშირებული პრობლემების გამო. ეს შეზღუდვა შესაძლოა გაქრეს მომავალ ვერსიაში."
 
 #: wp-admin/network.php:65
-msgid "Once you add this code and refresh your browser, multisite should be enabled. This screen, now in the Network Admin navigation menu, will keep an archive of the added code. You can toggle between Network Admin and Site Admin by clicking on the Network Admin or an individual site name under the My Sites dropdown in the Toolbar."
-msgstr "ამ კოდის დამატებისა და ბრაუზერის განახლების შემდგომ, ქსელი შეიქმნება. ამ ეკრანზე (ამჟამად სექციაში „ქსელის მართვა“) დარჩება დამატებული კოდის არქივი. თქვენ შეგიძლიათ გადაერთოთ ქსელის ადმინისტრატორსა და საიტის ადმინისტრატორს შორის ღილაკზე „ქსელის ადმინისტრატორი“, ან ცალეკული საიტის სახელზე დაწკაპუნებით ხელსაწყოტა ზოლში „ჩემი საიტები“ ჩამოსაშლელ მენიუში."
+msgid "Once you add this code and refresh your browser, multisite should be enabled. This screen, now in the Network Admin navigation menu, will keep an archive of the added code. You can switch between Network Admin and Site Admin by clicking on the Network Admin or an individual site name under the My Sites dropdown in the Toolbar."
+msgstr "ამ კოდის დამატებისა და ბრაუზერის განახლების შემდეგ მრავალსაიტიანი რეჟიმი ჩართული უნდა იყოს. ეს ეკრანი, რომელიც ახლა ქსელის ადმინის ნავიგაციის მენიუშია, დამატებული კოდის არქივს შეინახავს. ქსელის ადმინსა და საიტის ადმინს შორის გადართვა შეგიძლიათ ხელსაწყოთა ზოლში „ჩემი საიტების“ ჩამოსაშლელ მენიუში ქსელის ადმინზე ან ცალკეული საიტის სახელზე დაწკაპუნებით."
 
 #: wp-admin/network.php:63
 msgid "The next screen for Network Setup will give you individually-generated lines of code to add to your wp-config.php and .htaccess files. Make sure the settings of your FTP client make files starting with a dot visible, so that you can find .htaccess; you may have to create this file if it really is not there. Make backup copies of those two files."
@@ -1098,24 +1102,24 @@ msgstr "ეს ეკრანი საშუალებას გაძლე
 
 #: wp-admin/network.php:57
 msgid "Create a Network of WordPress Sites"
-msgstr "შექმენით WordPress საიტების ქსელი"
+msgstr "WordPress საიტების ქსელის შექმნა"
 
 #: wp-admin/network.php:29
 msgid "The Network creation panel is not for WordPress MU networks."
-msgstr "ქსელის შექმნის პანელი არ არის WordPress MU ქსელებისთვის."
+msgstr "ქსელის შექმნის პანელი არ არის განკუთვნილი WordPress MU ქსელებისთვის."
 
 #. translators: %s: User login.
-#: wp-admin/network/users.php:87
+#: wp-admin/network/users.php:88 wp-admin/network/users.php:127
 msgid "Warning! User cannot be modified. The user %s is a network administrator."
 msgstr "ყურადღება! მომხმარებლის შეცვლა შეუძლებელია. მომხმარებელი %s არის ქსელის ადმინისტრატორი."
 
 #: wp-admin/network/site-new.php:26
 msgid "If the admin email for the new site does not exist in the database, a new user will also be created."
-msgstr "თუ ახალი საიტის ადმინისტრატორის ელფოსტა არ არსებობს მონაცემთა ბაზაში, ასევე შეიქმნება ახალი მომხმარებელი."
+msgstr "თუ ახალი საიტის ადმინის ელფოსტა მონაცემთა ბაზაში არ არსებობს, ახალი მომხმარებელიც შეიქმნება."
 
 #: wp-admin/network/sites.php:36
 msgid "Flag for Deletion, Archive, and Spam which lead to confirmation screens. These actions can be reversed later."
-msgstr "ბმულებს „დეაქტივაცია“, „დაარქივება“ და „სპამი“ მივყავართ დადასტურების ეკრანებთან. შესაძლებელია ამ ქმედებების გაუქმება."
+msgstr "წაშლისთვის მონიშვნა, დაარქივება და სპამი, რომლებიც გადადის დადასტურების ეკრანებზე. ეს მოქმედებები შეიძლება შემდგომ გაუქმდეს."
 
 #: wp-admin/network/sites.php:33
 msgid "Hovering over each site reveals seven options (three for the primary site):"
@@ -1125,11 +1129,11 @@ msgstr "მაუსის საიტზე გადატარების�
 msgid "Operational settings has fields for the network&#8217;s name and admin email."
 msgstr "ოპერაციულ პარამეტრებს მიეკუთვნება ქსელის დასახელება და ადმინისტრატორის ელფოსტა."
 
-#: wp-admin/network/users.php:235
+#: wp-admin/network/users.php:290
 msgid "The bulk action will permanently delete selected users, or mark/unmark those selected as spam. Spam users will have posts removed and will be unable to sign up again with the same email addresses."
 msgstr "მასიური ქმედება სამუდამოდ წაშლის არჩეულ მომხმარებლებს, ან მონიშნავს/მოაშორებს მათ, ვინც არჩეულია სპამად. სპამერებს წაეშლებათ ჩანაწერები და ვერ შეძლებენ ხელახლა დარეგისტრირებას იმავე ელფოსტის მისამართით."
 
-#: wp-admin/network/users.php:233
+#: wp-admin/network/users.php:288
 msgid "You can also go to the user&#8217;s profile page by clicking on the individual username."
 msgstr "მომხმარებლის პროფილის გვერდზე გადასვლა შესაძლებელია აგრეთვე მის სახელზე დაწკაპუნებით."
 
@@ -1137,7 +1141,7 @@ msgstr "მომხმარებლის პროფილის გვე�
 msgid "Upload settings control the size of the uploaded files and the amount of available upload space for each site. You can change the default value for specific sites when you edit a particular site. Allowed file types are also listed (space separated only)."
 msgstr "ატვირთვის პარამეტრები აკონტროლებენ ატვირთული ფაილების ზომას და ხელმისაწვდომი ატვირთვის სივრცის მოცულობას თითოეული საიტისთვის. თქვენ შეგიძლიათ შეცვალოთ ნაგულისხმევი მნიშვნელობა კონკრეტული საიტებისთვის მათი ჩასწორებისას. ასევე ჩამოთვლილია ფაილის დაშვებული ტიპები (გამოყოფილია ჰარით)."
 
-#: wp-admin/network/users.php:236
+#: wp-admin/network/users.php:291
 msgid "You can make an existing user an additional super admin by going to the Edit User profile page and checking the box to grant that privilege."
 msgstr "შესაძლებელია არსებული მომხმარებლის სუპერ ადმინისტრატორად დამატება, მის პროფილის რედაქტირების გვერდზე გადასვლით და შესაბამისი თოლიის ჩართვით."
 
@@ -1145,11 +1149,11 @@ msgstr "შესაძლებელია არსებული მომ�
 msgid "Users who are signed up to the network without a site are added as subscribers to the main or primary dashboard site, giving them profile pages to manage their accounts. These users will only see Dashboard and My Sites in the main navigation until a site is created for them."
 msgstr "მომხმარებლები, რომლებიც დარეგისტრირებულნი არიან ქსელში საიტის გარეშე, აბონენტებად ემატებიან მთავარ საიტზე, რაც მათ უქმნის პროფილის გვერდს ანგარიშების სამართავად. ეს მომხმარებლები მენიუში დაინახავენ მხოლოდ „კონსოლს“ და „ჩემი საიტები“, სანამ მათთვის საიტი არ შეიქმნება."
 
-#: wp-admin/network/users.php:234
+#: wp-admin/network/users.php:289
 msgid "You can sort the table by clicking on any of the table headings and switch between list and excerpt views by using the icons above the users list."
 msgstr "ცხრილის დახარისხება შესაძლებელია მის რომელიმე სათაურზე დაწკაპუნებით, ხოლო სიასა და ამონაწერის ხედებს შორის გადართვა შეიძლება სიის ზემოთ განთავსებული ხატულების საშუალებით."
 
-#: wp-admin/network/users.php:231
+#: wp-admin/network/users.php:286
 msgid "This table shows all users across the network and the sites to which they are assigned."
 msgstr "ამ ცხრილში ნაჩვენებია ქსელის ყველა მომხმარებელი, ასევე მათი საიტები."
 
@@ -1163,7 +1167,7 @@ msgstr "თუ ბირთვის ვერსიის განახლე
 
 #: wp-admin/network/themes.php:315
 msgid "If the network admin disables a theme that is in use, it can still remain selected on that site. If another theme is chosen, the disabled theme will not appear in the site&#8217;s Appearance > Themes screen."
-msgstr "თუ ქსელის ადმინისტრატორი გამორთავს თემას, რომელიც გამოიყენება, ის მაინც შეიძლება დარჩეს ამ საიტზე. თუ სხვა თემა აირჩევა, გამორთული თემა არ გამოჩნდება საიტის გარეგნობა > თემების ეკრანზე."
+msgstr "თუ ქსელის ადმინი გამორთავს გამოყენებაში მყოფ თემას, ის შეიძლება კვლავ დარჩეს არჩეული ამ საიტზე. თუ სხვა თემა იქნება არჩეული, გამორთული თემა საიტის&#8217; გარეგნობა > თემები ეკრანზე გამოჩენილი არ იქნება."
 
 #: wp-admin/network/themes.php:314
 msgid "This screen enables and disables the inclusion of themes available to choose in the Appearance menu for each site. It does not activate or deactivate which theme a site is currently using."
@@ -1171,11 +1175,11 @@ msgstr "ეს ეკრანი ჩართავს და გამორ�
 
 #: wp-admin/network/sites.php:32
 msgid "This is the main table of all sites on this network. Switch between list and excerpt views by using the icons above the right side of the table."
-msgstr "ეს არის ამ ქსელის ყველა საიტის მთავარი ცხრილი. გადართეთ სიის და ამონაწერის ხედებს შორის ცხრილის მარჯვენა მხარეს ზემოთ არსებული ხატულების გამოყენებით."
+msgstr "ეს ამ ქსელის ყველა საიტის მთავარი ცხრილია. გადართეთ სიასა და ამონარიდის ხედს შორის ცხრილის მარჯვენა მხარის ზემოთ მდებარე ხატულების გამოყენებით."
 
 #: wp-admin/network/settings.php:57
 msgid "Menu setting enables/disables the plugin menus from appearing for non super admins, so that only super admins, not site admins, have access to activate plugins."
-msgstr "მენიუს პარამეტრების მეშვეობით ხდება პლაგინების მენიუების ჩართვა/გამორთვა ადმინისტრატორებისათვის, ასე რომ შესაძლებელია, რომ მხოლოდ სუპერ ადმინისტრატორებს ჰქონდეთ პლაგინების მართვის უფლება."
+msgstr "მენიუს პარამეტრების მეშვეობით ხდება პლაგინების მენიუების ჩართვა/გამორთვა არამთავარი ადმინისტრატორებისათვის, ასე რომ შესაძლებელია, რომ მხოლოდ მთავარ ადმინისტრატორებს ჰქონდეთ პლაგინების მართვის უფლება."
 
 #: wp-admin/network/settings.php:54
 msgid "New site settings are defaults applied when a new site is created in the network. These include welcome email for when a new site or user account is registered, and what&#8127;s put in the first post, page, comment, comment author, and comment URL."
@@ -1183,7 +1187,7 @@ msgstr "ახალი საიტის პარამეტრები ნ
 
 #: wp-admin/network/settings.php:53
 msgid "Registration settings can disable/enable public signups. If you let others sign up for a site, install spam plugins. Spaces, not commas, should separate names banned as sites for this network."
-msgstr "რეგისტრაციის პარამეტრების მეშვეობით შესაძლებელია საჯარო რეგისტრაციის ჩართვა/გამორთვა. თუ მომხმარებელებს ჩაურთავთ რეგისტრაციას, დააყენეთ სპამისაგან დამცავი პლაგინები. მიმდინარე ქსელში საიტების აკრძალული დასახელებები გამოყოფილი უნდა იყოს ჰარით და არა მძიმით."
+msgstr "სარეგისტრაციო პარამეტრების მეშვეობით შესაძლებელია საჯარო რეგისტრაციის ჩართვა/გათიშვა. თუ ყველას დართავთ რეგისტრაციის ნებას , დააყენეთ სპამისაგან დამცავი პლაგინები. მიმდინარე ქსელში საიტების აკრძალული დასახელებები გამოყოფილი უნდა იყოს „გამოტოვებით“, და არა „მძიმის“ მეშვეობით."
 
 #: wp-admin/network/settings.php:51
 msgid "This screen sets and changes options for the network as a whole. The first site is the main site in the network and network options are pulled from that original site&#8217;s options."
@@ -1192,11 +1196,11 @@ msgstr "ამ ეკრანზე შესაძლებელია ქს
 #. translators: %s: Reserved names list.
 #: wp-admin/network/site-new.php:59
 msgid "The following words are reserved for use by WordPress functions and cannot be used as site names: %s"
-msgstr "შემდეგი სიტყვები დაცულია WordPress-ის ფუნქციების გამოსაყენებლად და არ შეიძლება გამოყენებულ იქნას საიტის სახელად: %s"
+msgstr "შემდეგი სიტყვები დაჯავშნულია WordPress-ის ფუნქციებისთვის გამოსაყენებლად და არ შეიძლება გამოყენებული იყოს საიტის სახელებად: %s"
 
 #: wp-admin/network/upgrade.php:126
 msgid "If your browser does not start loading the next page automatically, click this link:"
-msgstr "თუ თქვენი ბრაუზერი არ იწყებს შემდეგი გვერდის ავტომატურად ჩატვირთვას, დააწკაპუნეთ ამ ბმულზე:"
+msgstr "თუ თქვენი ბრაუზერი არ იწყებს შემდეგი გვერდის ავტომატურ ჩატვირთვას, დააწკაპუნეთ ამ ბმულზე:"
 
 #: wp-admin/network/settings.php:312
 msgid "If you want to ban domains from site registrations. One domain per line."
@@ -1206,37 +1210,37 @@ msgstr "თუ გსურთ აკრძალოთ საიტების
 msgid "If you want to limit site registrations to certain domains. One domain per line."
 msgstr "თუ გსურთ შეზღუდოთ საიტების რეგისტრაცია კონკრეტული დომენებიდან. განათავსეთ ერთი დომენი სტრიქონზე."
 
-#: wp-admin/network/users.php:266
+#: wp-admin/network/users.php:321
 msgid "Users removed from spam."
 msgstr "მომხმარებლები მონიშნულნი არ არიან როგორც სპამერები."
 
 #: wp-admin/network/sites.php:367
 msgid "Site marked as spam."
-msgstr "საიტი მონიშნულია როგორც სპამი."
+msgstr "საიტი სპამად მონიშნულია."
 
 #: wp-admin/network/sites.php:364
 msgid "Site removed from spam."
-msgstr "საიტი ამოღებულია სპამიდან."
+msgstr "საიტი სპამიდან ამოღებულია."
 
 #: wp-admin/network/sites.php:340
 msgid "Sites marked as spam."
-msgstr "საიტები მონიშნულია როგორც სპამი."
+msgstr "საიტები სპამად მონიშნულია."
 
 #: wp-admin/network/sites.php:337
 msgid "Sites removed from spam."
-msgstr "საიტები ამოღებულია სპამიდან."
+msgstr "საიტები სპამიდან ამოღებულია."
 
-#: wp-admin/network/users.php:269
+#: wp-admin/network/users.php:324
 msgid "Users deleted."
-msgstr "მომხმარებლები წაიშალა."
+msgstr "მომხმარებლები წაშლილია."
 
-#: wp-admin/network/users.php:263
+#: wp-admin/network/users.php:318
 msgid "Users marked as spam."
 msgstr "მომხმარებლები მონიშნულნი არიან როგორც სპამერები."
 
 #: wp-admin/network/sites.php:355
 msgid "Site unarchived."
-msgstr "საიტი ამოღებულია არქივიდან."
+msgstr "საიტი არქივიდან ამოღებულია."
 
 #: wp-admin/network/sites.php:352
 msgid "Site archived."
@@ -1261,7 +1265,7 @@ msgstr "ატვირთული ფაილების ჯამური 
 
 #: wp-admin/network/settings.php:394
 msgid "The URL for the first comment on a new site."
-msgstr "ახალი საიტის პირველი კომენტარის URL."
+msgstr "URL ახალ საიტზე პირველი კომენტარისთვის."
 
 #: wp-admin/network/settings.php:376
 msgid "The author of the first comment on a new site."
@@ -1285,7 +1289,7 @@ msgstr "ყველაფერი მზადაა!"
 
 #: wp-admin/network/settings.php:217
 msgid "Both sites and user accounts can be registered"
-msgstr "შესაძლებელია როგორც ანგარიშების, ასევე საიტების შექმნაც"
+msgstr "როგორც ანგარიშების, ასევე საიტების შექმნა შესაძლებელია"
 
 #: wp-admin/network/settings.php:216
 msgid "Logged in users may register new sites"
@@ -1293,11 +1297,11 @@ msgstr "სისტემაში შესულ მომხმარებ�
 
 #: wp-admin/network/settings.php:215
 msgid "User accounts may be registered"
-msgstr "მომხმარებლის ანგარიშის შექმნა შესაძლებელია"
+msgstr "მომხმარებლის ანგარიშის რეგისტრაცია შესაძლებელია"
 
 #: wp-admin/network/settings.php:214
 msgid "Registration is disabled"
-msgstr "რეგისტრაცია გამორთულია"
+msgstr "რეგისტრაცია გათიშულია"
 
 #: wp-admin/network/settings.php:509
 msgid "Enable administration menus"
@@ -1317,7 +1321,7 @@ msgstr "რეგისტრაციის პარამეტრები"
 
 #: wp-admin/network/settings.php:156
 msgid "Operational Settings"
-msgstr "ოპერატიული პარამეტრები"
+msgstr "საოპერაციო პარამეტრები"
 
 #: wp-admin/network/site-new.php:95
 msgid "Missing email address."
@@ -1345,22 +1349,22 @@ msgstr "მომხმარებლებს არ აქვთ უფლე
 
 #: wp-admin/network/settings.php:242
 msgid "Send the network admin an email notification every time someone registers a site or user account"
-msgstr "ქსელის ადმინისტრატორთან წერილის გაგზავნა ახალი ანგარიშის, ან საიტის რეგისტრაცის შემდეგ"
+msgstr "ქსელის ადმინისტრატორთან წერილის გაგზავნა ახალი ანგარიშისა, ან საიტის რეგისტრაცის შემდეგ"
 
-#: wp-admin/includes/network.php:385 wp-admin/network/settings.php:166
+#: wp-admin/includes/network.php:388 wp-admin/network/settings.php:166
 msgid "Network Admin Email"
-msgstr "ქსელის ადმინისტრატორის ელფოსტის მისამართი"
+msgstr "ქსელის ადმინისტრატორის ელ-ფოსტის მისამართი"
 
-#: wp-admin/network/site-new.php:287
+#: wp-admin/network/site-new.php:288
 msgid "A new user will be created if the above email address is not in the database."
-msgstr "ახალი მომხმარებელი შეიქმნება, თუ ელფოსტის მისამართი არ არის მონაცემთა ბაზაში."
+msgstr "თუ მითითებული ელფოსტის მისამართი მონაცემთა ბაზაში არ არის, შეიქმნება ახალი მომხმარებელი."
 
-#: wp-admin/network/site-new.php:279
+#: wp-admin/network/site-new.php:280
 msgid "Admin Email"
 msgstr "ადმინისტრატორის ელფოსტა"
 
 #: wp-admin/network/menu.php:58 wp-admin/network/site-new.php:182
-#: wp-admin/network/site-new.php:192 wp-admin/network/site-new.php:299
+#: wp-admin/network/site-new.php:192 wp-admin/network/site-new.php:300
 #: wp-admin/network/sites.php:405
 msgid "Add Site"
 msgstr "საიტის დამატება"
@@ -1395,15 +1399,15 @@ msgstr "მისალმების ელფოსტა გაეგზა�
 
 #: wp-admin/network/settings.php:332
 msgid "Welcome User Email"
-msgstr "მისასალმებელი ელწერილი"
+msgstr "მისალმების ელწერილი"
 
 #: wp-admin/network/settings.php:322
 msgid "Welcome Email"
-msgstr "მისასალმებელი ელწერილი"
+msgstr "მისალმების ელწერილი"
 
 #: wp-admin/network/settings.php:298
 msgid "Banned Email Domains"
-msgstr "აკრძალული დომენები ელფოსტისათვის"
+msgstr "აკრძალული დომენები ელფოსტისთვის"
 
 #: wp-admin/network/settings.php:273
 msgid "Limited Email Registrations"
@@ -1415,7 +1419,7 @@ msgstr "აკრძალული სახელები"
 
 #: wp-admin/network/site-users.php:373
 msgid "Add New User"
-msgstr "ახალი მომხმარებლების დამატება"
+msgstr "ახალი მომხმარებლის დამატება"
 
 #: wp-admin/network/settings.php:235
 msgid "Registration notification"

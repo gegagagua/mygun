@@ -3,8 +3,9 @@
 
 	var lang = (typeof mygun_auth !== 'undefined' && mygun_auth.lang) ? mygun_auth.lang : 'ka';
 
-	function t(en, ka) {
-		return lang === 'en' ? en : ka;
+	function t(key) {
+		var dict = (typeof mygun_auth !== 'undefined' && mygun_auth.i18n) ? mygun_auth.i18n : {};
+		return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : key;
 	}
 
 	/* ========================================
@@ -57,11 +58,11 @@
 		if (/[^a-zA-Z0-9]/.test(password)) score++;
 
 		if (score <= 2) {
-			return { level: 'weak', text: t('Weak', 'სუსტი') };
+			return { level: 'weak', text: t('js.weak') };
 		} else if (score <= 3) {
-			return { level: 'medium', text: t('Medium', 'საშუალო') };
+			return { level: 'medium', text: t('js.medium') };
 		} else {
-			return { level: 'strong', text: t('Strong', 'ძლიერი') };
+			return { level: 'strong', text: t('js.strong') };
 		}
 	}
 
@@ -108,12 +109,12 @@
 
 		if (!username) {
 			$('#login_username').addClass('error');
-			showAlert('loginAlert', 'error', t('Please enter your username or email.', 'გთხოვთ შეიყვანოთ მომხმარებლის სახელი ან ელფოსტა.'));
+			showAlert('loginAlert', 'error', t('js.please_enter_your_username_or_email'));
 			return;
 		}
 		if (!password) {
 			$('#login_password').addClass('error');
-			showAlert('loginAlert', 'error', t('Please enter your password.', 'გთხოვთ შეიყვანოთ პაროლი.'));
+			showAlert('loginAlert', 'error', t('js.please_enter_your_password'));
 			return;
 		}
 
@@ -143,7 +144,7 @@
 				}
 			},
 			error: function () {
-				showAlert('loginAlert', 'error', t('An error occurred. Please try again later.', 'დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.'));
+				showAlert('loginAlert', 'error', t('js.an_error_occurred_please_try_again_later'));
 				setLoading($btn, false);
 			}
 		});
@@ -166,25 +167,25 @@
 
 		if (!username || username.length < 3) {
 			$('#reg_username').addClass('error');
-			showAlert('registerAlert', 'error', t('Username must be at least 3 characters.', 'მომხმარებლის სახელი უნდა შეიცავდეს მინიმუმ 3 სიმბოლოს.'));
+			showAlert('registerAlert', 'error', t('messages.username_must_be_at_least_3_characters'));
 			return;
 		}
 
 		if (!email || !isValidEmail(email)) {
 			$('#reg_email').addClass('error');
-			showAlert('registerAlert', 'error', t('Please enter a valid email address.', 'გთხოვთ შეიყვანოთ სწორი ელფოსტის მისამართი.'));
+			showAlert('registerAlert', 'error', t('messages.please_enter_a_valid_email_address'));
 			return;
 		}
 
 		if (!password || password.length < 6) {
 			$('#reg_password').addClass('error');
-			showAlert('registerAlert', 'error', t('Password must be at least 6 characters.', 'პაროლი უნდა შეიცავდეს მინიმუმ 6 სიმბოლოს.'));
+			showAlert('registerAlert', 'error', t('messages.password_must_be_at_least_6_characters'));
 			return;
 		}
 
 		if (password !== passwordConfirm) {
 			$('#reg_password_confirm').addClass('error');
-			showAlert('registerAlert', 'error', t('Passwords do not match.', 'პაროლები არ ემთხვევა.'));
+			showAlert('registerAlert', 'error', t('js.passwords_do_not_match'));
 			return;
 		}
 
@@ -214,7 +215,7 @@
 				}
 			},
 			error: function () {
-				showAlert('registerAlert', 'error', t('An error occurred. Please try again later.', 'დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.'));
+				showAlert('registerAlert', 'error', t('js.an_error_occurred_please_try_again_later'));
 				setLoading($btn, false);
 			}
 		});

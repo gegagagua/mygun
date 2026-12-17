@@ -9,18 +9,15 @@
 
 get_header();
 
-// News post type — custom layout
-if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
+// News (core posts) — custom layout
+if ( 'post' === get_post_type() ) :
 
 	$lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'ka';
 	$news_page     = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-news.php', 'number' => 1 ) );
 	$news_page_url = ! empty( $news_page ) ? get_permalink( $news_page[0]->ID ) : home_url( '/blog/' );
 
 	while ( have_posts() ) : the_post();
-		$cats = get_the_terms( get_the_ID(), 'news_cat' );
-		if ( ! $cats || is_wp_error( $cats ) ) {
-			$cats = get_the_terms( get_the_ID(), 'category' );
-		}
+		$cats     = get_the_terms( get_the_ID(), 'category' );
 		$cat_name = ( $cats && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
 	?>
 
@@ -33,9 +30,9 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 		<div class="container">
 			<div class="news-single-hero-content">
 				<div class="news-single-breadcrumb">
-					<a href="<?= esc_url( home_url() ); ?>"><?= mygun_t( 'Home', 'მთავარი', 'Главная' ); ?></a>
+					<a href="<?= esc_url( home_url() ); ?>"><?= mygun_s( 'common.home' ); ?></a>
 					<span>/</span>
-					<a href="<?= esc_url( $news_page_url ); ?>"><?= mygun_t( 'News', 'სიახლეები', 'Новости' ); ?></a>
+					<a href="<?= esc_url( $news_page_url ); ?>"><?= mygun_s( 'common.news' ); ?></a>
 					<span>/</span>
 					<span class="current"><?php the_title(); ?></span>
 				</div>
@@ -66,7 +63,7 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 
 						<!-- Share -->
 						<div class="news-single-share">
-							<span class="share-label"><?= mygun_t( 'Share:', 'გაზიარება:', 'Поделиться:' ); ?></span>
+							<span class="share-label"><?= mygun_s( 'news.share' ); ?></span>
 							<a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode( get_permalink() ); ?>" target="_blank" rel="noopener" class="share-btn share-fb"><i class="fab fa-facebook-f"></i></a>
 							<a href="https://twitter.com/intent/tweet?url=<?= urlencode( get_permalink() ); ?>&text=<?= urlencode( get_the_title() ); ?>" target="_blank" rel="noopener" class="share-btn share-tw"><i class="fab fa-twitter"></i></a>
 							<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= urlencode( get_permalink() ); ?>" target="_blank" rel="noopener" class="share-btn share-li"><i class="fab fa-linkedin-in"></i></a>
@@ -81,7 +78,7 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 							<div class="news-nav-item news-nav-prev">
 								<?php if ( $prev_post ) : ?>
 									<a href="<?= get_permalink( $prev_post->ID ); ?>">
-										<span class="news-nav-label"><i class="fas fa-arrow-left"></i> <?= mygun_t( 'Previous', 'წინა', 'Назад' ); ?></span>
+										<span class="news-nav-label"><i class="fas fa-arrow-left"></i> <?= mygun_s( 'common.previous' ); ?></span>
 										<span class="news-nav-title"><?= esc_html( $prev_post->post_title ); ?></span>
 									</a>
 								<?php endif; ?>
@@ -89,7 +86,7 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 							<div class="news-nav-item news-nav-next">
 								<?php if ( $next_post ) : ?>
 									<a href="<?= get_permalink( $next_post->ID ); ?>">
-										<span class="news-nav-label"><?= mygun_t( 'Next', 'შემდეგი', 'Вперёд' ); ?> <i class="fas fa-arrow-right"></i></span>
+										<span class="news-nav-label"><?= mygun_s( 'common.next' ); ?> <i class="fas fa-arrow-right"></i></span>
 										<span class="news-nav-title"><?= esc_html( $next_post->post_title ); ?></span>
 									</a>
 								<?php endif; ?>
@@ -100,16 +97,15 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 					<!-- Related News -->
 					<?php
 					$related_args = array(
-						'post_type'      => array( 'news', 'post' ),
+						'post_type'      => 'post',
 						'posts_per_page' => 3,
 						'post__not_in'   => array( get_the_ID() ),
 						'orderby'        => 'rand',
 						'post_status'    => 'publish',
 					);
 					if ( $cats && ! is_wp_error( $cats ) ) {
-						$tax = ( get_post_type() === 'news' ) ? 'news_cat' : 'category';
 						$related_args['tax_query'] = array( array(
-							'taxonomy' => $tax,
+							'taxonomy' => 'category',
 							'field'    => 'term_id',
 							'terms'    => wp_list_pluck( $cats, 'term_id' ),
 						));
@@ -119,7 +115,7 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 					if ( $related->have_posts() ) :
 					?>
 						<div class="news-related">
-							<h3 class="news-related-title"><?= mygun_t( 'Related News', 'მსგავსი სიახლეები', 'Похожие новости' ); ?></h3>
+							<h3 class="news-related-title"><?= mygun_s( 'news.related_news' ); ?></h3>
 							<div class="row">
 								<?php while ( $related->have_posts() ) : $related->the_post(); ?>
 									<div class="col-md-4">
@@ -162,8 +158,8 @@ if ( in_array( get_post_type(), array( 'news', 'post' ), true ) ) :
 
 			the_post_navigation(
 				array(
-					'prev_text' => '<span class="nav-subtitle">' . esc_html__( 'Previous:', 'mygun' ) . '</span> <span class="nav-title">%title</span>',
-					'next_text' => '<span class="nav-subtitle">' . esc_html__( 'Next:', 'mygun' ) . '</span> <span class="nav-title">%title</span>',
+					'prev_text' => '<span class="nav-subtitle">' . esc_html( mygun_s( 'misc.previous_label' ) ) . '</span> <span class="nav-title">%title</span>',
+					'next_text' => '<span class="nav-subtitle">' . esc_html( mygun_s( 'misc.next_label' ) ) . '</span> <span class="nav-title">%title</span>',
 				)
 			);
 

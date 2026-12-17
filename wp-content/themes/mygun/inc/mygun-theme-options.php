@@ -3,17 +3,22 @@
  * MyGun Theme Options — a self-contained, data-driven admin content manager.
  *
  * Provides a "MyGun Content" admin screen where every piece of front-end text,
- * image and contact detail is editable in three languages (ka / en / ru).
+ * image, list and contact detail is editable in three languages (ka / en / ru).
  *
  * Storage: a single option `mygun_options` holding an associative array.
  *   - Translatable fields:  key => array( 'ka' => '', 'en' => '', 'ru' => '' )
  *   - Plain fields (url/tel/email/image/checkbox): key => scalar
+ *   - Repeaters:            key => array( 0 => array( sub_key => value, … ), … )
  *
  * Front-end helpers:
- *   mygun_opt( $key )            Localized value for the current language (with fallback).
- *   mygun_opt_img( $key, $size ) Image URL for a stored attachment id.
- *   mygun_opt_raw( $key )        The raw stored value (all languages / scalar).
- *   mygun_t( $en, $ka, $ru )     Inline 3-language string (ru falls back to en).
+ *   mygun_opt( $key )             Localized value for the current language (with fallback).
+ *   mygun_opt_img( $key, $size )  Image URL for a stored attachment id.
+ *   mygun_opt_raw( $key )         The raw stored value (all languages / scalar).
+ *   mygun_opt_rows( $key )        Rows of a repeater field.
+ *   mygun_row( $row, $sub )       Localized value inside a repeater row.
+ *   mygun_row_img( $row, $sub )   Image URL inside a repeater row.
+ *
+ * Fixed interface labels live in inc/mygun-strings.php (MyGun Content → UI Strings).
  *
  * @package mygun
  */
@@ -50,30 +55,6 @@ function mygun_current_lang() {
 	return $lang;
 }
 
-/**
- * Inline three-language string. Georgian is the source of truth; Russian falls
- * back to English, English falls back to Georgian, so nothing ever renders empty.
- *
- * @param string      $en English text.
- * @param string      $ka Georgian text.
- * @param string|null $ru Russian text (optional).
- * @return string
- */
-function mygun_t( $en, $ka, $ru = null ) {
-	switch ( mygun_current_lang() ) {
-		case 'en':
-			return $en !== '' ? $en : $ka;
-		case 'ru':
-			if ( $ru !== null && $ru !== '' ) {
-				return $ru;
-			}
-			return $en !== '' ? $en : $ka;
-		case 'ka':
-		default:
-			return $ka !== '' ? $ka : $en;
-	}
-}
-
 /* ------------------------------------------------------------------ *
  * Option access
  * ------------------------------------------------------------------ */
@@ -82,14 +63,22 @@ function mygun_t( $en, $ka, $ru = null ) {
  * The full stored options array (cached per request).
  */
 function mygun_options_all() {
-	static $cache = null;
-	if ( null === $cache ) {
-		$cache = get_option( 'mygun_options', array() );
-		if ( ! is_array( $cache ) ) {
-			$cache = array();
+	global $mygun_options_cache;
+	if ( ! is_array( $mygun_options_cache ) ) {
+		$mygun_options_cache = get_option( 'mygun_options', array() );
+		if ( ! is_array( $mygun_options_cache ) ) {
+			$mygun_options_cache = array();
 		}
 	}
-	return $cache;
+	return $mygun_options_cache;
+}
+
+/**
+ * Drop the per-request options cache after a save.
+ */
+function mygun_options_flush_cache() {
+	global $mygun_options_cache;
+	$mygun_options_cache = null;
 }
 
 /**
@@ -102,6 +91,25 @@ function mygun_options_all() {
 function mygun_opt_raw( $key, $default = '' ) {
 	$all = mygun_options_all();
 	return array_key_exists( $key, $all ) ? $all[ $key ] : $default;
+}
+
+/**
+ * Pick the best language out of a ka/en/ru array.
+ *
+ * @param array       $val
+ * @param string      $default
+ * @param string|null $lang
+ * @return string
+ */
+function mygun_pick_lang( $val, $default = '', $lang = null ) {
+	$lang  = $lang ? $lang : mygun_current_lang();
+	$order = 'ru' === $lang ? array( 'ru', 'en', 'ka' ) : array( $lang, 'ka', 'en', 'ru' );
+	foreach ( $order as $l ) {
+		if ( isset( $val[ $l ] ) && '' !== trim( (string) $val[ $l ] ) ) {
+			return (string) $val[ $l ];
+		}
+	}
+	return $default;
 }
 
 /**
@@ -118,16 +126,34 @@ function mygun_opt( $key, $default = '', $lang = null ) {
 		return $default;
 	}
 	if ( is_array( $val ) ) {
-		$lang  = $lang ? $lang : mygun_current_lang();
-		$order = array( $lang, 'ka', 'en', 'ru' );
-		foreach ( $order as $l ) {
-			if ( isset( $val[ $l ] ) && '' !== trim( (string) $val[ $l ] ) ) {
-				return $val[ $l ];
-			}
-		}
-		return $default;
+		return mygun_pick_lang( $val, $default, $lang );
 	}
 	return '' !== trim( (string) $val ) ? $val : $default;
+}
+
+/**
+ * Resolve a stored image value (attachment id or URL) to a URL.
+ *
+ * @param mixed  $val
+ * @param string $size
+ * @param string $fallback
+ * @return string
+ */
+function mygun_img_url( $val, $size = 'large', $fallback = '' ) {
+	if ( is_numeric( $val ) && (int) $val > 0 ) {
+		$url = wp_get_attachment_image_url( (int) $val, $size );
+		if ( $url ) {
+			return $url;
+		}
+	} elseif ( is_string( $val ) && filter_var( $val, FILTER_VALIDATE_URL ) ) {
+		// Stored defaults can carry http:// — serve own-site URLs on the current
+		// scheme so HTTPS pages don't load mixed content.
+		if ( wp_parse_url( $val, PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+			return set_url_scheme( $val );
+		}
+		return $val;
+	}
+	return $fallback;
 }
 
 /**
@@ -139,16 +165,113 @@ function mygun_opt( $key, $default = '', $lang = null ) {
  * @return string
  */
 function mygun_opt_img( $key, $size = 'large', $fallback = '' ) {
-	$val = mygun_opt_raw( $key, '' );
-	if ( is_numeric( $val ) && (int) $val > 0 ) {
-		$url = wp_get_attachment_image_url( (int) $val, $size );
-		if ( $url ) {
-			return $url;
-		}
-	} elseif ( is_string( $val ) && filter_var( $val, FILTER_VALIDATE_URL ) ) {
-		return $val;
+	return mygun_img_url( mygun_opt_raw( $key, '' ), $size, $fallback );
+}
+
+/**
+ * Rows of a repeater field, in order, with empty rows dropped.
+ *
+ * @param string $key
+ * @return array<int,array<string,mixed>>
+ */
+function mygun_opt_rows( $key ) {
+	$rows = mygun_opt_raw( $key, array() );
+	if ( ! is_array( $rows ) ) {
+		return array();
 	}
-	return $fallback;
+	$out = array();
+	foreach ( $rows as $row ) {
+		if ( is_array( $row ) && ! mygun_row_is_empty( $row ) ) {
+			$out[] = $row;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Whether every value in a repeater row is blank.
+ *
+ * @param array $row
+ * @return bool
+ */
+function mygun_row_is_empty( $row ) {
+	foreach ( $row as $value ) {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $v ) {
+				if ( '' !== trim( (string) $v ) ) {
+					return false;
+				}
+			}
+		} elseif ( '' !== trim( (string) $value ) && '0' !== (string) $value ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Localized value of one sub-field inside a repeater row.
+ *
+ * @param array       $row
+ * @param string      $sub
+ * @param string      $default
+ * @param string|null $lang
+ * @return string
+ */
+function mygun_row( $row, $sub, $default = '', $lang = null ) {
+	if ( ! isset( $row[ $sub ] ) ) {
+		return $default;
+	}
+	if ( is_array( $row[ $sub ] ) ) {
+		return mygun_pick_lang( $row[ $sub ], $default, $lang );
+	}
+	return '' !== trim( (string) $row[ $sub ] ) ? (string) $row[ $sub ] : $default;
+}
+
+/**
+ * Image URL of one sub-field inside a repeater row.
+ *
+ * @param array  $row
+ * @param string $sub
+ * @param string $size
+ * @param string $fallback
+ * @return string
+ */
+function mygun_row_img( $row, $sub, $size = 'large', $fallback = '' ) {
+	return mygun_img_url( isset( $row[ $sub ] ) ? $row[ $sub ] : '', $size, $fallback );
+}
+
+/* ------------------------------------------------------------------ *
+ * Derived settings used across the theme
+ * ------------------------------------------------------------------ */
+
+/**
+ * Where the contact form is delivered. Falls back to the site admin address.
+ *
+ * @return string
+ */
+function mygun_contact_form_recipient() {
+	$to = trim( (string) mygun_opt_raw( 'contact_form_email', '' ) );
+	if ( '' === $to || ! is_email( $to ) ) {
+		$to = trim( (string) mygun_opt_raw( 'contact_email', '' ) );
+	}
+	if ( '' === $to || ! is_email( $to ) ) {
+		$to = get_option( 'admin_email' );
+	}
+	return $to;
+}
+
+/**
+ * Fallback product image (Media Library pick, then the bundled placeholder).
+ *
+ * @return string
+ */
+function mygun_placeholder_product_image() {
+	return mygun_opt_img(
+		'placeholder_product',
+		'large',
+		get_template_directory_uri() . '/assets/images/products/1.jpg'
+	);
 }
 
 /* ------------------------------------------------------------------ *
@@ -158,7 +281,8 @@ function mygun_opt_img( $key, $size = 'large', $fallback = '' ) {
 /**
  * Field schema grouped into admin tabs.
  *
- * Field types: text, textarea, url, email, tel, image, checkbox, html.
+ * Field types: text, textarea, url, email, tel, image, checkbox, html, code,
+ * select, sep, repeater.
  * `i18n => true` renders one input per language and stores an array.
  *
  * @return array
@@ -172,23 +296,61 @@ function mygun_options_schema() {
 			'fields' => array(
 				array( 'key' => 'site_logo', 'label' => 'Logo', 'type' => 'image' ),
 				array( 'key' => 'site_logo_light', 'label' => 'Logo (footer / light)', 'type' => 'image' ),
+				array( 'key' => 'placeholder_product', 'label' => 'Fallback product image', 'type' => 'image', 'desc' => 'Shown for products that have no image of their own.' ),
+				array( 'key' => 'contact_sep', 'label' => '— Contact details —', 'type' => 'sep' ),
 				array( 'key' => 'contact_phone', 'label' => 'Phone', 'type' => 'tel' ),
 				array( 'key' => 'contact_phone2', 'label' => 'Phone (secondary)', 'type' => 'tel' ),
 				array( 'key' => 'contact_email', 'label' => 'Email', 'type' => 'email' ),
+				array( 'key' => 'contact_form_email', 'label' => 'Contact form recipient', 'type' => 'email', 'desc' => 'Where contact-form messages are delivered. Falls back to the address above, then the site admin address.' ),
 				array( 'key' => 'contact_address', 'label' => 'Address', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'contact_hours', 'label' => 'Working hours', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'social_facebook', 'label' => 'Facebook URL', 'type' => 'url' ),
-				array( 'key' => 'social_youtube', 'label' => 'YouTube URL', 'type' => 'url' ),
-				array( 'key' => 'social_instagram', 'label' => 'Instagram URL', 'type' => 'url' ),
-				array( 'key' => 'social_tiktok', 'label' => 'TikTok URL', 'type' => 'url' ),
-				array( 'key' => 'social_linkedin', 'label' => 'LinkedIn URL', 'type' => 'url' ),
+				array( 'key' => 'social_sep', 'label' => '— Social links —', 'type' => 'sep' ),
+				array(
+					'key'        => 'social_links',
+					'label'      => 'Social links',
+					'type'       => 'repeater',
+					'item_label' => 'Link',
+					'desc'       => 'Shown in the footer, in this order. Rows with no URL are skipped. The icon is a Font Awesome class.',
+					'fields'     => array(
+						array( 'key' => 'icon', 'label' => 'Icon class', 'type' => 'text', 'placeholder' => 'fab fa-facebook-f' ),
+						array( 'key' => 'url', 'label' => 'URL', 'type' => 'url' ),
+						array( 'key' => 'title', 'label' => 'Title (tooltip)', 'type' => 'text', 'i18n' => true ),
+					),
+				),
 			),
 		),
 
 		'hero' => array(
 			'label'  => __( 'Homepage — Hero Slider', 'mygun' ),
 			'icon'   => 'dashicons-images-alt2',
-			'fields' => mygun_hero_slide_fields(),
+			'fields' => array(
+				array(
+					'key'        => 'hero_slides',
+					'label'      => 'Slides',
+					'type'       => 'repeater',
+					'item_label' => 'Slide',
+					'desc'       => 'Add as many slides as you need; they appear in this order.',
+					'fields'     => array(
+						array( 'key' => 'image', 'label' => 'Background image', 'type' => 'image' ),
+						array( 'key' => 'title', 'label' => 'Title', 'type' => 'text', 'i18n' => true ),
+						array( 'key' => 'subtitle', 'label' => 'Subtitle', 'type' => 'textarea', 'i18n' => true ),
+						array(
+							'key'     => 'align',
+							'label'   => 'Text alignment',
+							'type'    => 'select',
+							'choices' => array(
+								'text-center' => 'Center',
+								'text-left'   => 'Left',
+								'text-right'  => 'Right',
+							),
+						),
+						array( 'key' => 'btn1_text', 'label' => 'Button 1 text', 'type' => 'text', 'i18n' => true ),
+						array( 'key' => 'btn1_url', 'label' => 'Button 1 URL', 'type' => 'url' ),
+						array( 'key' => 'btn2_text', 'label' => 'Button 2 text', 'type' => 'text', 'i18n' => true ),
+						array( 'key' => 'btn2_url', 'label' => 'Button 2 URL', 'type' => 'url' ),
+					),
+				),
+			),
 		),
 
 		'home_products' => array(
@@ -213,27 +375,39 @@ function mygun_options_schema() {
 				array( 'key' => 'about_btn1_url', 'label' => 'Button 1 URL', 'type' => 'url' ),
 				array( 'key' => 'about_btn2_text', 'label' => 'Button 2 text', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'about_btn2_url', 'label' => 'Button 2 URL', 'type' => 'url' ),
-				array( 'key' => 'about_s1_title', 'label' => 'Service 1 title', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'about_s1_url', 'label' => 'Service 1 URL', 'type' => 'url' ),
-				array( 'key' => 'about_s1_icon', 'label' => 'Service 1 icon', 'type' => 'image' ),
-				array( 'key' => 'about_s2_title', 'label' => 'Service 2 title', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'about_s2_url', 'label' => 'Service 2 URL', 'type' => 'url' ),
-				array( 'key' => 'about_s2_icon', 'label' => 'Service 2 icon', 'type' => 'image' ),
-				array( 'key' => 'about_s3_title', 'label' => 'Service 3 title', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'about_s3_url', 'label' => 'Service 3 URL', 'type' => 'url' ),
-				array( 'key' => 'about_s3_icon', 'label' => 'Service 3 icon', 'type' => 'image' ),
+				array( 'key' => 'about_services_sep', 'label' => '— Service cards —', 'type' => 'sep' ),
+				array(
+					'key'        => 'about_services',
+					'label'      => 'Service cards',
+					'type'       => 'repeater',
+					'item_label' => 'Service',
+					'fields'     => array(
+						array( 'key' => 'title', 'label' => 'Title', 'type' => 'text', 'i18n' => true ),
+						array( 'key' => 'url', 'label' => 'Link URL', 'type' => 'url' ),
+						array( 'key' => 'icon', 'label' => 'Icon image', 'type' => 'image' ),
+					),
+				),
 			),
 		),
 
 		'home_gallery' => array(
 			'label'  => __( 'Homepage — Gallery', 'mygun' ),
 			'icon'   => 'dashicons-format-gallery',
-			'fields' => array_merge(
+			'fields' => array(
+				array( 'key' => 'gallery_heading', 'label' => 'Heading', 'type' => 'text', 'i18n' => true ),
+				array( 'key' => 'gallery_subheading', 'label' => 'Subheading', 'type' => 'textarea', 'i18n' => true ),
 				array(
-					array( 'key' => 'gallery_heading', 'label' => 'Heading', 'type' => 'text', 'i18n' => true ),
-					array( 'key' => 'gallery_subheading', 'label' => 'Subheading', 'type' => 'textarea', 'i18n' => true ),
+					'key'        => 'gallery_items',
+					'label'      => 'Images',
+					'type'       => 'repeater',
+					'item_label' => 'Image',
+					'desc'       => 'The first two images render wide, the rest in three-up rows.',
+					'fields'     => array(
+						array( 'key' => 'image', 'label' => 'Image', 'type' => 'image' ),
+						array( 'key' => 'title', 'label' => 'Title', 'type' => 'text', 'i18n' => true ),
+						array( 'key' => 'desc', 'label' => 'Description', 'type' => 'text', 'i18n' => true ),
+					),
 				),
-				mygun_gallery_item_fields()
 			),
 		),
 
@@ -245,12 +419,37 @@ function mygun_options_schema() {
 				array( 'key' => 'training_badge', 'label' => '"Coming soon" badge text', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'training_heading', 'label' => 'Heading', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'training_text1', 'label' => 'Intro paragraph', 'type' => 'textarea', 'i18n' => true ),
-				array( 'key' => 'training_phone', 'label' => 'Phone (displayed big)', 'type' => 'tel' ),
+				array( 'key' => 'training_phone', 'label' => 'Phone (displayed big)', 'type' => 'tel', 'desc' => 'Leave empty to use the main contact phone.' ),
 				array( 'key' => 'training_text2', 'label' => 'Second paragraph', 'type' => 'textarea', 'i18n' => true ),
-				array( 'key' => 'training_f1', 'label' => 'Feature 1', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'training_f2', 'label' => 'Feature 2', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'training_f3', 'label' => 'Feature 3', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'training_f4', 'label' => 'Feature 4', 'type' => 'text', 'i18n' => true ),
+				array( 'key' => 'training_features_sep', 'label' => '— Feature list —', 'type' => 'sep' ),
+				array(
+					'key'        => 'training_features',
+					'label'      => 'Features',
+					'type'       => 'repeater',
+					'item_label' => 'Feature',
+					'fields'     => array(
+						array( 'key' => 'text', 'label' => 'Text', 'type' => 'text', 'i18n' => true ),
+					),
+				),
+				array( 'key' => 'training_plans_sep', 'label' => '— Form dropdowns —', 'type' => 'sep' ),
+				array(
+					'key'        => 'training_plans',
+					'label'      => 'Training plan options',
+					'type'       => 'repeater',
+					'item_label' => 'Plan',
+					'fields'     => array(
+						array( 'key' => 'text', 'label' => 'Option text', 'type' => 'text', 'i18n' => true ),
+					),
+				),
+				array(
+					'key'        => 'training_genders',
+					'label'      => 'Gender options',
+					'type'       => 'repeater',
+					'item_label' => 'Option',
+					'fields'     => array(
+						array( 'key' => 'text', 'label' => 'Option text', 'type' => 'text', 'i18n' => true ),
+					),
+				),
 			),
 		),
 
@@ -278,14 +477,24 @@ function mygun_options_schema() {
 			'icon'   => 'dashicons-align-wide',
 			'fields' => array(
 				array( 'key' => 'footer_about', 'label' => 'About text', 'type' => 'textarea', 'i18n' => true ),
+				array( 'key' => 'footer_about_btn', 'label' => 'About button text', 'type' => 'text', 'i18n' => true ),
+				array( 'key' => 'footer_about_btn_url', 'label' => 'About button URL', 'type' => 'url', 'desc' => 'Leave empty to link to the shop page.' ),
 				array( 'key' => 'footer_shop_heading', 'label' => 'Shop column heading', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'footer_shop_text', 'label' => 'Shop column text', 'type' => 'text', 'i18n' => true ),
+				array( 'key' => 'footer_shop_btn', 'label' => 'Shop column button text', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'footer_col2_heading', 'label' => 'Links column heading', 'type' => 'text', 'i18n' => true ),
 				array( 'key' => 'footer_copyright', 'label' => 'Copyright (use %year% for the year)', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'footer_link1_text', 'label' => 'Bottom link 1 text', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'footer_link1_url', 'label' => 'Bottom link 1 URL', 'type' => 'url' ),
-				array( 'key' => 'footer_link2_text', 'label' => 'Bottom link 2 text', 'type' => 'text', 'i18n' => true ),
-				array( 'key' => 'footer_link2_url', 'label' => 'Bottom link 2 URL', 'type' => 'url' ),
+				array( 'key' => 'footer_links_sep', 'label' => '— Bottom links —', 'type' => 'sep' ),
+				array(
+					'key'        => 'footer_links',
+					'label'      => 'Bottom links',
+					'type'       => 'repeater',
+					'item_label' => 'Link',
+					'fields'     => array(
+						array( 'key' => 'text', 'label' => 'Text', 'type' => 'text', 'i18n' => true ),
+						array( 'key' => 'url', 'label' => 'URL', 'type' => 'url' ),
+					),
+				),
 			),
 		),
 
@@ -300,6 +509,31 @@ function mygun_options_schema() {
 				array( 'key' => 'contactp_map', 'label' => 'Google Maps embed (iframe)', 'type' => 'html' ),
 			),
 		),
+
+		'integrations' => array(
+			'label'  => __( 'Analytics & Scripts', 'mygun' ),
+			'icon'   => 'dashicons-chart-line',
+			'fields' => array(
+				array(
+					'key'   => 'ga4_id',
+					'label' => 'Google Analytics ID',
+					'type'  => 'text',
+					'desc'  => 'e.g. G-XXXXXXXXXX. Leave empty to load no analytics at all.',
+				),
+				array(
+					'key'   => 'head_code',
+					'label' => 'Extra &lt;head&gt; code',
+					'type'  => 'code',
+					'desc'  => 'Verification tags, pixels and other third-party snippets. Output verbatim in the page head.',
+				),
+				array(
+					'key'   => 'footer_code',
+					'label' => 'Extra footer code',
+					'type'  => 'code',
+					'desc'  => 'Output verbatim just before &lt;/body&gt;.',
+				),
+			),
+		),
 	);
 
 	/**
@@ -308,37 +542,131 @@ function mygun_options_schema() {
 	return apply_filters( 'mygun_options_schema', $schema );
 }
 
-/**
- * Build repeated hero-slide fields (3 slides).
- */
-function mygun_hero_slide_fields() {
-	$fields = array();
-	for ( $i = 1; $i <= 3; $i++ ) {
-		$fields[] = array( 'key' => "hero{$i}_sep", 'label' => "— Slide {$i} —", 'type' => 'sep' );
-		$fields[] = array( 'key' => "hero{$i}_image", 'label' => "Slide {$i} background", 'type' => 'image' );
-		$fields[] = array( 'key' => "hero{$i}_title", 'label' => "Slide {$i} title", 'type' => 'text', 'i18n' => true );
-		$fields[] = array( 'key' => "hero{$i}_subtitle", 'label' => "Slide {$i} subtitle", 'type' => 'textarea', 'i18n' => true );
-		$fields[] = array( 'key' => "hero{$i}_btn1_text", 'label' => "Slide {$i} button 1 text", 'type' => 'text', 'i18n' => true );
-		$fields[] = array( 'key' => "hero{$i}_btn1_url", 'label' => "Slide {$i} button 1 URL", 'type' => 'url' );
-		$fields[] = array( 'key' => "hero{$i}_btn2_text", 'label' => "Slide {$i} button 2 text", 'type' => 'text', 'i18n' => true );
-		$fields[] = array( 'key' => "hero{$i}_btn2_url", 'label' => "Slide {$i} button 2 URL", 'type' => 'url' );
-	}
-	return $fields;
-}
+/* ------------------------------------------------------------------ *
+ * Migration — fold the old numbered fields into repeaters
+ * ------------------------------------------------------------------ */
+
+/** Bumped when the stored shape changes. */
+const MYGUN_OPTIONS_SCHEMA_VERSION = '2';
 
 /**
- * Build gallery item fields (5 items).
+ * Convert the previous hero1…3 / gallery1…5 / about_s1…3 / training_f1…4 /
+ * footer_link1…2 / social_* fields into repeater rows, once, and move the
+ * values that used to be hardcoded in templates into the database.
  */
-function mygun_gallery_item_fields() {
-	$fields = array();
-	for ( $i = 1; $i <= 5; $i++ ) {
-		$fields[] = array( 'key' => "gallery{$i}_sep", 'label' => "— Image {$i} —", 'type' => 'sep' );
-		$fields[] = array( 'key' => "gallery{$i}_image", 'label' => "Image {$i}", 'type' => 'image' );
-		$fields[] = array( 'key' => "gallery{$i}_title", 'label' => "Image {$i} title", 'type' => 'text', 'i18n' => true );
-		$fields[] = array( 'key' => "gallery{$i}_desc", 'label' => "Image {$i} description", 'type' => 'text', 'i18n' => true );
+function mygun_options_maybe_migrate() {
+	if ( (string) get_option( 'mygun_options_schema_version', '' ) === MYGUN_OPTIONS_SCHEMA_VERSION ) {
+		return;
 	}
-	return $fields;
+
+	$all = get_option( 'mygun_options', array() );
+	if ( ! is_array( $all ) ) {
+		$all = array();
+	}
+
+	$tpl_uri = get_template_directory_uri();
+
+	// Hero slides.
+	if ( empty( $all['hero_slides'] ) ) {
+		$aligns = array( 1 => 'text-center', 2 => 'text-left', 3 => 'text-right' );
+		$rows   = array();
+		for ( $i = 1; $i <= 3; $i++ ) {
+			$rows[] = array(
+				'image'     => ! empty( $all[ "hero{$i}_image" ] ) ? $all[ "hero{$i}_image" ] : $tpl_uri . '/assets/images/sliders/' . $i . '.jpg',
+				'title'     => isset( $all[ "hero{$i}_title" ] ) ? $all[ "hero{$i}_title" ] : array(),
+				'subtitle'  => isset( $all[ "hero{$i}_subtitle" ] ) ? $all[ "hero{$i}_subtitle" ] : array(),
+				'align'     => $aligns[ $i ],
+				'btn1_text' => isset( $all[ "hero{$i}_btn1_text" ] ) ? $all[ "hero{$i}_btn1_text" ] : array(),
+				'btn1_url'  => isset( $all[ "hero{$i}_btn1_url" ] ) ? $all[ "hero{$i}_btn1_url" ] : '',
+				'btn2_text' => isset( $all[ "hero{$i}_btn2_text" ] ) ? $all[ "hero{$i}_btn2_text" ] : array(),
+				'btn2_url'  => isset( $all[ "hero{$i}_btn2_url" ] ) ? $all[ "hero{$i}_btn2_url" ] : '',
+			);
+		}
+		$all['hero_slides'] = $rows;
+	}
+
+	// Gallery items (the old layout drew assets 1, 5, 2, 3, 4 in that order).
+	if ( empty( $all['gallery_items'] ) ) {
+		$legacy_assets = array( 1, 5, 2, 3, 4 );
+		$rows          = array();
+		foreach ( $legacy_assets as $idx => $asset ) {
+			$i      = $idx + 1;
+			$rows[] = array(
+				'image' => ! empty( $all[ "gallery{$i}_image" ] ) ? $all[ "gallery{$i}_image" ] : $tpl_uri . '/assets/images/gallery/' . $asset . '.jpg',
+				'title' => isset( $all[ "gallery{$i}_title" ] ) ? $all[ "gallery{$i}_title" ] : array(),
+				'desc'  => isset( $all[ "gallery{$i}_desc" ] ) ? $all[ "gallery{$i}_desc" ] : array(),
+			);
+		}
+		$all['gallery_items'] = $rows;
+	}
+
+	// Service cards.
+	if ( empty( $all['about_services'] ) ) {
+		$rows = array();
+		for ( $i = 1; $i <= 3; $i++ ) {
+			$rows[] = array(
+				'title' => isset( $all[ "about_s{$i}_title" ] ) ? $all[ "about_s{$i}_title" ] : array(),
+				'url'   => isset( $all[ "about_s{$i}_url" ] ) ? $all[ "about_s{$i}_url" ] : '',
+				'icon'  => ! empty( $all[ "about_s{$i}_icon" ] )
+					? $all[ "about_s{$i}_icon" ]
+					: $tpl_uri . '/assets/images/icons/0' . $i . '.png',
+			);
+		}
+		$all['about_services'] = $rows;
+	}
+
+	// Training features.
+	if ( empty( $all['training_features'] ) ) {
+		$rows = array();
+		for ( $i = 1; $i <= 4; $i++ ) {
+			$rows[] = array( 'text' => isset( $all[ "training_f{$i}" ] ) ? $all[ "training_f{$i}" ] : array() );
+		}
+		$all['training_features'] = $rows;
+	}
+
+	// Footer bottom links.
+	if ( empty( $all['footer_links'] ) ) {
+		$rows = array();
+		for ( $i = 1; $i <= 2; $i++ ) {
+			$rows[] = array(
+				'text' => isset( $all[ "footer_link{$i}_text" ] ) ? $all[ "footer_link{$i}_text" ] : array(),
+				'url'  => isset( $all[ "footer_link{$i}_url" ] ) ? $all[ "footer_link{$i}_url" ] : '',
+			);
+		}
+		$all['footer_links'] = $rows;
+	}
+
+	// Social links.
+	if ( empty( $all['social_links'] ) ) {
+		$legacy = array(
+			'social_facebook'  => array( 'fab fa-facebook-f', 'Facebook' ),
+			'social_youtube'   => array( 'fab fa-youtube', 'YouTube' ),
+			'social_instagram' => array( 'fab fa-instagram', 'Instagram' ),
+			'social_tiktok'    => array( 'fab fa-tiktok', 'TikTok' ),
+			'social_linkedin'  => array( 'fab fa-linkedin-in', 'LinkedIn' ),
+		);
+		$rows = array();
+		foreach ( $legacy as $old_key => $meta ) {
+			$rows[] = array(
+				'icon'  => $meta[0],
+				'url'   => isset( $all[ $old_key ] ) ? $all[ $old_key ] : '',
+				'title' => array( 'ka' => $meta[1], 'en' => $meta[1], 'ru' => $meta[1] ),
+			);
+		}
+		$all['social_links'] = $rows;
+	}
+
+	// Analytics: carry over the measurement ID the footer used to hardcode.
+	if ( ! isset( $all['ga4_id'] ) ) {
+		$all['ga4_id'] = 'G-M08KFZ8XZM';
+	}
+
+	update_option( 'mygun_options', $all );
+	update_option( 'mygun_options_schema_version', MYGUN_OPTIONS_SCHEMA_VERSION );
+	mygun_options_flush_cache();
 }
+add_action( 'admin_init', 'mygun_options_maybe_migrate', 6 );
+add_action( 'after_switch_theme', 'mygun_options_maybe_migrate' );
 
 /* ------------------------------------------------------------------ *
  * Admin screen
@@ -355,6 +683,14 @@ function mygun_options_admin_menu() {
 		'dashicons-admin-customizer',
 		3
 	);
+	add_submenu_page(
+		'mygun-content',
+		__( 'Content', 'mygun' ),
+		__( 'Content', 'mygun' ),
+		'manage_options',
+		'mygun-content',
+		'mygun_options_render_page'
+	);
 }
 
 add_action( 'admin_enqueue_scripts', 'mygun_options_admin_assets' );
@@ -364,7 +700,7 @@ function mygun_options_admin_assets( $hook ) {
 	}
 	wp_enqueue_media();
 	wp_enqueue_style( 'mygun-options-admin', get_template_directory_uri() . '/inc/mygun-options-admin.css', array(), _S_VERSION );
-	wp_enqueue_script( 'mygun-options-admin', get_template_directory_uri() . '/inc/mygun-options-admin.js', array( 'jquery' ), _S_VERSION, true );
+	wp_enqueue_script( 'mygun-options-admin', get_template_directory_uri() . '/inc/mygun-options-admin.js', array( 'jquery', 'jquery-ui-sortable' ), _S_VERSION, true );
 }
 
 /**
@@ -375,9 +711,9 @@ function mygun_options_render_page() {
 		return;
 	}
 
-	$schema      = mygun_options_schema();
-	$tab_keys    = array_keys( $schema );
-	$active_tab  = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : $tab_keys[0];
+	$schema     = mygun_options_schema();
+	$tab_keys   = array_keys( $schema );
+	$active_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : $tab_keys[0];
 	if ( ! isset( $schema[ $active_tab ] ) ) {
 		$active_tab = $tab_keys[0];
 	}
@@ -393,7 +729,7 @@ function mygun_options_render_page() {
 	?>
 	<div class="wrap mygun-options-wrap">
 		<h1><span class="dashicons dashicons-admin-customizer"></span> <?php esc_html_e( 'MyGun Content', 'mygun' ); ?></h1>
-		<p class="description"><?php esc_html_e( 'Edit every front-end text, image and contact detail in three languages. Leave a language blank to fall back automatically.', 'mygun' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Edit every front-end text, image, list and contact detail in three languages. Leave a language blank to fall back automatically.', 'mygun' ); ?></p>
 
 		<div class="mygun-options-layout">
 			<nav class="mygun-options-tabs">
@@ -404,6 +740,18 @@ function mygun_options_render_page() {
 						<?php echo esc_html( $tab['label'] ); ?>
 					</a>
 				<?php endforeach; ?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=mygun-strings' ) ); ?>">
+					<span class="dashicons dashicons-translation"></span>
+					<?php esc_html_e( 'UI Strings', 'mygun' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=mygun-taxonomies' ) ); ?>">
+					<span class="dashicons dashicons-filter"></span>
+					<?php esc_html_e( 'Filters & Countries', 'mygun' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'options-general.php?page=mygun-youtube' ) ); ?>">
+					<span class="dashicons dashicons-video-alt3"></span>
+					<?php esc_html_e( 'YouTube Videos', 'mygun' ); ?>
+				</a>
 			</nav>
 
 			<form method="post" class="mygun-options-form">
@@ -433,9 +781,11 @@ function mygun_options_render_page() {
 
 /**
  * Render a single field row.
+ *
+ * @param array $field
+ * @param array $langs
  */
 function mygun_options_render_field( $field, $langs ) {
-	$key   = $field['key'];
 	$type  = $field['type'];
 	$label = $field['label'];
 
@@ -444,11 +794,35 @@ function mygun_options_render_field( $field, $langs ) {
 		return;
 	}
 
+	if ( 'repeater' === $type ) {
+		mygun_options_render_repeater( $field, $langs );
+		return;
+	}
+
 	echo '<div class="mygun-field mygun-field-' . esc_attr( $type ) . '">';
-	echo '<label class="mygun-field-label">' . esc_html( $label ) . '</label>';
+	echo '<label class="mygun-field-label">' . wp_kses_post( $label );
+	if ( ! empty( $field['desc'] ) ) {
+		echo '<span class="mygun-field-desc">' . wp_kses_post( $field['desc'] ) . '</span>';
+	}
+	echo '</label>';
 	echo '<div class="mygun-field-control">';
 
-	$val = mygun_opt_raw( $key, empty( $field['i18n'] ) ? '' : array() );
+	$val = mygun_opt_raw( $field['key'], empty( $field['i18n'] ) ? '' : array() );
+	mygun_options_render_input( 'mygun_field[' . $field['key'] . ']', $field, $val, $langs );
+
+	echo '</div></div>';
+}
+
+/**
+ * Render the control(s) for one field, at an arbitrary input name.
+ *
+ * @param string $name  Input name prefix.
+ * @param array  $field Field definition.
+ * @param mixed  $val   Current value.
+ * @param array  $langs Language list.
+ */
+function mygun_options_render_input( $name, $field, $val, $langs ) {
+	$type = $field['type'];
 
 	if ( ! empty( $field['i18n'] ) ) {
 		echo '<div class="mygun-i18n">';
@@ -456,52 +830,155 @@ function mygun_options_render_field( $field, $langs ) {
 			$v = is_array( $val ) && isset( $val[ $slug ] ) ? $val[ $slug ] : '';
 			echo '<div class="mygun-i18n-row">';
 			echo '<span class="mygun-lang-badge lang-' . esc_attr( $slug ) . '">' . esc_html( strtoupper( $slug ) ) . '</span>';
-			$name = 'mygun_field[' . esc_attr( $key ) . '][' . esc_attr( $slug ) . ']';
+			$field_name = esc_attr( $name . '[' . $slug . ']' );
 			if ( 'textarea' === $type ) {
-				echo '<textarea name="' . $name . '" rows="2" class="large-text">' . esc_textarea( $v ) . '</textarea>';
+				echo '<textarea name="' . $field_name . '" rows="2" class="large-text">' . esc_textarea( $v ) . '</textarea>';
 			} else {
-				echo '<input type="text" name="' . $name . '" value="' . esc_attr( $v ) . '" class="large-text" />';
+				echo '<input type="text" name="' . $field_name . '" value="' . esc_attr( $v ) . '" class="large-text" />';
 			}
 			echo '</div>';
 		}
 		echo '</div>';
-	} else {
-		$name = 'mygun_field[' . esc_attr( $key ) . ']';
-		switch ( $type ) {
-			case 'image':
-				$img_url = '';
-				if ( is_numeric( $val ) && (int) $val > 0 ) {
-					$img_url = wp_get_attachment_image_url( (int) $val, 'medium' );
-				}
-				echo '<div class="mygun-image-field">';
-				echo '<div class="mygun-image-preview">' . ( $img_url ? '<img src="' . esc_url( $img_url ) . '" />' : '' ) . '</div>';
-				echo '<input type="hidden" name="' . $name . '" value="' . esc_attr( $val ) . '" class="mygun-image-id" />';
-				echo '<button type="button" class="button mygun-image-select">' . esc_html__( 'Choose image', 'mygun' ) . '</button> ';
-				echo '<button type="button" class="button mygun-image-remove"' . ( $img_url ? '' : ' style="display:none;"' ) . '>' . esc_html__( 'Remove', 'mygun' ) . '</button>';
-				echo '</div>';
-				break;
-			case 'textarea':
-			case 'html':
-				echo '<textarea name="' . $name . '" rows="4" class="large-text code">' . esc_textarea( is_scalar( $val ) ? $val : '' ) . '</textarea>';
-				break;
-			case 'checkbox':
-				echo '<label class="mygun-check"><input type="checkbox" name="' . $name . '" value="1" ' . checked( '1', $val, false ) . ' /> ' . esc_html__( 'Enabled', 'mygun' ) . '</label>';
-				break;
-			case 'url':
-			case 'email':
-			case 'tel':
-			default:
-				$input_type = in_array( $type, array( 'url', 'email', 'tel' ), true ) ? $type : 'text';
-				echo '<input type="' . esc_attr( $input_type ) . '" name="' . $name . '" value="' . esc_attr( is_scalar( $val ) ? $val : '' ) . '" class="large-text" />';
-				break;
-		}
+		return;
 	}
 
-	echo '</div></div>';
+	$field_name  = esc_attr( $name );
+	$placeholder = ! empty( $field['placeholder'] ) ? ' placeholder="' . esc_attr( $field['placeholder'] ) . '"' : '';
+
+	switch ( $type ) {
+		case 'image':
+			$img_url = mygun_img_url( $val, 'medium', '' );
+			echo '<div class="mygun-image-field">';
+			echo '<div class="mygun-image-preview">' . ( $img_url ? '<img src="' . esc_url( $img_url ) . '" />' : '' ) . '</div>';
+			echo '<input type="hidden" name="' . $field_name . '" value="' . esc_attr( is_scalar( $val ) ? $val : '' ) . '" class="mygun-image-id" />';
+			echo '<button type="button" class="button mygun-image-select">' . esc_html__( 'Choose image', 'mygun' ) . '</button> ';
+			echo '<button type="button" class="button mygun-image-remove"' . ( $img_url ? '' : ' style="display:none;"' ) . '>' . esc_html__( 'Remove', 'mygun' ) . '</button>';
+			echo '</div>';
+			break;
+
+		case 'select':
+			$choices = isset( $field['choices'] ) ? $field['choices'] : array();
+			echo '<select name="' . $field_name . '" class="large-text">';
+			foreach ( $choices as $c_val => $c_label ) {
+				echo '<option value="' . esc_attr( $c_val ) . '"' . selected( (string) $val, (string) $c_val, false ) . '>' . esc_html( $c_label ) . '</option>';
+			}
+			echo '</select>';
+			break;
+
+		case 'textarea':
+		case 'html':
+		case 'code':
+			$rows = 'code' === $type ? 6 : 4;
+			echo '<textarea name="' . $field_name . '" rows="' . (int) $rows . '" class="large-text code">' . esc_textarea( is_scalar( $val ) ? $val : '' ) . '</textarea>';
+			break;
+
+		case 'checkbox':
+			echo '<label class="mygun-check"><input type="checkbox" name="' . $field_name . '" value="1" ' . checked( '1', $val, false ) . ' /> ' . esc_html__( 'Enabled', 'mygun' ) . '</label>';
+			break;
+
+		case 'url':
+		case 'email':
+		case 'tel':
+		default:
+			$input_type = in_array( $type, array( 'url', 'email', 'tel' ), true ) ? $type : 'text';
+			echo '<input type="' . esc_attr( $input_type ) . '" name="' . $field_name . '" value="' . esc_attr( is_scalar( $val ) ? $val : '' ) . '" class="large-text"' . $placeholder . ' />'; // phpcs:ignore WordPress.Security.EscapeOutput
+			break;
+	}
 }
 
 /**
+ * Render a repeater: existing rows plus a hidden template the JS clones.
+ *
+ * @param array $field
+ * @param array $langs
+ */
+function mygun_options_render_repeater( $field, $langs ) {
+	$key        = $field['key'];
+	$item_label = isset( $field['item_label'] ) ? $field['item_label'] : __( 'Item', 'mygun' );
+	$rows       = mygun_opt_raw( $key, array() );
+	if ( ! is_array( $rows ) ) {
+		$rows = array();
+	}
+	$rows = array_values( $rows );
+	?>
+	<div class="mygun-repeater" data-key="<?php echo esc_attr( $key ); ?>">
+		<div class="mygun-repeater-head">
+			<h3><?php echo esc_html( $field['label'] ); ?></h3>
+			<?php if ( ! empty( $field['desc'] ) ) : ?>
+				<p class="description"><?php echo wp_kses_post( $field['desc'] ); ?></p>
+			<?php endif; ?>
+		</div>
+
+		<div class="mygun-repeater-rows">
+			<?php foreach ( $rows as $index => $row ) : ?>
+				<?php mygun_options_render_repeater_row( $key, $field, (int) $index, is_array( $row ) ? $row : array(), $langs, $item_label ); ?>
+			<?php endforeach; ?>
+		</div>
+
+		<script type="text/html" class="mygun-repeater-template">
+			<?php mygun_options_render_repeater_row( $key, $field, '__INDEX__', array(), $langs, $item_label ); ?>
+		</script>
+
+		<p>
+			<button type="button" class="button mygun-repeater-add">
+				<span class="dashicons dashicons-plus-alt2"></span>
+				<?php
+				/* translators: %s: item name, e.g. "Slide". */
+				printf( esc_html__( 'Add %s', 'mygun' ), esc_html( $item_label ) );
+				?>
+			</button>
+		</p>
+	</div>
+	<?php
+}
+
+/**
+ * Render one repeater row.
+ *
+ * @param string     $key
+ * @param array      $field
+ * @param int|string $index
+ * @param array      $row
+ * @param array      $langs
+ * @param string     $item_label
+ */
+function mygun_options_render_repeater_row( $key, $field, $index, $row, $langs, $item_label ) {
+	?>
+	<div class="mygun-repeater-row">
+		<div class="mygun-repeater-row-head">
+			<span class="mygun-repeater-handle dashicons dashicons-menu" title="<?php esc_attr_e( 'Drag to reorder', 'mygun' ); ?>"></span>
+			<strong class="mygun-repeater-row-title"><?php echo esc_html( $item_label ); ?> <span class="mygun-repeater-row-number"></span></strong>
+			<button type="button" class="button-link mygun-repeater-remove" aria-label="<?php esc_attr_e( 'Remove', 'mygun' ); ?>">
+				<span class="dashicons dashicons-trash"></span>
+			</button>
+		</div>
+		<div class="mygun-repeater-row-body">
+			<?php foreach ( $field['fields'] as $sub ) : ?>
+				<div class="mygun-field mygun-field-<?php echo esc_attr( $sub['type'] ); ?>">
+					<label class="mygun-field-label"><?php echo esc_html( $sub['label'] ); ?></label>
+					<div class="mygun-field-control">
+						<?php
+						$sub_val  = isset( $row[ $sub['key'] ] ) ? $row[ $sub['key'] ] : ( empty( $sub['i18n'] ) ? '' : array() );
+						$sub_name = 'mygun_field[' . $key . '][' . $index . '][' . $sub['key'] . ']';
+						mygun_options_render_input( $sub_name, $sub, $sub_val, $langs );
+						?>
+					</div>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+	<?php
+}
+
+/* ------------------------------------------------------------------ *
+ * Saving
+ * ------------------------------------------------------------------ */
+
+/**
  * Persist submitted fields for the active tab (merged into the full option).
+ *
+ * @param array  $schema
+ * @param string $active_tab
  */
 function mygun_options_save( $schema, $active_tab ) {
 	$all = get_option( 'mygun_options', array() );
@@ -509,52 +986,101 @@ function mygun_options_save( $schema, $active_tab ) {
 		$all = array();
 	}
 
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitized per field below.
 	$submitted = isset( $_POST['mygun_field'] ) && is_array( $_POST['mygun_field'] ) ? wp_unslash( $_POST['mygun_field'] ) : array();
 	$fields    = $schema[ $active_tab ]['fields'];
 
 	foreach ( $fields as $field ) {
 		$key  = $field['key'];
 		$type = $field['type'];
+
 		if ( 'sep' === $type ) {
 			continue;
 		}
 
-		if ( ! empty( $field['i18n'] ) ) {
-			$out = array();
-			$raw = isset( $submitted[ $key ] ) && is_array( $submitted[ $key ] ) ? $submitted[ $key ] : array();
-			foreach ( array_keys( mygun_lang_list() ) as $slug ) {
-				$v = isset( $raw[ $slug ] ) ? $raw[ $slug ] : '';
-				$out[ $slug ] = ( 'textarea' === $type ) ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+		if ( 'repeater' === $type ) {
+			$raw_rows = isset( $submitted[ $key ] ) && is_array( $submitted[ $key ] ) ? $submitted[ $key ] : array();
+			$rows     = array();
+			foreach ( $raw_rows as $raw_row ) {
+				if ( ! is_array( $raw_row ) ) {
+					continue;
+				}
+				// Judge emptiness on what was typed: sanitizing fills in select defaults.
+				if ( mygun_row_is_empty( $raw_row ) ) {
+					continue;
+				}
+				$clean = array();
+				foreach ( $field['fields'] as $sub ) {
+					$clean[ $sub['key'] ] = mygun_options_sanitize_value(
+						$sub,
+						isset( $raw_row[ $sub['key'] ] ) ? $raw_row[ $sub['key'] ] : ''
+					);
+				}
+				$rows[] = $clean;
 			}
-			$all[ $key ] = $out;
+			$all[ $key ] = $rows;
 			continue;
 		}
 
-		$v = isset( $submitted[ $key ] ) ? $submitted[ $key ] : '';
-		switch ( $type ) {
-			case 'image':
-				$all[ $key ] = (int) $v;
-				break;
-			case 'url':
-				$all[ $key ] = esc_url_raw( $v );
-				break;
-			case 'email':
-				$all[ $key ] = sanitize_email( $v );
-				break;
-			case 'checkbox':
-				$all[ $key ] = ( '1' === (string) $v ) ? '1' : '0';
-				break;
-			case 'html':
-				$all[ $key ] = wp_kses( $v, mygun_options_allowed_html() );
-				break;
-			case 'tel':
-			default:
-				$all[ $key ] = sanitize_text_field( $v );
-				break;
-		}
+		$all[ $key ] = mygun_options_sanitize_value( $field, isset( $submitted[ $key ] ) ? $submitted[ $key ] : '' );
 	}
 
 	update_option( 'mygun_options', $all );
+	mygun_options_flush_cache();
+}
+
+/**
+ * Sanitize one submitted value according to its field definition.
+ *
+ * @param array $field
+ * @param mixed $value
+ * @return mixed
+ */
+function mygun_options_sanitize_value( $field, $value ) {
+	$type = $field['type'];
+
+	if ( ! empty( $field['i18n'] ) ) {
+		$out = array();
+		$raw = is_array( $value ) ? $value : array();
+		foreach ( array_keys( mygun_lang_list() ) as $slug ) {
+			$v            = isset( $raw[ $slug ] ) ? $raw[ $slug ] : '';
+			$out[ $slug ] = ( 'textarea' === $type ) ? sanitize_textarea_field( $v ) : sanitize_text_field( $v );
+		}
+		return $out;
+	}
+
+	if ( is_array( $value ) ) {
+		$value = '';
+	}
+
+	switch ( $type ) {
+		case 'image':
+			// An attachment id, or a URL carried over from the bundled theme assets.
+			if ( is_numeric( $value ) ) {
+				return (int) $value;
+			}
+			return esc_url_raw( (string) $value );
+		case 'url':
+			return esc_url_raw( $value );
+		case 'email':
+			return sanitize_email( $value );
+		case 'checkbox':
+			return ( '1' === (string) $value ) ? '1' : '0';
+		case 'html':
+			return wp_kses( $value, mygun_options_allowed_html() );
+		case 'code':
+			// Third-party snippets: stored verbatim, and only an administrator can save them.
+			return current_user_can( 'unfiltered_html' ) ? (string) $value : wp_kses_post( (string) $value );
+		case 'select':
+			$choices = isset( $field['choices'] ) ? array_keys( $field['choices'] ) : array();
+			$value   = sanitize_text_field( $value );
+			return in_array( $value, $choices, true ) ? $value : ( isset( $choices[0] ) ? $choices[0] : '' );
+		case 'textarea':
+			return sanitize_textarea_field( $value );
+		case 'tel':
+		default:
+			return sanitize_text_field( $value );
+	}
 }
 
 /**
@@ -575,4 +1101,37 @@ function mygun_options_allowed_html() {
 			'title'           => true,
 		),
 	);
+}
+
+/* ------------------------------------------------------------------ *
+ * Analytics & custom scripts (MyGun Content → Analytics & Scripts)
+ * ------------------------------------------------------------------ */
+
+add_action( 'wp_head', 'mygun_output_head_code', 99 );
+function mygun_output_head_code() {
+	$ga = trim( (string) mygun_opt_raw( 'ga4_id', '' ) );
+	if ( '' !== $ga && preg_match( '/^(G|UA|AW|GT)-[A-Za-z0-9_-]+$/', $ga ) ) {
+		?>
+		<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr( $ga ); ?>"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag(){dataLayer.push(arguments);}
+			gtag('js', new Date());
+			gtag('config', <?php echo wp_json_encode( $ga ); ?>);
+		</script>
+		<?php
+	}
+
+	$head = trim( (string) mygun_opt_raw( 'head_code', '' ) );
+	if ( '' !== $head ) {
+		echo $head; // phpcs:ignore WordPress.Security.EscapeOutput -- verbatim admin-entered snippet.
+	}
+}
+
+add_action( 'wp_footer', 'mygun_output_footer_code', 99 );
+function mygun_output_footer_code() {
+	$code = trim( (string) mygun_opt_raw( 'footer_code', '' ) );
+	if ( '' !== $code ) {
+		echo $code; // phpcs:ignore WordPress.Security.EscapeOutput -- verbatim admin-entered snippet.
+	}
 }
