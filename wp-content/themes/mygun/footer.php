@@ -115,54 +115,6 @@ if ( '' === trim( (string) $footer_about_url ) ) {
 
 <?php wp_footer(); ?>
 
-<!-- All JavaScript Here -->
-
-<!-- jQuery latest version -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery-3.6.0.js' ) ); ?>"></script>
-<!-- tether JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/tether.min.js' ) ); ?>"></script>
-<!-- Bootstrap Core JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/bootstrap.min.js' ) ); ?>"></script>
-<!-- Owl.carousel JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/owl.carousel.min.js' ) ); ?>"></script>
-<!-- Bxslider JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.bxslider.min.js' ) ); ?>"></script>
-<!-- isotope JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/isotope.pkgd.min.js' ) ); ?>"></script>
-<!-- Magnific Popup JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.magnific-popup.min.js' ) ); ?>"></script>
-<!-- meanmenu JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.meanmenu.js' ) ); ?>"></script>
-<!-- jQuery-ui JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery-ui.min.js' ) ); ?>"></script>
-<!-- masonry JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/masonry.pkgd.min.js' ) ); ?>"></script>
-<!-- bootstrap-touchspin JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/jquery.bootstrap-touchspin.min.js' ) ); ?>"></script>
-<!-- slick JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/slick.min.js' ) ); ?>"></script>
-<!-- Init JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/main.js' ) ); ?>"></script>
-<!-- Auth JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/auth.js' ) ); ?>"></script>
-<!-- Favorites JavaScript -->
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/favorites.js' ) ); ?>"></script>
-<?php if ( is_page_template( 'templates/tpl-contact.php' ) ) : ?>
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/contact_form.js' ) ); ?>"></script>
-<?php endif; ?>
-<?php if ( is_page_template( 'templates/tpl-add-product.php' ) ) : ?>
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/add-product.js' ) ); ?>"></script>
-<?php endif; ?>
-<?php if ( is_page_template( 'templates/tpl-my-products.php' ) ) : ?>
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/my-products.js' ) ); ?>"></script>
-<?php endif; ?>
-<?php if ( is_page_template( 'templates/tpl-profile.php' ) ) : ?>
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/profile.js' ) ); ?>"></script>
-<?php endif; ?>
-<?php if ( is_singular( 'product' ) ) : ?>
-<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/single-product.js' ) ); ?>"></script>
-<?php endif; ?>
-
 <?php if ( ! is_user_logged_in() ) :
 	$lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'ka';
 ?>

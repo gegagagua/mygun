@@ -12,3 +12,6 @@ wp-config.php
 *.log
 error_log
 .DS_Store
+
+# Theme build tooling
+wp-content/themes/mygun/build/node_modules/

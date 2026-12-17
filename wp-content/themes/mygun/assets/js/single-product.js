@@ -1,85 +1,81 @@
-(function ($) {
+/**
+ * Product page gallery: scroll-snap slider, thumbnails, counter, keyboard
+ * arrows and the shared lightbox (window.mygunLightbox from mygun-ui.js).
+ */
+(function () {
 	'use strict';
 
-	$(function () {
-		var $slider = $('.product-single-slider');
-		var $thumbs = $('.product-single-thumb');
-		var $current = $('.product-single-counter-current');
-		var slideCount = $slider.find('.product-single-slide').length;
+	var media = document.querySelector('.product-single-media-gallery');
+	if (!media) {
+		return;
+	}
+	var slider = media.querySelector('.product-single-slider');
+	var links = Array.prototype.slice.call(media.querySelectorAll('a.product-single-lightbox'));
+	var thumbs = Array.prototype.slice.call(document.querySelectorAll('.product-single-thumb'));
+	var current = document.querySelector('.product-single-counter-current');
+	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var index = 0;
 
-		// Highlight the matching thumbnail and keep it in view.
-		function setActive(index) {
-			$current.text(index + 1);
-			$thumbs.removeClass('is-active');
-			var $t = $thumbs.eq(index).addClass('is-active');
-			var strip = $t.parent()[0];
-			if (strip && $t[0]) {
-				var left = $t[0].offsetLeft - (strip.clientWidth - $t[0].clientWidth) / 2;
-				strip.scrollTo({ left: left, behavior: 'smooth' });
-			}
+	function setActive(i) {
+		index = i;
+		if (current) { current.textContent = i + 1; }
+		thumbs.forEach(function (t, n) { t.classList.toggle('is-active', n === i); });
+		var t = thumbs[i];
+		if (t && t.parentNode) {
+			var strip = t.parentNode;
+			strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.clientWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
 		}
+	}
 
-		if ($slider.length && slideCount > 0 && typeof $slider.owlCarousel === 'function') {
-			$slider.owlCarousel({
-				autoPlay: false,
-				slideSpeed: 400,
-				paginationSpeed: 400,
-				pagination: false,
-				navigation: slideCount > 1,
-				singleItem: true,
-				rewindNav: true,
-				navigationText: [
-					"<i class='fas fa-chevron-left' aria-hidden='true'></i>",
-					"<i class='fas fa-chevron-right' aria-hidden='true'></i>"
-				],
-				afterAction: function () {
-					setActive(this.owl.currentItem);
-				}
-			});
+	function goTo(i) {
+		if (!slider) { return; }
+		var n = slider.children.length;
+		i = (i + n) % n;
+		slider.scrollTo({ left: slider.children[i].offsetLeft - slider.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+		setActive(i);
+	}
 
-			var owl = $slider.data('owlCarousel');
-			$thumbs.on('click', function () {
-				if (owl) {
-					owl.goTo(parseInt($(this).data('index'), 10) || 0);
-				}
-			});
+	if (slider && slider.children.length > 1) {
+		slider.classList.remove('owl-carousel');
+		slider.classList.add('mg-snap');
+		var nav = document.createElement('div');
+		nav.className = 'product-single-nav';
+		nav.innerHTML = '<button type="button" class="is-prev" aria-label="Previous"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>' +
+			'<button type="button" class="is-next" aria-label="Next"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>';
+		slider.parentNode.insertBefore(nav, slider.nextSibling);
+		nav.querySelector('.is-prev').addEventListener('click', function () { goTo(index - 1); });
+		nav.querySelector('.is-next').addEventListener('click', function () { goTo(index + 1); });
 
-			// Keyboard arrows when the lightbox is closed.
-			$(document).on('keydown', function (e) {
-				if (!owl || $('.mfp-ready').length || $(e.target).is('input, textarea, select')) {
-					return;
-				}
-				if (e.key === 'ArrowLeft') { owl.prev(); }
-				if (e.key === 'ArrowRight') { owl.next(); }
+		var ticking = false;
+		slider.addEventListener('scroll', function () {
+			if (ticking) { return; }
+			ticking = true;
+			requestAnimationFrame(function () {
+				ticking = false;
+				var i = Math.round(slider.scrollLeft / slider.clientWidth);
+				if (i !== index) { setActive(i); }
 			});
-		}
+		}, { passive: true });
 
-		if (typeof $.fn.magnificPopup === 'function') {
-			$('.product-single-media-gallery').each(function () {
-				$(this).magnificPopup({
-					delegate: 'a.product-single-lightbox',
-					type: 'image',
-					closeOnContentClick: false,
-					closeBtnInside: false,
-					closeMarkup: '<button title="%title%" type="button" class="mfp-close mygun-mfp-close" aria-label="Close"><i class="fas fa-times mfp-close" aria-hidden="true"></i></button>',
-					gallery: {
-						enabled: true,
-						navigateByImgClick: true,
-						tCounter: '%curr% / %total%',
-						arrowMarkup: '<button title="%title%" type="button" class="mfp-arrow mfp-arrow-%dir% mygun-mfp-arrow"><i class="fas fa-chevron-%dir%" aria-hidden="true"></i></button>'
-					},
-					mainClass: 'mfp-with-zoom mfp-img-mobile mygun-mfp',
-					callbacks: {
-						// Opening from the slider: start on the slide shown.
-						change: function () {
-							var owl = $slider.data('owlCarousel');
-							if (owl && this.index !== owl.currentItem) {
-								owl.jumpTo(this.index);
-							}
-						}
-					}
-				});
+		thumbs.forEach(function (t) {
+			t.addEventListener('click', function () { goTo(parseInt(t.getAttribute('data-index'), 10) || 0); });
+		});
+
+		document.addEventListener('keydown', function (e) {
+			if (document.querySelector('.mg-lightbox[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { return; }
+			if (e.key === 'ArrowLeft') { goTo(index - 1); }
+			if (e.key === 'ArrowRight') { goTo(index + 1); }
+		});
+	}
+
+	links.forEach(function (a, n) {
+		a.addEventListener('click', function (e) {
+			if (!window.mygunLightbox) { return; }
+			e.preventDefault();
+			var lb = window.mygunLightbox(links, n);
+			lb.addEventListener('mg:lightbox', function (ev) {
+				if (slider && ev.detail.index !== index) { goTo(ev.detail.index); }
 			});
-		}
+		});
 	});
-})(jQuery);
+})();

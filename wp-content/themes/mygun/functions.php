@@ -191,22 +191,7 @@ add_action( 'widgets_init', 'mygun_widgets_init' );
  * Enqueue scripts and styles.
  */
 function mygun_scripts() {
-	wp_enqueue_style( 'mygun-style', get_stylesheet_uri(), array(), mygun_asset_ver( 'style.css' ) );
-	wp_style_add_data( 'mygun-style', 'rtl', 'replace' );
-
-	// Modern typography (Latin + Cyrillic via Oswald/Manrope, Georgian via Noto Sans Georgian).
-	wp_enqueue_style(
-		'mygun-fonts',
-		'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap',
-		array(),
-		null
-	);
-
-	// Dark-tactical design system — loaded last so it layers over the legacy CSS.
-	wp_enqueue_style( 'mygun-modern', get_template_directory_uri() . '/assets/css/mygun-modern.css', array( 'mygun-style' ), mygun_asset_ver( 'assets/css/mygun-modern.css' ) );
-
-	wp_enqueue_script( 'mygun-navigation', get_template_directory_uri() . '/js/navigation.js', array(), mygun_asset_ver( 'js/navigation.js' ), true );
-
+	// Styles and scripts are bundled; see inc/mygun-performance.php.
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
 		wp_enqueue_script( 'comment-reply' );
 	}
@@ -1194,6 +1179,7 @@ require get_template_directory() . '/inc/mygun-product-spec.php';
 require get_template_directory() . '/inc/mygun-product-i18n.php';
 require get_template_directory() . '/inc/mygun-favorites.php';
 require get_template_directory() . '/inc/mygun-seo.php';
+require get_template_directory() . '/inc/mygun-performance.php';
 require get_template_directory() . '/inc/custom-header.php';
 
 /**

@@ -112,10 +112,10 @@ $t    = function( $en, $ka ) use ( $lang ) {
 								<div class="product-single-media product-single-media-gallery">
 									<?php if ( count( $gallery_slides ) > 1 ) : ?>
 										<div class="product-single-slider owl-carousel">
-											<?php foreach ( $gallery_slides as $slide ) : ?>
+											<?php foreach ( $gallery_slides as $slide_i => $slide ) : ?>
 												<div class="product-single-slide">
 													<a class="product-single-lightbox" href="<?= esc_url( $slide['full'] ); ?>" title="<?= esc_attr( $slide['alt'] ); ?>">
-														<img src="<?= esc_url( $slide['disp'] ); ?>" alt="<?= esc_attr( $slide['alt'] ); ?>">
+														<img src="<?= esc_url( $slide['disp'] ); ?>" alt="<?= esc_attr( $slide['alt'] ); ?>"<?= 0 === $slide_i ? ' fetchpriority="high" loading="eager"' : ''; ?>>
 													</a>
 												</div>
 											<?php endforeach; ?>
@@ -127,7 +127,7 @@ $t    = function( $en, $ka ) use ( $lang ) {
 										<?php $one = $gallery_slides[0]; ?>
 										<div class="product-single-main-image">
 											<a class="product-single-lightbox" href="<?= esc_url( $one['full'] ); ?>" title="<?= esc_attr( $one['alt'] ); ?>">
-												<img src="<?= esc_url( $one['disp'] ); ?>" alt="<?= esc_attr( $one['alt'] ); ?>">
+												<img src="<?= esc_url( $one['disp'] ); ?>" alt="<?= esc_attr( $one['alt'] ); ?>" fetchpriority="high" loading="eager">
 											</a>
 										</div>
 									<?php endif; ?>

@@ -1111,15 +1111,7 @@ add_action( 'wp_head', 'mygun_output_head_code', 99 );
 function mygun_output_head_code() {
 	$ga = trim( (string) mygun_opt_raw( 'ga4_id', '' ) );
 	if ( '' !== $ga && preg_match( '/^(G|UA|AW|GT)-[A-Za-z0-9_-]+$/', $ga ) ) {
-		?>
-		<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo esc_attr( $ga ); ?>"></script>
-		<script>
-			window.dataLayer = window.dataLayer || [];
-			function gtag(){dataLayer.push(arguments);}
-			gtag('js', new Date());
-			gtag('config', <?php echo wp_json_encode( $ga ); ?>);
-		</script>
-		<?php
+		mygun_perf_print_ga( $ga );
 	}
 
 	$head = trim( (string) mygun_opt_raw( 'head_code', '' ) );

@@ -1,0 +1,15 @@
+{
+  "name": "mygun-theme-build",
+  "private": true,
+  "description": "Builds assets/dist/mygun.min.css and mygun.min.js. Run: cd build && npm ci && npm run build",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "icons": "python3 fa-subset.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "lightningcss": "^1.33.0",
+    "purgecss": "^7.0.2"
+  }
+}

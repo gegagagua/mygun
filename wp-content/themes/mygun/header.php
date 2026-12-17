@@ -19,27 +19,6 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="profile" href="https://gmpg.org/xfn/11">
 
-	<!-- All css Here -->
-	<!-- All plugins css -->
-	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/css/allplugins.css' ) ); ?>">
-	<!-- Style css -->
-	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/style.css' ) ); ?>">
-	<!-- Responsive css -->
-	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/css/responsive.css' ) ); ?>">
-
-	<!-- Customization css -->
-	<!--If u need any change then use this css file-->
-	<link rel="stylesheet" href="<?php echo esc_url( mygun_asset_uri( 'assets/css/custom.css' ) ); ?>">
-
-	<!-- Modernizr JavaScript -->
-	<script src="<?php echo esc_url( mygun_asset_uri( 'assets/js/vendor/modernizr-2.8.3.min.js' ) ); ?>"></script>
-
-	<style>
-		@media (min-width: 992px) {
-			.mobilemenu .mobile-menu,
-			.mobilemenu .mobile-menu *  { display: none !important; }
-		}
-	</style>
 	<?php wp_head(); ?>
 </head>
 
@@ -48,7 +27,7 @@
 	<?php $lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'ka'; ?>
 
 	<!--Header area start here-->
-	<header>
+	<header class="mg-header" id="mg-header">
 
 		<div class="container-fluid">
 			<div class="row">
@@ -56,7 +35,7 @@
 					<div class="logo-area">
 						<a href="<?php echo esc_url( home_url( '/' ) ); ?>">
 							<?php $mygun_logo = function_exists( 'mygun_opt_img' ) ? mygun_opt_img( 'site_logo', 'full', get_template_directory_uri() . '/assets/images/logo/logo.png' ) : get_template_directory_uri() . '/assets/images/logo/logo.png'; ?>
-							<img src="<?php echo esc_url( $mygun_logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" />
+							<img src="<?php echo esc_url( $mygun_logo ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" loading="eager" />
 						</a>
 					</div>
 				</div>
@@ -143,9 +122,10 @@
 		</div>
 
 		<!--Responsive Menu area-->
+		<button type="button" class="mg-burger" aria-expanded="false" aria-controls="mg-mobile-nav" aria-label="<?php echo esc_attr( mygun_t( 'Menu', 'მენიუ', 'Меню' ) ); ?>"><span></span><span></span><span></span></button>
 		<div class="mobilemenu">
-			<div class="mobile-menu d-md-none d-sm-block d-block">
-				<nav>
+			<div class="mobile-menu" id="mg-mobile-nav">
+				<nav aria-label="<?php echo esc_attr( mygun_t( 'Mobile menu', 'მობილური მენიუ', 'Мобильное меню' ) ); ?>">
 					<?php
 					// Build auth menu items to inject into the mobile menu
 					$mobile_auth_items = '';

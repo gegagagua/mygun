@@ -1,8 +1,6 @@
 <?php
 /* Template Name: Homepage */
 
-get_header();
-
 $home_shop_url = function_exists( 'mygun_get_shop_page_url' ) ? mygun_get_shop_page_url() : home_url( '/shop/' );
 $home_news_url = home_url( '/news/' );
 
@@ -22,61 +20,70 @@ foreach ( mygun_opt_rows( 'hero_slides' ) as $row ) {
 		'btn2_text' => mygun_row( $row, 'btn2_text' ),
 		'btn2_url'  => mygun_row( $row, 'btn2_url', $home_news_url ),
 		'align'     => mygun_row( $row, 'align', 'text-center' ),
+		'img'       => mygun_responsive_image( $hero_image ),
 	);
 }
+
+// The first slide is the LCP element: preload it before any CSS.
+if ( ! empty( $hero_slides[0]['img']['src'] ) ) {
+	$mygun_hero_preload = array(
+		'src'    => $hero_slides[0]['img']['src'],
+		'srcset' => $hero_slides[0]['img']['srcset'],
+		'sizes'  => '100vw',
+	);
+	add_filter(
+		'mygun_preload_image',
+		static function () use ( $mygun_hero_preload ) {
+			return $mygun_hero_preload;
+		}
+	);
+}
+
+get_header();
 ?>
 
 <!--Slider area start here-->
-<section class="slider-area">
-    <div class="container-fluid pd-0">
-        <div class="row">
-            <div class="col-sm-12 pd-0">
-                <div class="item-content">
-                    <?php foreach ( $hero_slides as $idx => $s ) : ?>
-                    <div class="item-slider bg-img" style="background-image:url('<?php echo esc_url( $s['image'] ); ?>');">
-                        <div class="slider_section_overlay"></div>
-                        <div class="container position-relative">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <div class="contents <?php echo esc_attr( $s['align'] ); ?>">
-                                        <?php $hero_tag = 0 === $idx ? 'h1' : 'h2'; ?>
-                                        <<?php echo $hero_tag; ?> class="hero-title"><?php echo esc_html( $s['title'] ); ?></<?php echo $hero_tag; ?>>
-                                        <p><?php echo esc_html( $s['subtitle'] ); ?></p>
-                                        <div class="buttons">
-                                            <a href="<?php echo esc_url( $s['btn1_url'] ); ?>" class="btn1"><?php echo esc_html( $s['btn1_text'] ); ?></a>
-                                            <a href="<?php echo esc_url( $s['btn2_url'] ); ?>" class="btn2"><?php echo esc_html( $s['btn2_text'] ); ?></a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <div class="col-sm-12 pd-0">
-                    <div class="item-thumbnail">
-                        <?php foreach ( $hero_slides as $idx => $s ) : ?>
-                        <a href="#" class="col-sm-4" data-slide-index="<?php echo (int) $idx; ?>">
-                            <div class="items">
-                                <div class="dbox">
-                                    <div class="dleft">
-                                        <figure><img src="<?php echo esc_url( $s['thumb'] ); ?>" alt="<?php echo esc_attr( $s['title'] ); ?>"></figure>
-                                    </div>
-                                    <div class="dright">
-                                        <div class="content">
-                                            <h3><?php echo esc_html( $s['title'] ); ?></h3>
-                                            <p><?php echo esc_html( wp_trim_words( $s['subtitle'], 5, '…' ) ); ?></p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                        <?php endforeach; ?>
+<section class="slider-area mg-hero" aria-roledescription="carousel" aria-label="<?php echo esc_attr( mygun_t( 'Featured', 'გამორჩეული', 'Избранное' ) ); ?>">
+    <div class="item-content mg-hero-track">
+        <?php foreach ( $hero_slides as $idx => $s ) : ?>
+        <div class="item-slider mg-hero-slide<?php echo 0 === $idx ? ' is-active' : ''; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr( ( $idx + 1 ) . ' / ' . count( $hero_slides ) ); ?>"<?php echo 0 === $idx ? '' : ' aria-hidden="true"'; ?>>
+            <?php if ( $s['img']['src'] ) : ?>
+            <img class="mg-hero-img" src="<?php echo esc_url( $s['img']['src'] ); ?>"<?php if ( $s['img']['srcset'] ) : ?> srcset="<?php echo esc_attr( $s['img']['srcset'] ); ?>" sizes="100vw"<?php endif; ?> alt=""<?php echo 0 === $idx ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"'; ?>>
+            <?php endif; ?>
+            <div class="slider_section_overlay"></div>
+            <div class="container position-relative mg-hero-inner">
+                <div class="contents mg-hero-content <?php echo esc_attr( $s['align'] ); ?>" data-tilt>
+                    <?php $hero_tag = 0 === $idx ? 'h1' : 'h2'; ?>
+                    <span class="mg-hero-kicker">MyGun<span aria-hidden="true"> · </span><?php echo esc_html( sprintf( '%02d', $idx + 1 ) ); ?></span>
+                    <<?php echo $hero_tag; ?> class="hero-title"><?php echo esc_html( $s['title'] ); ?></<?php echo $hero_tag; ?>>
+                    <p><?php echo esc_html( $s['subtitle'] ); ?></p>
+                    <div class="buttons">
+                        <?php if ( $s['btn1_text'] ) : ?><a href="<?php echo esc_url( $s['btn1_url'] ); ?>" class="btn1"><?php echo esc_html( $s['btn1_text'] ); ?> <i class="fas fa-arrow-right" aria-hidden="true"></i></a><?php endif; ?>
+                        <?php if ( $s['btn2_text'] ) : ?><a href="<?php echo esc_url( $s['btn2_url'] ); ?>" class="btn2"><?php echo esc_html( $s['btn2_text'] ); ?></a><?php endif; ?>
                     </div>
                 </div>
             </div>
         </div>
+        <?php endforeach; ?>
     </div>
+    <?php if ( count( $hero_slides ) > 1 ) : ?>
+    <div class="mg-hero-controls container">
+        <div class="item-thumbnail mg-hero-tabs" role="tablist">
+            <?php foreach ( $hero_slides as $idx => $s ) : ?>
+            <button type="button" class="mg-hero-tab<?php echo 0 === $idx ? ' is-active' : ''; ?>" role="tab" aria-selected="<?php echo 0 === $idx ? 'true' : 'false'; ?>" data-slide-index="<?php echo (int) $idx; ?>">
+                <span class="mg-hero-tab-num"><?php echo esc_html( sprintf( '%02d', $idx + 1 ) ); ?></span>
+                <span class="mg-hero-tab-title"><?php echo esc_html( $s['title'] ); ?></span>
+                <span class="mg-hero-tab-bar" aria-hidden="true"><i></i></span>
+            </button>
+            <?php endforeach; ?>
+        </div>
+        <div class="mg-hero-arrows">
+            <button type="button" class="mg-hero-prev" aria-label="<?php echo esc_attr( mygun_t( 'Previous', 'წინა', 'Назад' ) ); ?>"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+            <button type="button" class="mg-hero-next" aria-label="<?php echo esc_attr( mygun_t( 'Next', 'შემდეგი', 'Далее' ) ); ?>"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <?php endif; ?>
+    <div class="mg-hero-scroll" aria-hidden="true"><span></span></div>
 </section>
 <!--Slider area end here-->
 
@@ -178,7 +185,14 @@ foreach ( mygun_opt_rows( 'hero_slides' ) as $row ) {
                         <div class="products mygun-home-product-card">
                             <?= mygun_product_card_overlay( $hp_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in helper. ?>
                             <a href="<?php echo esc_url( $hp_link ); ?>" class="mygun-home-product-thumb-link">
-                                <figure><img src="<?php echo esc_url( $hp_thumb ); ?>" alt="<?php echo esc_attr( $hp_title ); ?>" /></figure>
+                                <figure><?php
+                                $hp_thumb_id = get_post_thumbnail_id( $hp_id );
+                                if ( $hp_thumb_id ) {
+                                    echo wp_get_attachment_image( $hp_thumb_id, 'medium_large', false, array( 'alt' => $hp_title, 'sizes' => '(max-width: 575px) 80vw, (max-width: 991px) 45vw, 300px' ) );
+                                } else {
+                                    echo '<img src="' . esc_url( $hp_thumb ) . '" alt="' . esc_attr( $hp_title ) . '" />';
+                                }
+                                ?></figure>
                             </a>
                             <div class="contents">
                                 <h3><a href="<?php echo esc_url( $hp_link ); ?>"><?php echo esc_html( $hp_title ); ?></a></h3>
@@ -399,7 +413,8 @@ if ( ! empty( $hp_news_posts ) ) :
         </div>
         <div class="row">
             <div class="col-md-6 col-sm-12 col-xs-12 pd-0">
-                <div class="news_left_wrapper"<?php if ( $f_thumb ) : ?> style="background-image:url('<?php echo esc_url( $f_thumb ); ?>');"<?php endif; ?>>
+                <div class="news_left_wrapper">
+                    <?php if ( $f_thumb ) : ?><img class="news_left_bg" src="<?php echo esc_url( $f_thumb ); ?>" alt="" /><?php endif; ?>
                     <div class="news_left_img_overlay"></div>
                     <div class="row">
                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
