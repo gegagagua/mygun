@@ -128,6 +128,37 @@ function mygun_setup() {
 add_action( 'after_setup_theme', 'mygun_setup' );
 
 /**
+ * Declare WooCommerce support so product pages use the theme templates
+ * instead of WooCommerce injecting its own product markup into the content.
+ */
+function mygun_woocommerce_support() {
+	add_theme_support( 'woocommerce' );
+}
+add_action( 'after_setup_theme', 'mygun_woocommerce_support' );
+
+/**
+ * If the WooCommerce shop page uses one of the theme's page templates
+ * (templates/tpl-shop.php), keep that template rather than WooCommerce's
+ * product archive.
+ *
+ * @param string $template Template path chosen so far.
+ * @return string
+ */
+function mygun_keep_page_template( $template ) {
+	if ( is_page() ) {
+		$slug = get_page_template_slug( get_queried_object_id() );
+		if ( $slug ) {
+			$own = locate_template( $slug );
+			if ( $own ) {
+				return $own;
+			}
+		}
+	}
+	return $template;
+}
+add_filter( 'template_include', 'mygun_keep_page_template', 20 );
+
+/**
  * Set the content width in pixels, based on the theme's design and stylesheet.
  *
  * Priority 0 to make it available to lower priority callbacks.

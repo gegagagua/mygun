@@ -227,15 +227,15 @@ get_header();
                     <div class="col-sm-12">
                         <div class="filter-area mygun-shop-filter-bar">
                             <label class="visually-hidden" for="mygun-shop-order"><?= mygun_s( 'shop.sort_products' ); ?></label>
-                            <select id="mygun-shop-order" class="mygun-shop-order-select">
+                            <select id="mygun-shop-order" class="mygun-shop-order-select" aria-label="<?php echo esc_attr( mygun_t( 'Sort by', 'დალაგება', 'Сортировка' ) ); ?>">
                                 <option value="newest" <?php selected( $shop_order_val, 'newest' ); ?>><?= mygun_s( 'shop.newest' ); ?></option>
                                 <option value="price_asc" <?php selected( $shop_order_val, 'price_asc' ); ?>><?= mygun_s( 'shop.price_low_to_high' ); ?></option>
                                 <option value="price_desc" <?php selected( $shop_order_val, 'price_desc' ); ?>><?= mygun_s( 'shop.price_high_to_low' ); ?></option>
                             </select>
                             <div class="list-grid">
                                 <ul class="list-inline">
-                                    <li><a href="#" id="gridview"><i class="fa fa-th"></i></a></li>
-                                    <li><a href="#" id="listview"><i class="fa fa-list"></i></a></li>
+                                    <li><a href="#" id="gridview" role="button" aria-label="<?php echo esc_attr( mygun_t( 'Grid view', 'ბადის ხედი', 'Сетка' ) ); ?>"><i class="fa fa-th" aria-hidden="true"></i></a></li>
+                                    <li><a href="#" id="listview" role="button" aria-label="<?php echo esc_attr( mygun_t( 'List view', 'სიის ხედი', 'Список' ) ); ?>"><i class="fa fa-list" aria-hidden="true"></i></a></li>
                                 </ul>
                             </div>
                             <div class="showpro">

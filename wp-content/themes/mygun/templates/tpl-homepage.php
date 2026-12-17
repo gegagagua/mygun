@@ -54,11 +54,10 @@ get_header();
             <div class="container position-relative mg-hero-inner">
                 <div class="contents mg-hero-content <?php echo esc_attr( $s['align'] ); ?>" data-tilt>
                     <?php $hero_tag = 0 === $idx ? 'h1' : 'h2'; ?>
-                    <span class="mg-hero-kicker">MyGun<span aria-hidden="true"> · </span><?php echo esc_html( sprintf( '%02d', $idx + 1 ) ); ?></span>
                     <<?php echo $hero_tag; ?> class="hero-title"><?php echo esc_html( $s['title'] ); ?></<?php echo $hero_tag; ?>>
                     <p><?php echo esc_html( $s['subtitle'] ); ?></p>
                     <div class="buttons">
-                        <?php if ( $s['btn1_text'] ) : ?><a href="<?php echo esc_url( $s['btn1_url'] ); ?>" class="btn1"><?php echo esc_html( $s['btn1_text'] ); ?> <i class="fas fa-arrow-right" aria-hidden="true"></i></a><?php endif; ?>
+                        <?php if ( $s['btn1_text'] ) : ?><a href="<?php echo esc_url( $s['btn1_url'] ); ?>" class="btn1"><?php echo esc_html( $s['btn1_text'] ); ?></a><?php endif; ?>
                         <?php if ( $s['btn2_text'] ) : ?><a href="<?php echo esc_url( $s['btn2_url'] ); ?>" class="btn2"><?php echo esc_html( $s['btn2_text'] ); ?></a><?php endif; ?>
                     </div>
                 </div>
@@ -246,7 +245,7 @@ get_header();
                         <div class="dbox">
                             <div class="dleft">
                                 <div class="content">
-                                    <h4><?php echo esc_html( $s_title ); ?></h4>
+                                    <h3 class="cata-title"><?php echo esc_html( $s_title ); ?></h3>
                                     <a href="<?php echo esc_url( $s_url ); ?>" class="btn3"><?php echo esc_html( mygun_s( 'common.read_more' ) ); ?> <i class="fas fa-arrow-right"></i></a>
                                 </div>
                             </div>
@@ -329,11 +328,11 @@ if ( '' === trim( (string) $training_phone ) ) {
                 <div class="training-forms">
                     <form action="#" method="post" onsubmit="return false;">
                         <fieldset <?php echo $training_enabled ? '' : 'disabled'; ?> class="<?php echo $training_enabled ? '' : 'mygun-training-form-disabled'; ?>" aria-disabled="<?php echo $training_enabled ? 'false' : 'true'; ?>">
-                        <fieldset><input type="text" placeholder="<?php echo esc_attr( mygun_s( 'home.full_name' ) ); ?>"></fieldset>
-                        <fieldset><input type="email" placeholder="<?php echo esc_attr( mygun_s( 'home.email_address' ) ); ?>"></fieldset>
-                        <fieldset><input type="text" placeholder="<?php echo esc_attr( mygun_s( 'home.phone_no' ) ); ?>"></fieldset>
+                        <fieldset><input type="text" placeholder="<?php echo esc_attr( mygun_s( 'home.full_name' ) ); ?>" aria-label="<?php echo esc_attr( mygun_s( 'home.full_name' ) ); ?>"></fieldset>
+                        <fieldset><input type="email" placeholder="<?php echo esc_attr( mygun_s( 'home.email_address' ) ); ?>" aria-label="<?php echo esc_attr( mygun_s( 'home.email_address' ) ); ?>"></fieldset>
+                        <fieldset><input type="text" placeholder="<?php echo esc_attr( mygun_s( 'home.phone_no' ) ); ?>" aria-label="<?php echo esc_attr( mygun_s( 'home.phone_no' ) ); ?>"></fieldset>
                         <fieldset>
-                            <select>
+                            <select aria-label="<?php echo esc_attr( mygun_t( 'Training plan', 'სასწავლო გეგმა', 'План обучения' ) ); ?>">
                                 <?php foreach ( mygun_opt_rows( 'training_plans' ) as $plan ) : ?>
                                     <option><?php echo esc_html( mygun_row( $plan, 'text' ) ); ?></option>
                                 <?php endforeach; ?>
@@ -342,18 +341,18 @@ if ( '' === trim( (string) $training_phone ) ) {
                         <fieldset class="arrows">
                             <div class="row">
                                 <div class="col-md-5 col-sm-6 pd-0">
-                                    <select>
+                                    <select aria-label="<?php echo esc_attr( mygun_t( 'Gender', 'სქესი', 'Пол' ) ); ?>">
                                         <?php foreach ( mygun_opt_rows( 'training_genders' ) as $gender ) : ?>
                                             <option><?php echo esc_html( mygun_row( $gender, 'text' ) ); ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-md-7 col-sm-6 pd-r0">
-                                    <input type="number" placeholder="<?php echo esc_attr( mygun_s( 'home.age' ) ); ?>">
+                                    <input type="number" placeholder="<?php echo esc_attr( mygun_s( 'home.age' ) ); ?>" aria-label="<?php echo esc_attr( mygun_s( 'home.age' ) ); ?>">
                                 </div>
                             </div>
                         </fieldset>
-                        <fieldset><textarea placeholder="<?php echo esc_attr( mygun_s( 'home.message' ) ); ?>"></textarea></fieldset>
+                        <fieldset><textarea placeholder="<?php echo esc_attr( mygun_s( 'home.message' ) ); ?>" aria-label="<?php echo esc_attr( mygun_s( 'home.message' ) ); ?>"></textarea></fieldset>
                         <button type="submit" class="btn1"><?php echo esc_html( mygun_s( 'common.send_now' ) ); ?></button>
                         </fieldset>
                     </form>
@@ -420,10 +419,9 @@ if ( ! empty( $hp_news_posts ) ) :
                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                             <div class="news_left_cont position-relative">
                                 <?php if ( $f_cat_names ) : ?><p><i><?php echo esc_html( $f_cat_names ); ?></i></p><?php endif; ?>
-                                <div class="heart_box"><a href="<?php echo esc_url( get_permalink( $featured->ID ) ); ?>"><i class="fa fa-heart"></i></a></div>
-                                <h6><i class="fa fa-calendar-alt"></i><?php echo esc_html( get_the_date( 'd M Y', $featured->ID ) ); ?></h6>
+                                <p class="news-date"><i class="fa fa-calendar-alt" aria-hidden="true"></i><time datetime="<?php echo esc_attr( get_the_date( 'c', $featured->ID ) ); ?>"><?php echo esc_html( get_the_date( 'd M Y', $featured->ID ) ); ?></time></p>
                                 <h3><?php echo esc_html( $featured->post_title ); ?></h3>
-                                <h5><a href="<?php echo esc_url( get_permalink( $featured->ID ) ); ?>"><?php echo esc_html( $read_more ); ?></a> &nbsp;<i class="fa fa-long-arrow-alt-right"></i></h5>
+                                <p class="news-more"><a href="<?php echo esc_url( get_permalink( $featured->ID ) ); ?>"><?php echo esc_html( $read_more ); ?><span class="screen-reader-text">: <?php echo esc_html( $featured->post_title ); ?></span></a></p>
                             </div>
                         </div>
                     </div>
@@ -442,13 +440,13 @@ if ( ! empty( $hp_news_posts ) ) :
                                 <div class="news_right_box1">
                                     <?php if ( $s_cat_names ) : ?><p><?php echo esc_html( $s_cat_names ); ?></p><?php endif; ?>
                                     <h3><?php echo esc_html( $sp->post_title ); ?></h3>
-                                    <h6><i class="fa fa-calendar-alt"></i><?php echo esc_html( get_the_date( 'd M Y', $sp->ID ) ); ?></h6>
+                                    <p class="news-date"><i class="fa fa-calendar-alt" aria-hidden="true"></i><time datetime="<?php echo esc_attr( get_the_date( 'c', $sp->ID ) ); ?>"><?php echo esc_html( get_the_date( 'd M Y', $sp->ID ) ); ?></time></p>
                                     <div class="news_border_bottom"></div>
                                 </div>
                             </div>
                             <div class="news_botton_cont">
                                 <p><?php echo esc_html( wp_trim_words( $sp->post_excerpt ? $sp->post_excerpt : $sp->post_content, 12, '…' ) ); ?></p>
-                                <h5><a href="<?php echo esc_url( get_permalink( $sp->ID ) ); ?>"><?php echo esc_html( $read_more ); ?></a> &nbsp;<i class="fa fa-long-arrow-alt-right"></i></h5>
+                                <p class="news-more"><a href="<?php echo esc_url( get_permalink( $sp->ID ) ); ?>"><?php echo esc_html( $read_more ); ?><span class="screen-reader-text">: <?php echo esc_html( $sp->post_title ); ?></span></a></p>
                             </div>
                         </div>
                     </div>
@@ -473,7 +471,7 @@ if ( ! empty( $hp_news_posts ) ) :
                         <p><?php echo esc_html( mygun_opt( 'subscribe_text', mygun_s( 'home.subscribe_to_our_newsletter_now' ) ) ); ?></p>
                     </div>
                     <form>
-                        <input type="email" placeholder="<?php echo esc_attr( mygun_s( 'home.email_address' ) ); ?>">
+                        <input type="email" placeholder="<?php echo esc_attr( mygun_s( 'home.email_address' ) ); ?>" aria-label="<?php echo esc_attr( mygun_s( 'home.email_address' ) ); ?>">
                         <button type="submit" class="btn1"><?php echo esc_html( mygun_opt( 'subscribe_btn', mygun_s( 'home.subscribe' ) ) ); ?></button>
                     </form>
                 </div>

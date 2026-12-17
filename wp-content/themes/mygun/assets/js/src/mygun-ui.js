@@ -384,7 +384,7 @@
 	 * 3D tilt (desktop pointers only)
 	 * ------------------------------------------------------------------ */
 	if (finePointer && !reduceMotion) {
-		var tiltSel = '.catagories-lists, .mygun-home-product-card, .products, .gimg, .cata-list, [data-tilt]';
+		var tiltSel = '.catagories-lists, .mygun-home-product-card, .mygun-shop-grid .products, [data-tilt]';
 		var active = null;
 		var raf = 0;
 		var px = 0;
@@ -461,4 +461,28 @@
 	// List / grid toggle on the shop (was in main.js).
 	on($('#listview'), 'click', function (e) { e.preventDefault(); $$('.products').forEach(function (p) { p.classList.add('list-item'); }); });
 	on($('#gridview'), 'click', function (e) { e.preventDefault(); $$('.products').forEach(function (p) { p.classList.remove('list-item'); p.classList.add('grid-item'); }); });
+	/* ------------------------------------------------------------------
+	 * Shop (phones): the long filter form folds behind one button. The
+	 * space for the button is reserved in CSS, so nothing shifts.
+	 * ------------------------------------------------------------------ */
+	var shopSidebar = $('.mygun-shop-sidebar');
+	var shopFilters = shopSidebar && $('.mygun-shop-filters', shopSidebar);
+	if (shopFilters) {
+		var lang = (root.lang || 'ka').slice(0, 2);
+		var label = { en: 'Filters', ru: 'Фильтры' }[lang] || 'ფილტრები';
+		var active = 0;
+		new URLSearchParams(window.location.search).forEach(function (v, k) { if (v && k !== 'shop_order' && k !== 'paged') { active++; } });
+		var tgl = doc.createElement('button');
+		tgl.type = 'button';
+		tgl.className = 'mg-filter-toggle';
+		tgl.setAttribute('aria-expanded', 'false');
+		shopFilters.id = shopFilters.id || 'mg-shop-filters';
+		tgl.setAttribute('aria-controls', shopFilters.id);
+		tgl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>' + label + '</span>' + (active ? '<b>' + active + '</b>' : '') + '<i class="fas fa-chevron-right mg-filter-chev" aria-hidden="true"></i>';
+		shopSidebar.insertBefore(tgl, shopSidebar.firstChild);
+		on(tgl, 'click', function () {
+			var open = shopSidebar.classList.toggle('is-open');
+			tgl.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+	}
 })();

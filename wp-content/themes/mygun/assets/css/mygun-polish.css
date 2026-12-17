@@ -7,10 +7,10 @@
 
 /* ------------------------------------------------------------ Fonts -- */
 /* Noto Sans (Latin, Cyrillic) + Noto Sans Georgian, variable weight and width. */
-@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-georgian.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F; }
-@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-latin.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0000-00FF, U+2010-2027, U+2030-203A, U+20AC, U+2122, U+2190-2193; }
-@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-cyrillic.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-lari.woff2) format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; unicode-range: U+20BE; }
+@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-georgian.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F; }
+@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
+@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-cyrillic.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "MG Sans"; src: url(../fonts/mg/noto-lari.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+20BE; }
 
 /* Metric-matched fallback keeps text from jumping when the web font swaps in. */
 @font-face { font-family: "MG Fallback"; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 106%; ascent-override: 100%; descent-override: 27%; }
@@ -68,7 +68,7 @@ body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, a, span, li, l
 
 h1, h2, h3, h4, h5, h6 {
 	font-weight: 700;
-	font-stretch: 85%;
+	
 	letter-spacing: -.01em;
 	text-transform: none !important;
 	color: var(--mg-text);
@@ -240,7 +240,7 @@ body:not(.page-template-tpl-homepage) header.mg-header + * { margin-top: var(--m
 		padding: 10px 6px;
 		font-size: 22px;
 		font-weight: 700;
-		font-stretch: 85%;
+		
 		color: var(--mg-text) !important;
 		border-bottom: 1px solid var(--mg-border);
 	}
@@ -323,7 +323,7 @@ html:not(.mg-js) .mg-hero-img { transform: none; }
 	font-size: clamp(42px, 7vw, 96px) !important;
 	line-height: 1.02 !important;
 	font-weight: 800 !important;
-	font-stretch: 78%;
+	
 	letter-spacing: -.02em !important;
 	margin: 0 0 24px !important;
 	padding-bottom: .06em;
@@ -477,7 +477,7 @@ section.section { padding: clamp(72px, 9vw, 128px) 0 !important; }
 .section-heading h2, .section-heading2 h2 {
 	font-size: clamp(32px, 4.4vw, 56px) !important;
 	font-weight: 800 !important;
-	font-stretch: 80%;
+	
 	letter-spacing: -.015em !important;
 	line-height: 1.08 !important;
 	padding: 0 !important;
@@ -567,7 +567,7 @@ section.section { padding: clamp(72px, 9vw, 128px) 0 !important; }
 .mygun-home-product-card .contents h3 {
 	font-size: 16.5px !important;
 	font-weight: 600 !important;
-	font-stretch: 100%;
+	
 	line-height: 1.35 !important;
 	min-height: 2.7em;
 	margin: 0 !important;
@@ -858,3 +858,493 @@ footer h2::before, footer h2::after, .section-heading h2 span, .mamnu > li > a::
 .heart_box a { border-radius: 50%; border-color: rgba(var(--mg-accent-rgb), .6) !important; }
 .news_left_wrapper > .row { margin: 0 !important; }
 .blog-area .row > .pd-0 { padding-left: 12px !important; padding-right: 12px !important; }
+
+/* =====================================================================
+   Design pass 2 (2026-12-17): consistency, spacing rhythm, mobile.
+   ===================================================================== */
+
+/* ---------------------------------------------- Canvas + rhythm -- */
+html { background: var(--mg-bg) !important; }
+section.section { padding: clamp(64px, 7.5vw, 112px) 0 !important; }
+.section-heading p, .section-heading2 p { line-height: 1.6; }
+.section-heading.text-center p, .section-heading p { margin-left: auto; margin-right: auto; }
+
+/* Georgian has no case: never turn it into Mtavruli, and keep tracking natural. */
+html[lang^="ka"] body * { text-transform: none !important; }
+html[lang^="ka"] .mg-hero-kicker { text-transform: uppercase !important; }
+html[lang^="ka"] :is(.news_left_cont p i, .news_right_box1 p, .news-card-cat, .news-card-flag, .news-card-link, .news-filter-chip,
+	.mygun-page-hero .mygun-breadcrumb, .mygun-contact-list strong, .mygun-video-channel, .mygun-video-modal-channel, .no-news-msg p,
+	.page-title-heading, .mygun-training-soon-banner, .main-menus nav ul.mamnu > li > a, .btn1, .btn2, .btn3, .btn4, .sibebar h3) { letter-spacing: 0 !important; }
+
+/* Legacy buttons pulled the second button 27px left so the pair overlapped. */
+.buttons > .btn1 + .btn2, .buttons > .btn2, .buttons > a { margin: 0 !important; }
+
+/* Missing glyph: the regular FA subset has no eye, the solid one does. */
+.far.fa-eye { font-weight: 900 !important; }
+
+/* ------------------------------------------------- Product cards -- */
+.mygun-home-product-card .contents { align-items: flex-start !important; justify-content: flex-start !important; gap: 0; }
+.mygun-home-product-card .contents > span { margin: 10px 0 0 !important; }
+.mg-card-views { gap: 6px; padding: 5px 10px !important; font-size: 12px !important; font-variant-numeric: tabular-nums; color: rgba(241, 239, 234, .9) !important; }
+.mg-card-views i { font-size: 11px; opacity: .8; }
+.mg-fav-btn--card { width: 40px !important; height: 40px !important; transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .35s var(--mg-ease-out); }
+.mg-fav-btn--card:hover { background: var(--mg-accent) !important; border-color: var(--mg-accent) !important; color: #15110a !important; transform: scale(1.08); }
+
+/* Shop + related grid: one card system, CSS grid instead of float rows. */
+.mygun-shop-grid {
+	display: grid !important;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+	margin: 0 !important;
+}
+.mygun-shop-grid > .products, .product-related-card {
+	width: auto !important;
+	max-width: none !important;
+	flex: none !important;
+	float: none !important;
+	padding: 0 !important;
+	display: flex !important;
+	flex-direction: column;
+	text-align: left !important;
+}
+.product-related-card {
+	margin: 0 !important;
+	height: 100%;
+	border-radius: var(--mg-radius-lg) !important;
+	background: linear-gradient(180deg, #161a20, #111418) !important;
+	border: 1px solid var(--mg-border) !important;
+	overflow: hidden;
+	transition: transform .5s var(--mg-ease-out), border-color .3s ease, box-shadow .4s ease !important;
+}
+.product-related-card:hover { transform: translateY(-6px); border-color: rgba(var(--mg-accent-rgb), .45) !important; box-shadow: var(--mg-shadow-lg) !important; }
+.mygun-shop-grid .products figure, .product-related-card figure {
+	position: relative;
+	aspect-ratio: 4 / 5 !important;
+	height: auto !important;
+	width: 100% !important;
+	margin: 0 !important;
+	overflow: hidden;
+	background: radial-gradient(120% 90% at 50% 10%, #22272f, #0e1013) !important;
+}
+.mygun-shop-grid .products figure a, .product-related-card figure a { display: block; height: 100%; }
+.mygun-shop-grid .products figure img, .product-related-card figure img { width: 100% !important; height: 100% !important; object-fit: cover !important; border: 0 !important; border-radius: 0 !important; }
+.product-related-card figure img { transition: transform .9s var(--mg-ease-out); }
+.product-related-card:hover figure img { transform: scale(1.06); }
+.mygun-shop-grid .products .contents, .product-related-card .contents {
+	flex: 1;
+	display: flex !important;
+	flex-direction: column;
+	align-items: flex-start !important;
+	text-align: left !important;
+	padding: 18px 20px 20px !important;
+	background: none !important;
+	position: relative;
+}
+.mygun-shop-grid .products .contents h3, .product-related-card .contents h3 {
+	font-size: 16.5px !important;
+	font-weight: 600 !important;
+	
+	line-height: 1.35 !important;
+	min-height: 2.7em;
+	margin: 0 !important;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-align: left !important;
+}
+.mygun-shop-grid .products .contents h3 a, .product-related-card .contents h3 a { color: var(--mg-text) !important; }
+.mygun-shop-grid .products .contents > p { display: none !important; }
+.mygun-shop-grid .products .contents > span, .product-related-card .contents > span {
+	display: inline-block !important;
+	width: auto !important;
+	margin: 10px 0 16px !important;
+	font-size: 20px !important;
+	font-weight: 800 !important;
+	font-variant-numeric: tabular-nums;
+	background: var(--mg-brass);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent !important;
+}
+.btn4 {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100% !important;
+	min-height: 46px;
+	margin-top: auto !important;
+	padding: 10px 18px !important;
+	line-height: 1.2 !important;
+	font-size: 14.5px !important;
+	font-weight: 700 !important;
+	color: var(--mg-text) !important;
+	background: rgba(255, 255, 255, .04) !important;
+	border: 1px solid var(--mg-border-2) !important;
+	border-radius: 999px !important;
+	transform: none !important;
+	clip-path: none !important;
+	transition: background-color .25s ease, color .25s ease, border-color .25s ease !important;
+}
+.btn4::before, .btn4::after { display: none !important; content: none !important; }
+.btn4:hover, .mygun-shop-grid .products:hover .btn4, .product-related-card:hover .btn4 { background: var(--mg-accent) !important; border-color: var(--mg-accent) !important; color: #15110a !important; }
+/* List view toggle. */
+.mygun-shop-grid:has(> .list-item) { grid-template-columns: 1fr; }
+.mygun-shop-grid > .products.list-item { flex-direction: row !important; }
+.mygun-shop-grid > .products.list-item figure { flex: 0 0 min(260px, 38%); aspect-ratio: 1 !important; }
+.mygun-shop-grid > .products.list-item .contents { justify-content: center; padding: 24px 28px !important; }
+.mygun-shop-grid > .products.list-item .contents > p { display: block !important; color: var(--mg-muted); margin: 8px 0 0; }
+.mygun-shop-grid > .products.list-item .btn4 { width: auto !important; margin-top: 8px !important; }
+
+/* Shop toolbar, sidebar, pagination. */
+.shop-page.section { margin-top: var(--mg-header-h) !important; }
+.sibebar .wighet h3 { font-size: 15px !important; font-weight: 700 !important; color: var(--mg-text) !important; margin-bottom: 16px !important; padding-bottom: 10px !important; }
+.sibebar .wighet h3 span { color: inherit !important; }
+.sibebar .wighet h3::after { background: var(--mg-brass) !important; width: 32px !important; height: 2px !important; border-radius: 2px; bottom: 0 !important; top: auto !important; clip-path: none !important; }
+.sibebar .categories ul li a { display: flex !important; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px !important; margin: 0 -10px; border-radius: var(--mg-radius-sm); color: rgba(241, 239, 234, .86) !important; transition: background-color .2s ease, color .2s ease; }
+.sibebar .categories ul li a:hover { background: var(--mg-surface-2); color: #fff !important; }
+.sibebar .categories ul li a i { color: var(--mg-accent) !important; font-size: 12px; }
+.sibebar .categories ul li a span { margin-left: auto; min-width: 26px; padding: 1px 8px; border-radius: 999px; background: var(--mg-surface-2); color: var(--mg-muted) !important; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; float: none !important; position: static !important; }
+.mygun-filter-select-label { display: block; margin: 0 0 6px !important; font-size: 13px !important; font-weight: 600 !important; color: var(--mg-muted) !important; }
+.mygun-shop-sidebar select, .mygun-shop-sidebar input[type="number"], .mygun-shop-sidebar input[type="text"], .shop-page select {
+	min-height: 44px !important;
+	padding: 8px 34px 8px 14px !important;
+	border-radius: var(--mg-radius-sm) !important;
+	background-color: rgba(255, 255, 255, .04) !important;
+	border: 1px solid var(--mg-border) !important;
+	color: var(--mg-text) !important;
+	font-size: 14px !important;
+}
+.mygun-shop-sidebar input[type="number"], .mygun-shop-sidebar input[type="text"] { padding-right: 12px !important; }
+.mygun-shop-sidebar details, .mygun-shop-sidebar .wighet > details { border-radius: var(--mg-radius-sm) !important; border-color: var(--mg-border) !important; background: rgba(255, 255, 255, .025) !important; }
+.mygun-shop-sidebar summary { min-height: 44px; display: flex !important; align-items: center; cursor: pointer; }
+.mygun-shop-sidebar .wighet { margin-bottom: 18px !important; }
+#gridview, #listview { display: inline-grid !important; place-content: center; width: 44px !important; height: 44px !important; border-radius: var(--mg-radius-sm) !important; border: 1px solid var(--mg-border) !important; background: rgba(255, 255, 255, .03) !important; color: var(--mg-muted) !important; transition: color .2s ease, border-color .2s ease; }
+#gridview:hover, #listview:hover { color: var(--mg-accent) !important; border-color: rgba(var(--mg-accent-rgb), .5) !important; }
+.showpro p, .showpro span { color: var(--mg-muted) !important; font-size: 14px; }
+.paginations { margin-top: 40px !important; }
+.paginations ul { display: flex !important; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 !important; padding: 0 !important; }
+.paginations ul li { margin: 0 !important; display: block !important; }
+.paginations .page-numbers {
+	display: inline-grid !important;
+	place-content: center;
+	min-width: 44px;
+	height: 44px;
+	padding: 0 14px !important;
+	border-radius: 999px !important;
+	border: 1px solid var(--mg-border-2) !important;
+	background: rgba(255, 255, 255, .03) !important;
+	color: var(--mg-text) !important;
+	font-weight: 700;
+	font-size: 14px;
+	line-height: 1 !important;
+	transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.paginations .page-numbers span { color: inherit !important; font-size: inherit !important; }
+.paginations a.page-numbers:hover { border-color: rgba(var(--mg-accent-rgb), .6) !important; color: var(--mg-accent) !important; }
+.paginations .page-numbers.current { background: var(--mg-brass) !important; border-color: transparent !important; color: #15110a !important; }
+
+/* ------------------------------------------------------------ About -- */
+.about-cata { display: grid !important; gap: 14px; }
+.about-cata > .cata-list { padding: 0 !important; margin: 0 !important; }
+.cata-list .dbox { padding: 22px 26px !important; margin: 0 !important; }
+.cata-list .dbox .content, .cata-list .dleft { margin: 0 !important; padding: 0 !important; }
+.cata-list h4 { font-size: 20px !important; line-height: 1.25 !important; margin: 0 0 6px !important; }
+.cate-ico { flex: 0 0 auto; display: grid; place-content: center; width: 64px; height: 64px; border-radius: 16px; background: rgba(var(--mg-accent-rgb), .08); border: 1px solid rgba(var(--mg-accent-rgb), .18); transition: transform .5s var(--mg-ease-out), background-color .3s ease; }
+.cate-ico img { width: 40px !important; filter: brightness(0) invert(1) opacity(.9); }
+.cata-list:hover .cate-ico { transform: translateZ(30px) rotate(-6deg); background: rgba(var(--mg-accent-rgb), .16); }
+
+/* ---------------------------------------------------------- Gallery -- */
+.gimg .content p { padding: 0 !important; margin: 0 !important; color: rgba(241, 239, 234, .78) !important; max-width: 46ch; }
+.gimg .content h3 { margin: 0 0 6px !important; line-height: 1.25 !important; }
+
+/* --------------------------------------------------------- Training -- */
+.training-forms .arrows .row { display: grid !important; grid-template-columns: 5fr 7fr; gap: 12px; margin: 0 !important; }
+.training-forms .arrows .row > * { width: auto !important; max-width: none !important; padding: 0 !important; flex: none !important; }
+.training-forms select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d1ab5f' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 16px center !important; padding-right: 40px !important; }
+.training-forms fieldset[disabled] { opacity: 1; }
+.training-forms fieldset[disabled] input, .training-forms fieldset[disabled] select, .training-forms fieldset[disabled] textarea { cursor: not-allowed; }
+.training-forms textarea { min-height: 120px !important; resize: vertical; }
+.training-forms ::placeholder, .subscribe ::placeholder { color: rgba(241, 239, 234, .5) !important; opacity: 1; }
+.training-con ul li { display: flex; align-items: flex-start; gap: 12px; line-height: 1.5; }
+.training-con ul li i { margin: 4px 0 0 !important; }
+.training-con h2 { line-height: 1.12 !important; margin-bottom: 16px !important; }
+
+/* ------------------------------------------------------- Subscribe -- */
+.subscribe {
+	display: grid !important;
+	grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr);
+	align-items: center;
+	gap: 18px 28px;
+	margin: 0 !important;
+	width: auto !important;
+	z-index: 1 !important;
+}
+.subscribe .conts { min-width: 0; }
+.subscribe .conts h2 { line-height: 1.15 !important; padding: 0 !important; }
+.subscribe .conts p { color: var(--mg-muted) !important; margin: 0 !important; line-height: 1.5; }
+.subscribe form { min-width: 0; align-items: stretch; }
+.subscribe form input { height: 52px; border-radius: 999px !important; padding: 0 22px !important; }
+.subscribe form button { min-height: 52px; white-space: nowrap; }
+.subscribe-area { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------- News -- */
+.heart_box { display: none !important; }
+.news_left_wrapper { display: flex; flex-direction: column; }
+.blog-area .news_left_wrapper > .row, .blog-area .news_left_wrapper > .row > [class*="col-"] { margin: 0 !important; padding: 0 !important; width: 100%; flex: 1 1 auto; display: flex; }
+.news_left_cont {
+	display: flex !important;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: flex-start;
+	width: 100%;
+	min-height: 460px;
+	padding: clamp(24px, 3vw, 36px) !important;
+}
+.news_left_cont > p { position: absolute; top: clamp(20px, 2.5vw, 28px); left: clamp(20px, 2.5vw, 28px); margin: 0 !important; padding: 0 !important; }
+.news_left_cont > p i, .news_right_box1 > p { display: inline-block; padding: 5px 12px !important; border-radius: 999px; background: rgba(var(--mg-accent-rgb), .14); border: 1px solid rgba(var(--mg-accent-rgb), .35); color: var(--mg-accent-2) !important; font-size: 12px !important; font-weight: 700; line-height: 1.3; }
+.news_left_cont h6, .news_right_box1 h6 { margin: 0 0 10px !important; padding: 0 !important; font-size: 14px !important; font-weight: 500 !important; color: rgba(241, 239, 234, .75) !important; gap: 8px; }
+.news_left_cont h6 i, .news_right_box1 h6 i { margin: 0 !important; font-size: 13px; }
+.news_left_cont h3 { font-size: clamp(24px, 2.6vw, 34px) !important; line-height: 1.15 !important; margin: 0 0 16px !important; padding: 0 !important; }
+.news_left_cont h5, .news_botton_cont h5 { margin: 0 !important; padding: 0 !important; font-size: 15px !important; display: inline-flex !important; align-items: center; gap: 8px; color: var(--mg-accent) !important; }
+.news_left_cont h5 a, .news_botton_cont h5 a { color: var(--mg-accent) !important; font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
+.news_left_cont h5 i, .news_botton_cont h5 i { color: var(--mg-accent); transition: transform .35s var(--mg-ease-out); }
+.news_left_wrapper:hover h5 i, .main_news_right_box:hover h5 i { transform: translateX(4px); }
+.main_news_right_box { display: flex; flex-direction: column; padding: 26px 24px 18px !important; }
+.news_right_box1_wrapper, .news_right_box1 { padding: 0 !important; margin: 0 !important; width: auto !important; }
+.news_right_box1 > p { margin: 0 0 14px !important; }
+.news_right_box1 h3 { font-size: 19px !important; line-height: 1.3 !important; margin: 0 0 12px !important; padding: 0 !important; }
+.news_border_bottom { height: 1px !important; background: var(--mg-border) !important; margin: 4px 0 0 !important; width: 100% !important; }
+.news_botton_cont { margin: 16px 0 0 !important; padding: 0 !important; display: flex; flex-direction: column; flex: 1; width: auto !important; }
+.news_botton_cont p { color: var(--mg-muted) !important; font-size: 14.5px; line-height: 1.6; margin: 0 0 8px !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.news_botton_cont h5 { margin-top: auto !important; }
+.ln-sliders > * { display: flex; }
+.ln-sliders > * > .main_news_right_box { flex: 1; }
+
+/* ----------------------------------------------------------- Footer -- */
+footer { padding: 0 !important; background: radial-gradient(900px 320px at 15% 0%, rgba(var(--mg-accent-rgb), .06), transparent 70%), #08090b !important; }
+footer::after { display: none !important; }
+footer .footer-top { padding: clamp(56px, 6vw, 88px) 0 clamp(40px, 4vw, 56px) !important; z-index: 1 !important; }
+footer .foo-about figure { margin: 0 0 18px !important; }
+footer .foo-about figure img { max-height: 56px; width: auto; }
+footer .foo-about .contents p, .products-foo p { color: var(--mg-muted) !important; line-height: 1.65; max-width: 40ch; }
+footer .foo-about .contents { margin-bottom: 22px !important; padding-bottom: 22px !important; border-bottom: 1px solid var(--mg-border) !important; }
+footer h2 { font-size: 18px !important; font-weight: 700 !important; margin: 6px 0 18px !important; line-height: 1.3 !important; }
+footer h2 a { color: var(--mg-text) !important; }
+.products-foo ul { margin: 0 0 18px !important; padding: 0 !important; }
+.products-foo ul li { margin: 0 !important; }
+.products-foo ul li img { width: 68px; height: 68px; border: 1px solid var(--mg-border); }
+.products-foo p { margin: 0 0 16px !important; }
+.footer-bottom { padding: 18px 0 !important; }
+.footer-bottom .row { align-items: center; }
+.footer-bottom p { margin: 0 !important; }
+.foo-links ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px; margin: 0 !important; padding: 0 !important; }
+.foo-links ul li { margin: 0 !important; padding: 0 !important; }
+.foo-links ul li a:hover { color: var(--mg-accent) !important; }
+
+/* --------------------------------------------------- Page heroes -- */
+.mygun-page-hero, .page-title-area {
+	position: relative;
+	overflow: hidden;
+	padding: clamp(56px, 7vw, 96px) 0 clamp(44px, 5vw, 72px) !important;
+	background:
+		radial-gradient(700px 260px at 50% 0%, rgba(var(--mg-accent-rgb), .12), transparent 70%),
+		linear-gradient(180deg, #12151a, var(--mg-bg)) !important;
+	border-bottom: 1px solid var(--mg-border);
+	text-align: center;
+}
+.mygun-page-hero h1, .page-title-area .page-title-heading {
+	font-size: clamp(32px, 5vw, 60px) !important;
+	font-weight: 800 !important;
+	
+	line-height: 1.08 !important;
+	letter-spacing: -.015em !important;
+	margin: 0 !important;
+	overflow-wrap: anywhere;
+	color: var(--mg-text) !important;
+}
+.page-title-area .page-title-sub, .mygun-page-hero-sub { color: var(--mg-muted) !important; font-size: 17px; margin: 12px auto 0 !important; max-width: 620px; }
+.mygun-page-hero .mygun-breadcrumb { font-size: 14px !important; }
+.mygun-videos-empty {
+	max-width: 560px;
+	margin: 0 auto;
+	padding: 48px 28px !important;
+	text-align: center;
+	border-radius: var(--mg-radius-lg);
+	border: 1px dashed var(--mg-border-2);
+	background: rgba(255, 255, 255, .02);
+}
+.mygun-videos-empty p { margin: 0; color: var(--mg-muted); font-size: 16px; }
+
+/* ----------------------------------------------- Product single -- */
+.product-single-area { background: transparent !important; }
+/* WooCommerce "unsupported theme" mode injects a second gallery, price, cart form and
+   related list into the_content; keep only the description text. */
+.product-single-description .woocommerce-product-gallery,
+.product-single-description .summary,
+.product-single-description .related,
+.product-single-description .upsells,
+.product-single-description .wc-tabs,
+.product-single-description .woocommerce-notices-wrapper { display: none !important; }
+.product-single-description .woocommerce-Tabs-panel { display: block !important; padding: 0 !important; margin: 0 !important; }
+.product-single-description { margin-top: 24px; color: rgba(241, 239, 234, .82); line-height: 1.7; }
+.product-single-main-image { background: radial-gradient(120% 90% at 50% 10%, #22272f, #0e1013) !important; border-radius: var(--mg-radius-lg); overflow: hidden; border: 1px solid var(--mg-border); }
+.product-single-main-image img { border: 0 !important; border-radius: 0 !important; max-height: 560px; width: auto; object-fit: contain; transition: transform .9s var(--mg-ease-out); }
+.product-single-main-image:hover img { transform: scale(1.04); }
+.product-single-media-wrap { border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+.product-single-head {
+	padding: clamp(22px, 3vw, 34px) !important;
+	border-radius: var(--mg-radius-lg) !important;
+	background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015)) !important;
+	border: 1px solid var(--mg-border) !important;
+	box-shadow: var(--mg-shadow);
+}
+.product-single-title { font-size: clamp(26px, 3vw, 38px) !important; font-weight: 800 !important; line-height: 1.15 !important; margin: 0 0 10px !important; }
+.product-single-price { font-size: clamp(28px, 3vw, 36px) !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; background: var(--mg-brass); -webkit-background-clip: text; background-clip: text; color: transparent !important; display: inline-block !important; margin: 0 0 16px !important; }
+.product-single-category { padding: 14px 0; border-top: 1px solid var(--mg-border); border-bottom: 1px solid var(--mg-border); margin-bottom: 16px; color: var(--mg-muted); }
+.product-single-category strong { color: var(--mg-text); font-weight: 600; margin-right: 6px; }
+.product-single-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+.product-share-btn { width: 44px !important; height: 44px !important; display: inline-grid !important; place-content: center; border-radius: 50% !important; transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .3s var(--mg-ease-out) !important; }
+.product-share-btn:hover { background: var(--mg-accent) !important; border-color: var(--mg-accent) !important; color: #15110a !important; transform: translateY(-2px); }
+.product-single-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.product-single-actions:empty { display: none; }
+.product-single-views, .mg-fav-btn--single { min-height: 44px !important; }
+.product-single-related-row { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: clamp(48px, 6vw, 80px) 0 0 !important; padding: clamp(40px, 5vw, 64px) 0 0 !important; border-top: 1px solid var(--mg-border); }
+.product-single-related-row > [class*="col-"] { width: auto !important; max-width: none !important; padding: 0 !important; flex: none !important; }
+.product-single-related-row > .col-sm-12:first-child { grid-column: 1 / -1; }
+.product-single-related-row .section-heading { margin-bottom: 8px !important; }
+
+/* ----------------------------------------------------- Contact -- */
+.mygun-contact-info-card, .mygun-contact-form-card { border-radius: var(--mg-radius-lg) !important; }
+
+/* --------------------------------------------------- Responsive -- */
+@media (max-width: 1199px) {
+	.subscribe { grid-template-columns: auto minmax(0, 1fr); }
+	.subscribe form { grid-column: 1 / -1; }
+}
+@media (max-width: 991px) {
+	.mygun-shop-grid, .product-single-related-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.about-cata { margin: 32px 0 0 !important; }
+	.training-con { padding: 32px 0 0 !important; }
+	.footer-bottom .copyright, .foo-links { text-align: center !important; }
+	.foo-links ul { justify-content: center; margin-top: 6px !important; }
+}
+@media (max-width: 767px) {
+	section.section { padding: 56px 0 !important; }
+	.mygun-shop-grid { gap: 12px; }
+	.mygun-shop-grid .products .contents, .product-related-card .contents { padding: 12px 12px 14px !important; }
+	.mygun-shop-grid .products .contents h3, .product-related-card .contents h3 { font-size: 14.5px !important; }
+	.mygun-shop-grid .products .contents > span, .product-related-card .contents > span { font-size: 17px !important; margin: 6px 0 12px !important; }
+	.btn4 { min-height: 44px; font-size: 13px !important; padding: 8px 10px !important; }
+	.mygun-shop-grid .mg-card-views { top: 8px !important; left: 8px !important; }
+	.mygun-shop-grid .mg-fav-btn--card { top: 6px !important; right: 6px !important; }
+	.mygun-shop-grid > .products.list-item { flex-direction: column !important; }
+	.mygun-shop-grid > .products.list-item figure { flex: none; aspect-ratio: 4 / 3 !important; }
+	.shop-page .row { margin-left: 0; margin-right: 0; }
+	.shop-page .row > [class*="col-"] { padding-left: 0; padding-right: 0; }
+	.mygun-shop-sidebar { margin-bottom: 28px; padding: 18px !important; border-radius: var(--mg-radius-lg); border: 1px solid var(--mg-border); background: rgba(255, 255, 255, .025); }
+	.product-single-related-row { gap: 12px; }
+	.cata-list .dbox { padding: 18px 20px !important; }
+	.cate-ico { width: 54px; height: 54px; }
+	.gimg .content { padding: 48px 18px 18px !important; }
+	.training-forms .arrows .row { grid-template-columns: 1fr 1fr; }
+	.subscribe { grid-template-columns: 1fr; text-align: left; gap: 16px; }
+	.subscribe .ico { width: 54px; height: 54px; flex-basis: 54px; font-size: 22px; }
+	.subscribe form { flex-direction: column; }
+	.subscribe form button { width: 100%; }
+	.news_left_cont { min-height: 400px; }
+	.ln-sliders { margin-top: 16px !important; }
+	.about-contents .buttons > a { flex: 1 1 0; min-width: 0; }
+	.mg-hero .mg-hero-content .buttons > a { flex: 0 1 auto; }
+	footer .col-md-3:empty { display: none; }
+	footer .col-md-4 { margin-top: 32px; }
+	.product-single-head { margin-top: 8px; }
+}
+@media (max-width: 380px) {
+	.mygun-shop-grid, .product-single-related-row { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------- Design pass 2: fixes -- */
+.blog-area::before { display: none !important; }
+.subscribe .conts h2, .training-con h2 { font-weight: 800 !important; letter-spacing: -.01em; }
+.subscribe .conts h2 { text-align: left !important; }
+.subscribe .conts, .subscribe .conts p { text-align: left !important; }
+.subscribe form { gap: 10px !important; }
+.subscribe form input, .subscribe form button { margin: 0 !important; }
+.news_botton_cont p { display: -webkit-box !important; max-height: none !important; height: auto !important; }
+.blog-area .row > .pd-0 > .ln-sliders { height: 100%; align-items: stretch; }
+.footer-bottom { height: auto !important; }
+.footer-bottom p, .foo-links ul li a { line-height: 1.5 !important; }
+.foo-links ul li a { padding: 12px 0 !important; }
+.cata-list, .cata-list .dbox { height: auto !important; min-height: 0 !important; }
+.cata-list .dbox { width: 100% !important; }
+.cata-list .dbox .dleft { flex: 1 1 auto; min-width: 0; }
+.training-forms fieldset, .training-forms .arrows input, .training-forms .arrows select { margin-top: 0 !important; }
+.training-forms .arrows { margin-bottom: 12px !important; }
+.product-single-price, .product-single-price * { font-family: var(--mg-font) !important; }
+.product-single-media-wrap, .product-single-media { margin: 0 !important; }
+.product-share-btn { width: 40px !important; height: 40px !important; }
+.product-single-share { gap: 6px; }
+/* Cards without a photo get a quiet brand mark instead of an empty box. */
+.product-related-card figure a:not(:has(img)), .mygun-shop-grid .products figure a:not(:has(img)) { display: grid; place-content: center; }
+.product-related-card figure a:not(:has(img))::before, .mygun-shop-grid .products figure a:not(:has(img))::before {
+	content: "\f05b";
+	font: 900 44px/1 "Font Awesome 5 Free";
+	color: rgba(var(--mg-accent-rgb), .28);
+}
+.btn4 { white-space: nowrap; }
+
+/* Shop filter toggle (phones). */
+.mg-filter-toggle { display: none; }
+@media (max-width: 767px) {
+	.mg-js .mygun-shop-sidebar { position: relative; padding: 0 !important; border: 0; background: none; }
+	.mg-filter-toggle {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		min-height: 54px;
+		padding: 0 18px;
+		border-radius: var(--mg-radius);
+		border: 1px solid var(--mg-border-2);
+		background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+		color: var(--mg-text);
+		font-size: 16px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.mg-filter-toggle svg { color: var(--mg-accent); flex: none; }
+	.mg-filter-toggle b { display: inline-grid; place-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--mg-brass); color: #15110a; font-size: 12px; }
+	.mg-filter-toggle .mg-filter-chev { margin-left: auto; font-size: 12px; color: var(--mg-muted); transition: transform .35s var(--mg-ease-out); }
+	.mygun-shop-sidebar.is-open .mg-filter-chev { transform: rotate(90deg); }
+	/* Before the script runs the button doesn't exist yet: reserve its height. */
+	.mg-js .mygun-shop-sidebar:not(:has(.mg-filter-toggle)) { min-height: 54px; }
+	.mg-js .mygun-shop-sidebar:not(.is-open) .mygun-shop-filters { display: none; }
+	.mg-js .mygun-shop-sidebar.is-open .mygun-shop-filters { margin-top: 12px; padding: 18px; border-radius: var(--mg-radius-lg); border: 1px solid var(--mg-border); background: rgba(255, 255, 255, .025); animation: mg-fade .3s ease; }
+	.mygun-shop-sidebar { margin-bottom: 24px !important; }
+	.about-contents .buttons { flex-wrap: nowrap !important; }
+	.about-contents .buttons > a { padding-left: 16px !important; padding-right: 16px !important; }
+	.btn4 { font-size: 12.5px !important; padding: 8px !important; }
+	.product-share-btn { width: 44px !important; height: 44px !important; }
+	.foo-links ul { gap: 0 20px; }
+	.footer-bottom .copyright p { padding-top: 6px; }
+}
+.about-contents .buttons { display: flex !important; flex-wrap: wrap; gap: 12px; }
+.blog-area .news_botton_cont p { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; height: auto !important; min-height: 0 !important; max-height: 4.8em !important; padding: 0 !important; overflow: hidden !important; }
+.paginations ul li { padding: 0 !important; }
+.paginations .page-numbers { margin: 0 !important; }
+
+/* ------------------------------------------------ Restraint pass ----- */
+/* One orchestrated moment (the hero) and 3D only where it carries meaning
+   (category and product cards). Section reveals are a quiet fade. */
+.mg-reveal { translate: 0 18px; scale: 1; filter: none; transition: opacity .8s var(--mg-ease) var(--mg-delay, 0ms), translate .9s var(--mg-ease-out) var(--mg-delay, 0ms); }
+.gimg, .cata-list { transform: none !important; }
+.news-date { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13px; color: var(--mg-muted) !important; }
+.news-date i { color: var(--mg-accent); }
+.news-more { margin: 10px 0 0; }
+.news-more a { color: var(--mg-accent) !important; font-weight: 700; display: inline-flex; min-height: 44px; align-items: center; }
+.cata-list .cata-title { font-size: 20px !important; margin: 0 0 6px !important; }
+
+/* keep absolutely positioned children (screen-reader text) inside scrollers */
+.mg-carousel-track { position: relative; }

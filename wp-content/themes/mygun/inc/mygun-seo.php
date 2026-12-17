@@ -202,6 +202,10 @@ function mygun_seo_fallback_description() {
 		}
 	}
 
+	if ( is_post_type_archive( 'product' ) || ( function_exists( 'is_shop' ) && is_shop() ) ) {
+		return mygun_s( 'seo.shop_desc' );
+	}
+
 	if ( is_post_type_archive( 'video_gallery' ) ) {
 		return mygun_s( 'seo.videos_desc' );
 	}
@@ -267,17 +271,16 @@ function mygun_seo_default_og_image( $images ) {
 		}
 	}
 
-	$default = '';
-	if ( function_exists( 'mygun_opt_rows' ) && function_exists( 'mygun_row_img' ) ) {
-		$slides = mygun_opt_rows( 'hero_slides' );
-		if ( $slides ) {
-			$default = mygun_row_img( $slides[0], 'image', 'full' );
-		}
-	}
-	if ( ! $default ) {
-		$default = get_template_directory_uri() . '/assets/images/sliders/1.jpg';
-	}
-	$images->add_image_by_url( set_url_scheme( $default, 'https' ) );
+	// Branded 1200×630 share card (assets/images/og-default.jpg).
+	$images->add_image(
+		array(
+			'url'    => set_url_scheme( get_template_directory_uri() . '/assets/images/og-default.jpg', 'https' ),
+			'width'  => 1200,
+			'height' => 630,
+			'type'   => 'image/jpeg',
+			'alt'    => get_bloginfo( 'name' ),
+		)
+	);
 }
 add_action( 'wpseo_add_opengraph_additional_images', 'mygun_seo_default_og_image' );
 
@@ -543,3 +546,21 @@ function mygun_seo_sitemap_exclude_posts( $ids ) {
 	return array_merge( (array) $ids, $pages );
 }
 add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', 'mygun_seo_sitemap_exclude_posts' );
+
+/* ------------------------------------------------------------------ *
+ * Browser chrome
+ * ------------------------------------------------------------------ */
+
+/**
+ * Brand colour for mobile browser UI, and a favicon fallback when no Site
+ * Icon is set in Settings → General.
+ */
+function mygun_seo_head_brand() {
+	echo '<meta name="theme-color" content="#0b0d10">' . "\n";
+	echo '<meta name="color-scheme" content="dark">' . "\n";
+	if ( ! has_site_icon() ) {
+		printf( '<link rel="icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/assets/images/logo/logo.png' ) );
+		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( get_template_directory_uri() . '/assets/images/logo/logo.png' ) );
+	}
+}
+add_action( 'wp_head', 'mygun_seo_head_brand', 3 );
