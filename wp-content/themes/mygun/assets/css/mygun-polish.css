@@ -1348,3 +1348,10 @@ footer h2 a { color: var(--mg-text) !important; }
 
 /* keep absolutely positioned children (screen-reader text) inside scrollers */
 .mg-carousel-track { position: relative; }
+
+/* Header alignment: undo legacy fixed heights that fight the new padding. */
+header .logo-area { height: auto !important; line-height: 1 !important; }
+.main-menus nav ul.mamnu > li > a { height: auto !important; line-height: 24px !important; }
+
+/* Gradient-filled headings clip at the box edge: leave room for Georgian descenders. */
+.mg-hero .mg-hero-content h1, .mg-hero .mg-hero-content h2 { line-height: 1.15 !important; padding-bottom: .22em !important; margin-bottom: 14px !important; }
