@@ -135,7 +135,7 @@ function mygun_seo_product_images( $post_id ) {
  */
 function mygun_seo_title( $title ) {
 	$site = get_bloginfo( 'name' );
-	$page = get_query_var( 'paged' ) > 1 ? ' ' . sprintf( '(%d)', (int) get_query_var( 'paged' ) ) : '';
+	$page = get_query_var( 'paged' ) > 1 ? ', ' . mygun_s( 'seo.page_n', array( '%n%' => (int) get_query_var( 'paged' ) ) ) : '';
 
 	if ( is_front_page() && ! get_post_meta( get_queried_object_id(), '_yoast_wpseo_title', true ) ) {
 		return mygun_s( 'seo.home_title' ) . ' - ' . $site;
@@ -143,6 +143,24 @@ function mygun_seo_title( $title ) {
 
 	if ( is_post_type_archive( 'video_gallery' ) ) {
 		return mygun_s( 'common.videos' ) . $page . ' - ' . $site;
+	}
+
+	$by_template = array(
+		'templates/tpl-shop.php' => 'seo.shop_title',
+		'templates/tpl-news.php' => 'seo.news_title',
+	);
+	$tpl = mygun_seo_page_template();
+	if ( isset( $by_template[ $tpl ] ) && ! get_post_meta( get_queried_object_id(), '_yoast_wpseo_title', true ) ) {
+		return mygun_s( $by_template[ $tpl ] ) . $page . ' - ' . $site;
+	}
+
+	if ( is_singular( 'product' ) && ! get_post_meta( get_queried_object_id(), '_yoast_wpseo_title', true ) ) {
+		$id    = get_queried_object_id();
+		$price = mygun_seo_product_price( $id );
+		$name  = html_entity_decode( wp_strip_all_tags( get_the_title( $id ) ), ENT_QUOTES, 'UTF-8' );
+		return ( (float) $price > 0
+			? mygun_s( 'seo.product_title', array( '%title%' => $name, '%price%' => number_format_i18n( (float) $price ) ) )
+			: $name ) . ' - ' . $site;
 	}
 
 	if ( is_tax() || is_category() ) {
@@ -154,7 +172,10 @@ function mygun_seo_title( $title ) {
 		$template = isset( $titles[ 'title-tax-' . $term->taxonomy ] ) ? (string) $titles[ 'title-tax-' . $term->taxonomy ] : '';
 		$custom   = class_exists( 'WPSEO_Taxonomy_Meta' ) ? WPSEO_Taxonomy_Meta::get_term_meta( $term, $term->taxonomy, 'title' ) : '';
 		if ( ! $custom && false !== strpos( $template, 'Archives' ) ) {
-			return mygun_seo_term_label( $term ) . $page . ' - ' . $site;
+			$label = mygun_seo_is_product_term( $term )
+				? mygun_s( 'seo.term_title', array( '%term%' => mygun_product_term_heading( $term ) ) )
+				: mygun_seo_term_label( $term );
+			return $label . $page . ' - ' . $site;
 		}
 	}
 
@@ -169,7 +190,7 @@ add_filter( 'wpseo_title', 'mygun_seo_title' );
  * @return string
  */
 function mygun_seo_social_title( $title ) {
-	if ( is_front_page() || is_post_type_archive( 'video_gallery' ) || is_tax() ) {
+	if ( is_front_page() || is_post_type_archive( 'video_gallery' ) || is_tax() || is_category() || is_singular( 'product' ) || mygun_seo_page_template() ) {
 		return mygun_seo_title( $title );
 	}
 	return $title;
@@ -197,8 +218,12 @@ function mygun_seo_fallback_description() {
 	if ( is_tax() || is_category() ) {
 		$term = get_queried_object();
 		if ( $term instanceof WP_Term ) {
-			$desc = trim( wp_strip_all_tags( term_description( $term ) ) );
-			return mygun_seo_trim( $desc ? $desc : mygun_s( 'seo.category_desc', array( '%term%' => mygun_seo_term_label( $term ) ) ) );
+			if ( ! mygun_seo_is_product_term( $term ) ) {
+				$desc = trim( wp_strip_all_tags( term_description( $term ) ) );
+				return mygun_seo_trim( $desc ? $desc : mygun_s( 'seo.news_category_desc', array( '%term%' => $term->name ) ) );
+			}
+			$desc = mygun_product_term_intro( $term );
+			return mygun_seo_trim( $desc ? $desc : mygun_s( 'seo.category_desc', array( '%term%' => mygun_product_term_heading( $term ) ) ) );
 		}
 	}
 
@@ -338,7 +363,8 @@ function mygun_seo_organization_node() {
 	if ( function_exists( 'mygun_opt_rows' ) ) {
 		foreach ( mygun_opt_rows( 'social_links' ) as $row ) {
 			$url = function_exists( 'mygun_row' ) ? mygun_row( $row, 'url' ) : '';
-			if ( $url && 0 === strpos( $url, 'http' ) ) {
+			// Skip placeholders such as https://facebook.com/ that name no profile.
+			if ( $url && 0 === strpos( $url, 'http' ) && '' !== trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' ) ) {
 				$same_as[] = esc_url_raw( $url );
 			}
 		}
@@ -515,6 +541,16 @@ function mygun_seo_robots( $robots ) {
 	if ( is_tax() && mygun_seo_is_thin_taxonomy( get_queried_object()->taxonomy ?? '' ) ) {
 		$noindex = true;
 	}
+	// Product archives with nothing to show, and WordPress's default "Uncategorized".
+	$term = ( is_tax() || is_category() ) ? get_queried_object() : null;
+	if ( $term instanceof WP_Term ) {
+		if ( mygun_seo_is_product_term( $term ) && ! $GLOBALS['wp_query']->found_posts ) {
+			$noindex = true;
+		}
+		if ( 'category' === $term->taxonomy && (int) get_option( 'default_category' ) === $term->term_id && 'uncategorized' === $term->slug ) {
+			$noindex = true;
+		}
+	}
 	if ( in_array( mygun_seo_page_template(), array( 'templates/tpl-add-product.php', 'templates/tpl-profile.php', 'templates/tpl-my-products.php', 'templates/tpl-favorites.php' ), true ) ) {
 		$noindex = true;
 	}
@@ -543,9 +579,231 @@ function mygun_seo_sitemap_exclude_posts( $ids ) {
 		'meta_compare'   => 'IN',
 		'lang'           => '',
 	) );
-	return array_merge( (array) $ids, $pages );
+	// WooCommerce cart / checkout / account are noindex, so listing them only confuses crawlers.
+	foreach ( array( 'cart', 'checkout', 'myaccount' ) as $wc_page ) {
+		$pages[] = (int) get_option( 'woocommerce_' . $wc_page . '_page_id' );
+	}
+	return array_merge( (array) $ids, array_filter( $pages ) );
 }
 add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', 'mygun_seo_sitemap_exclude_posts' );
+
+/* ------------------------------------------------------------------ *
+ * Canonicals & hreflang
+ * ------------------------------------------------------------------ */
+
+/**
+ * Whether a term belongs to a product taxonomy with its own listing page.
+ *
+ * @param mixed $term Term.
+ * @return bool
+ */
+function mygun_seo_is_product_term( $term ) {
+	return $term instanceof WP_Term && in_array( $term->taxonomy, get_object_taxonomies( 'product' ), true );
+}
+
+/**
+ * Page suffix for the current paged request.
+ *
+ * @param string $url Base URL.
+ * @return string
+ */
+function mygun_seo_paged_url( $url ) {
+	$paged = (int) get_query_var( 'paged' );
+	return $paged > 1 ? user_trailingslashit( trailingslashit( $url ) . 'page/' . $paged ) : $url;
+}
+
+/**
+ * Yoast points page 2+ of the shop and news pages at page 1, which hides the
+ * items listed there. Products without a translation point at the original.
+ *
+ * @param string $canonical Canonical URL.
+ * @return string
+ */
+function mygun_seo_canonical( $canonical ) {
+	if ( ! $canonical ) {
+		return $canonical;
+	}
+	if ( is_singular( 'product' ) && ! get_post_meta( get_queried_object_id(), '_yoast_wpseo_canonical', true ) ) {
+		$id   = get_queried_object_id();
+		$lang = mygun_i18n_target_lang();
+		return mygun_product_url_for_lang( get_permalink( $id ), mygun_product_has_translation( $id, $lang ) ? $lang : '' );
+	}
+	if ( is_tax() && mygun_seo_is_product_term( get_queried_object() ) ) {
+		return mygun_seo_paged_url( mygun_product_term_url( get_queried_object() ) );
+	}
+	// A category with extra filters or sorting belongs to the category page.
+	if ( 'templates/tpl-shop.php' === mygun_seo_page_template() && ! empty( $_GET['product_cat'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$term = get_term_by( 'slug', sanitize_title( wp_unslash( $_GET['product_cat'] ) ), 'product_cat' ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( $term ) {
+			return mygun_product_term_url( $term );
+		}
+	}
+	if ( in_array( mygun_seo_page_template(), array( 'templates/tpl-shop.php', 'templates/tpl-news.php' ), true ) && get_query_var( 'paged' ) > 1 ) {
+		return mygun_seo_paged_url( get_permalink( get_queried_object_id() ) );
+	}
+	return $canonical;
+}
+add_filter( 'wpseo_canonical', 'mygun_seo_canonical', 99 );
+add_filter( 'wpseo_opengraph_url', 'mygun_seo_canonical' );
+
+/**
+ * Language versions of a product or product term.
+ *
+ * @param WP_Post|WP_Term $object Product or term.
+ * @return array<string,string> Language code => URL.
+ */
+function mygun_seo_language_urls( $object ) {
+	$is_term = $object instanceof WP_Term;
+	$url     = $is_term ? mygun_product_term_url( $object, '' ) : mygun_product_url_for_lang( get_permalink( $object ), '' );
+	$urls    = array( 'ka' => $url );
+	foreach ( array_keys( mygun_i18n_langs() ) as $lang ) {
+		if ( $is_term || mygun_product_has_translation( $object->ID, $lang ) ) {
+			$urls[ $lang ] = mygun_product_url_for_lang( $url, $lang );
+		}
+	}
+	return $urls;
+}
+
+/**
+ * hreflang for products and product terms, which Polylang doesn't manage.
+ */
+function mygun_seo_print_hreflang() {
+	$object = get_queried_object();
+	if ( is_paged() || ! function_exists( 'pll_current_language' ) ) {
+		return;
+	}
+	if ( is_post_type_archive( 'video_gallery' ) ) {
+		// /videos/ is the archive, but it is also the Georgian version of the videos page.
+		$page = get_page_by_path( 'videos' );
+		$urls = array();
+		if ( $page && function_exists( 'pll_get_post_translations' ) ) {
+			foreach ( pll_get_post_translations( $page->ID ) as $lang => $id ) {
+				$urls[ $lang ] = get_permalink( $id );
+			}
+		}
+	} elseif ( is_singular( 'product' ) || ( is_tax() && mygun_seo_is_product_term( $object ) && ! mygun_seo_is_thin_taxonomy( $object->taxonomy ) ) ) {
+		$urls = mygun_seo_language_urls( $object );
+	} else {
+		return;
+	}
+	if ( count( $urls ) < 2 || empty( $urls['ka'] ) ) {
+		return;
+	}
+	$urls['x-default'] = $urls['ka'];
+	foreach ( $urls as $lang => $url ) {
+		printf( '<link rel="alternate" href="%s" hreflang="%s" />' . "\n", esc_url( $url ), esc_attr( $lang ) );
+	}
+}
+add_action( 'wp_head', 'mygun_seo_print_hreflang', 1 );
+
+/**
+ * Georgian is the default for visitors whose language isn't covered.
+ *
+ * @param array $hreflangs Language => URL, from Polylang.
+ * @return array
+ */
+function mygun_seo_x_default( $hreflangs ) {
+	if ( isset( $hreflangs['ka'] ) && ! isset( $hreflangs['x-default'] ) ) {
+		$hreflangs['x-default'] = $hreflangs['ka'];
+	}
+	return $hreflangs;
+}
+add_filter( 'pll_rel_hreflang_attributes', 'mygun_seo_x_default' );
+
+/**
+ * Add the English and Russian product / category URLs to the sitemaps.
+ * Yoast only knows the Georgian ones.
+ */
+foreach ( array( 'product', 'product_cat', 'mygun_caliber', 'mygun_firearm_type' ) as $mygun_type ) {
+	add_filter(
+		'wpseo_sitemap_' . $mygun_type . '_content',
+		static function ( $xml ) use ( $mygun_type ) {
+			$items = 'product' === $mygun_type
+				? get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 1000 ) )
+				: get_terms( array( 'taxonomy' => $mygun_type, 'hide_empty' => true ) );
+			foreach ( is_wp_error( $items ) ? array() : $items as $item ) {
+				$urls = mygun_seo_language_urls( $item );
+				unset( $urls['ka'] );
+				$mod = $item instanceof WP_Post ? '<lastmod>' . esc_html( get_post_modified_time( 'c', true, $item ) ) . '</lastmod>' : '';
+				foreach ( $urls as $url ) {
+					$xml .= '<url><loc>' . esc_url( $url ) . '</loc>' . $mod . "</url>\n";
+				}
+			}
+			return $xml;
+		}
+	);
+}
+unset( $mygun_type );
+
+/* ------------------------------------------------------------------ *
+ * Breadcrumbs & news schema
+ * ------------------------------------------------------------------ */
+
+/**
+ * Real page hierarchy for the BreadcrumbList Google shows in results.
+ *
+ * @param array $links Yoast crumbs.
+ * @return array
+ */
+function mygun_seo_breadcrumb_links( $links ) {
+	if ( ! is_array( $links ) || ! $links ) {
+		return $links;
+	}
+	$links[0]['text'] = mygun_s( 'common.home' );
+
+	$trail = null;
+	if ( is_singular( 'product' ) ) {
+		$cats  = get_the_terms( get_queried_object_id(), 'product_cat' );
+		$trail = mygun_product_trail( $cats && ! is_wp_error( $cats ) ? $cats[0] : null, get_the_title( get_queried_object_id() ) );
+	} elseif ( is_tax() && mygun_seo_is_product_term( get_queried_object() ) ) {
+		$trail = mygun_product_trail( get_queried_object() );
+	} elseif ( is_singular( 'post' ) || is_category() ) {
+		$trail = array(
+			array( 'text' => mygun_s( 'common.news' ), 'url' => mygun_page_url_by_template( 'templates/tpl-news.php' ) ),
+			array( 'text' => is_category() ? single_cat_title( '', false ) : get_the_title( get_queried_object_id() ), 'url' => '' ),
+		);
+	}
+	return null === $trail ? $links : array_merge( array( $links[0] ), $trail );
+}
+add_filter( 'wpseo_breadcrumb_links', 'mygun_seo_breadcrumb_links' );
+
+/**
+ * News posts are NewsArticle, published by the site.
+ *
+ * @param array $data Article schema.
+ * @return array
+ */
+function mygun_seo_article_schema( $data ) {
+	if ( ! is_singular( 'post' ) ) {
+		return $data;
+	}
+	$org = array( '@id' => home_url( '/#organization' ) );
+
+	$data['@type'] = 'NewsArticle';
+	if ( empty( $data['publisher'] ) ) {
+		$data['publisher'] = $org;
+	}
+	$author = isset( $data['author']['name'] ) ? $data['author']['name'] : '';
+	if ( mygun_news_author_name( $author ) !== $author ) {
+		$data['author'] = array( '@type' => 'Organization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) );
+	}
+	return $data;
+}
+add_filter( 'wpseo_schema_article', 'mygun_seo_article_schema' );
+
+/**
+ * Keep the schema page name in step with the visible title.
+ *
+ * @param array $data WebPage schema.
+ * @return array
+ */
+function mygun_seo_webpage_schema( $data ) {
+	if ( isset( $data['name'] ) ) {
+		$data['name'] = mygun_seo_title( $data['name'] );
+	}
+	return $data;
+}
+add_filter( 'wpseo_schema_webpage', 'mygun_seo_webpage_schema' );
 
 /* ------------------------------------------------------------------ *
  * Browser chrome

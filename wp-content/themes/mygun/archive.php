@@ -13,15 +13,14 @@
 
 get_header();
 
-$mygun_news_page     = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-news.php', 'number' => 1 ) );
-$mygun_news_page_url = ! empty( $mygun_news_page ) ? get_permalink( $mygun_news_page[0]->ID ) : home_url( '/' );
+$mygun_news_page_url = mygun_page_url_by_template( 'templates/tpl-news.php' ) ?: home_url( '/' );
 
 ?>
 
 <!--Breadcrumb area start here-->
 <section class="mygun-page-hero">
 	<div class="container">
-		<h1><?php echo wp_kses_post( get_the_archive_title() ); ?></h1>
+		<h1><?php echo is_category() ? esc_html( single_cat_title( '', false ) ) : wp_kses_post( get_the_archive_title() ); ?></h1>
 		<?php the_archive_description( '<p class="mygun-page-hero-sub">', '</p>' ); ?>
 		<p class="mygun-breadcrumb">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( mygun_s( 'common.home' ) ); ?></a>

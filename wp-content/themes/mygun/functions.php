@@ -128,15 +128,16 @@ function mygun_setup() {
 add_action( 'after_setup_theme', 'mygun_setup' );
 
 /**
- * Product pages use the theme's own single-product.php, so stop WooCommerce
- * from injecting its product markup into the content there.
+ * Product pages and product taxonomy archives use the theme's own templates
+ * (single-product.php, taxonomy.php), so stop WooCommerce from injecting its
+ * product markup into the content there.
  *
  * Don't replace this with add_theme_support( 'woocommerce' ): that turns the
  * shop page into WooCommerce's product archive and bypasses
  * templates/tpl-shop.php.
  */
 function mygun_no_wc_product_injection() {
-	if ( class_exists( 'WC_Template_Loader' ) && is_singular( 'product' ) ) {
+	if ( class_exists( 'WC_Template_Loader' ) && ( is_singular( 'product' ) || is_tax( get_object_taxonomies( 'product' ) ) ) ) {
 		remove_action( 'template_redirect', array( 'WC_Template_Loader', 'unsupported_theme_init' ) );
 	}
 }
@@ -1192,6 +1193,7 @@ require get_template_directory() . '/inc/mygun-strings.php';
  */
 require get_template_directory() . '/inc/mygun-product-spec.php';
 require get_template_directory() . '/inc/mygun-product-i18n.php';
+require get_template_directory() . '/inc/mygun-product-terms.php';
 require get_template_directory() . '/inc/mygun-favorites.php';
 require get_template_directory() . '/inc/mygun-seo.php';
 require get_template_directory() . '/inc/mygun-performance.php';

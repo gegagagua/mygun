@@ -103,6 +103,7 @@ $t    = function( $en, $ka ) use ( $lang ) {
 
 	<section class="product-single-area section">
 		<div class="container">
+			<?php mygun_product_breadcrumb( ( $product_terms && ! is_wp_error( $product_terms ) ) ? $product_terms[0] : null, get_the_title() ); ?>
 			<div class="product-single-wrap">
 				<div class="row product-single-top-row g-4 align-items-start">
 					<?php if ( ! empty( $gallery_slides ) ) : ?>
@@ -193,7 +194,11 @@ $t    = function( $en, $ka ) use ( $lang ) {
 							<?php if ( $product_cats ) : ?>
 								<div class="product-single-category">
 									<strong><?= esc_html( mygun_s( 'common.category' ) ); ?>:</strong>
-									<span><?= esc_html( $product_cats ); ?></span>
+									<span><?php
+									foreach ( $product_terms as $cat_i => $cat_term ) {
+										echo ( $cat_i ? ', ' : '' ) . '<a href="' . esc_url( mygun_product_term_url( $cat_term ) ) . '">' . esc_html( $cat_term->name ) . '</a>';
+									}
+									?></span>
 								</div>
 							<?php endif; ?>
 

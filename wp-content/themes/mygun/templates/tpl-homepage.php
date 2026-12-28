@@ -2,7 +2,7 @@
 /* Template Name: Homepage */
 
 $home_shop_url = function_exists( 'mygun_get_shop_page_url' ) ? mygun_get_shop_page_url() : home_url( '/shop/' );
-$home_news_url = home_url( '/news/' );
+$home_news_url = mygun_page_url_by_template( 'templates/tpl-news.php' ) ?: home_url( '/news/' );
 
 /* ------------------------------------------------------------------ *
  * Hero slides — managed in MyGun Content → Homepage — Hero Slider.
@@ -53,8 +53,7 @@ get_header();
             <div class="slider_section_overlay"></div>
             <div class="container position-relative mg-hero-inner">
                 <div class="contents mg-hero-content <?php echo esc_attr( $s['align'] ); ?>" data-tilt>
-                    <?php $hero_tag = 0 === $idx ? 'h1' : 'h2'; ?>
-                    <<?php echo $hero_tag; ?> class="hero-title"><?php echo esc_html( $s['title'] ); ?></<?php echo $hero_tag; ?>>
+                    <h2 class="hero-title"><?php echo esc_html( $s['title'] ); ?></h2>
                     <p><?php echo esc_html( $s['subtitle'] ); ?></p>
                     <div class="buttons">
                         <?php if ( $s['btn1_text'] ) : ?><a href="<?php echo esc_url( $s['btn1_url'] ); ?>" class="btn1"><?php echo esc_html( $s['btn1_text'] ); ?></a><?php endif; ?>
@@ -105,6 +104,7 @@ get_header();
         <div class="row">
             <div class="col-md-12 col-sm-12">
                 <div class="section-heading">
+                    <h1 class="mg-home-h1"><?php echo esc_html( mygun_s( 'seo.home_h1' ) ); ?></h1>
                     <h2><?php echo esc_html( mygun_opt( 'products_heading', mygun_s( 'home.our_products' ) ) ); ?></h2>
                     <p><?php echo esc_html( mygun_opt( 'products_subheading', mygun_s( 'home.all_modern_weapon_enthusiasts_can_appreciate' ) ) ); ?></p>
                 </div>
@@ -137,7 +137,7 @@ get_header();
                             if ( empty( $cat_icon_url ) ) {
                                 $cat_icon_url = mygun_placeholder_product_image();
                             }
-                            $cat_link = add_query_arg( array( 'product_cat' => $home_term->slug ), $home_shop_url );
+                            $cat_link = mygun_product_term_url( $home_term );
                             $cat_cnt  = function_exists( 'mygun_count_products_in_product_cat' ) ? mygun_count_products_in_product_cat( $home_term->term_id ) : (int) $home_term->count;
                     ?>
                     <div class="col-md-3 col-sm-6">

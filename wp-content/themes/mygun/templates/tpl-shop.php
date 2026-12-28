@@ -1,6 +1,13 @@
 <?php
 /* Template Name: Shop */
 
+/*
+ * Also included by taxonomy.php, so /product-category/<slug>/ and the caliber /
+ * firearm type archives show the same listing with that term preselected.
+ */
+$shop_term = is_tax() ? get_queried_object() : null;
+$shop_term = $shop_term instanceof WP_Term ? $shop_term : null;
+
 get_header();
 ?>
 
@@ -13,11 +20,14 @@ get_header();
                     <?php
                     $shop_lang         = function_exists( 'pll_current_language' ) ? pll_current_language() : 'ka';
                     $active_shop_cat   = isset( $_GET['product_cat'] ) ? sanitize_title( wp_unslash( $_GET['product_cat'] ) ) : '';
+                    if ( $shop_term && 'product_cat' === $shop_term->taxonomy ) {
+                        $active_shop_cat = $shop_term->slug;
+                    }
                     $shop_order_val    = isset( $_GET['shop_order'] ) ? sanitize_key( wp_unslash( $_GET['shop_order'] ) ) : 'newest';
                     if ( ! in_array( $shop_order_val, array( 'newest', 'price_asc', 'price_desc' ), true ) ) {
                         $shop_order_val = 'newest';
                     }
-                    $shop_base_url     = get_permalink();
+                    $shop_base_url     = $shop_term ? mygun_get_shop_page_url() : get_permalink();
                     $shop_optics_get        = isset( $_GET['mygun_optics'] ) ? sanitize_text_field( wp_unslash( $_GET['mygun_optics'] ) ) : '';
                     $shop_stock_included_get = isset( $_GET['mygun_stock_included'] ) ? sanitize_text_field( wp_unslash( $_GET['mygun_stock_included'] ) ) : '';
                     $shop_categories   = get_terms( array(
@@ -48,7 +58,7 @@ get_header();
                             <h3><?= mygun_s( 'shop.categories' ); ?></h3>
                             <ul>
                                 <li>
-                                    <a href="<?php echo esc_url( function_exists( 'mygun_shop_all_products_url' ) ? mygun_shop_all_products_url() : $shop_base_url ); ?>">
+                                    <a href="<?php echo esc_url( ! $shop_term && function_exists( 'mygun_shop_all_products_url' ) ? mygun_shop_all_products_url() : $shop_base_url ); ?>">
                                         <i class="fa fa-angle-double-right"></i><?= mygun_s( 'shop.all_products' ); ?>
                                     </a>
                                 </li>
@@ -57,7 +67,10 @@ get_header();
                                         <?php
                                         $shop_cat_filter_args = function_exists( 'mygun_shop_collect_filter_query_args' ) ? mygun_shop_collect_filter_query_args() : array();
                                         unset( $shop_cat_filter_args['product_cat'] );
-                                        $shop_cat_link = add_query_arg( array_merge( $shop_cat_filter_args, array( 'product_cat' => $shop_cat->slug ) ), $shop_base_url );
+                                        // Plain category links go to the category's own page; the query form only carries extra filters.
+                                        $shop_cat_link = $shop_cat_filter_args
+                                            ? add_query_arg( array_merge( $shop_cat_filter_args, array( 'product_cat' => $shop_cat->slug ) ), $shop_base_url )
+                                            : mygun_product_term_url( $shop_cat );
                                         ?>
                                         <li>
                                             <a href="<?php echo esc_url( $shop_cat_link ); ?>"<?php echo $active_shop_cat === $shop_cat->slug ? ' class="active"' : ''; ?>>
@@ -99,6 +112,9 @@ get_header();
                             }
                             $sel_slugs = function_exists( 'mygun_product_spec_tax_slugs_from_request' ) ? mygun_product_spec_tax_slugs_from_request( $tax ) : array();
                             $sel_one   = ! empty( $sel_slugs ) ? $sel_slugs[0] : '';
+                            if ( '' === $sel_one && $shop_term && $tax === $shop_term->taxonomy ) {
+                                $sel_one = $shop_term->slug;
+                            }
                             $lab       = ( isset( $mygun_tax_labels[ $tax ][ $shop_lang ] ) ? $mygun_tax_labels[ $tax ][ $shop_lang ] : $mygun_tax_labels[ $tax ]['en'] );
                             ?>
                             <div class="wighet mygun-filter-select-wrap">
@@ -176,7 +192,8 @@ get_header();
                             <?php
                             $clear_url = $shop_base_url;
                             if ( $active_shop_cat !== '' ) {
-                                $clear_url = add_query_arg( 'product_cat', $active_shop_cat, $clear_url );
+                                $clear_cat = get_term_by( 'slug', $active_shop_cat, 'product_cat' );
+                                $clear_url = $clear_cat ? mygun_product_term_url( $clear_cat ) : $clear_url;
                             }
                             ?>
                             <a class="mygun-filter-clear" href="<?php echo esc_url( $clear_url ); ?>"><?= mygun_s( 'shop.clear_filters' ); ?></a>
@@ -208,6 +225,16 @@ get_header();
                     );
                 }
 
+                if ( $shop_term && 'product_cat' !== $shop_term->taxonomy ) {
+                    $shop_query_args['tax_query'] = array(
+                        array(
+                            'taxonomy' => $shop_term->taxonomy,
+                            'field'    => 'term_id',
+                            'terms'    => $shop_term->term_id,
+                        ),
+                    );
+                }
+
                 $shop_query_args = function_exists( 'mygun_shop_apply_filters_to_query' ) ? mygun_shop_apply_filters_to_query( $shop_query_args ) : $shop_query_args;
                 $shop_products   = new WP_Query( $shop_query_args );
                 $shop_total      = (int) $shop_products->found_posts;
@@ -222,7 +249,23 @@ get_header();
                     }
                 }
                 ?>
+                <?php
+                if ( $shop_term && 'product_cat' !== $shop_term->taxonomy ) {
+                    $shop_heading = mygun_product_term_heading( $shop_term );
+                }
+                $shop_intro_term = $shop_term;
+                if ( ! $shop_intro_term && $active_shop_cat && ! empty( $shop_heading_term ) && ! is_wp_error( $shop_heading_term ) ) {
+                    $shop_intro_term = $shop_heading_term;
+                }
+                $shop_intro = $shop_intro_term && 1 === $shop_paged ? mygun_product_term_intro( $shop_intro_term ) : '';
+                ?>
+                <?php if ( $shop_term ) : ?>
+                    <?php mygun_product_breadcrumb( $shop_term ); ?>
+                <?php endif; ?>
                 <h1 class="mygun-shop-title"><?php echo esc_html( $shop_heading ); ?></h1>
+                <?php if ( '' !== $shop_intro ) : ?>
+                    <p class="mg-term-intro"><?php echo esc_html( $shop_intro ); ?></p>
+                <?php endif; ?>
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="filter-area mygun-shop-filter-bar">

@@ -13,8 +13,7 @@ get_header();
 if ( 'post' === get_post_type() ) :
 
 	$lang = function_exists( 'pll_current_language' ) ? pll_current_language() : 'ka';
-	$news_page     = get_pages( array( 'meta_key' => '_wp_page_template', 'meta_value' => 'templates/tpl-news.php', 'number' => 1 ) );
-	$news_page_url = ! empty( $news_page ) ? get_permalink( $news_page[0]->ID ) : home_url( '/blog/' );
+	$news_page_url = mygun_page_url_by_template( 'templates/tpl-news.php' ) ?: home_url( '/' );
 
 	while ( have_posts() ) : the_post();
 		$cats     = get_the_terms( get_the_ID(), 'category' );
@@ -37,12 +36,12 @@ if ( 'post' === get_post_type() ) :
 					<span class="current"><?php the_title(); ?></span>
 				</div>
 				<?php if ( $cat_name ) : ?>
-					<span class="news-single-cat"><?= esc_html( $cat_name ); ?></span>
+					<a class="news-single-cat" href="<?= esc_url( get_term_link( $cats[0] ) ); ?>"><?= esc_html( $cat_name ); ?></a>
 				<?php endif; ?>
 				<h1 class="news-single-title"><?php the_title(); ?></h1>
 				<div class="news-single-meta">
-					<span><i class="far fa-calendar-alt"></i> <?= get_the_date( 'd.m.Y' ); ?></span>
-					<span><i class="far fa-user"></i> <?= get_the_author(); ?></span>
+					<span><i class="far fa-calendar-alt"></i> <time datetime="<?= esc_attr( get_the_date( 'c' ) ); ?>"><?= get_the_date( 'd.m.Y' ); ?></time></span>
+					<span><i class="far fa-user"></i> <?= esc_html( mygun_news_author_name( get_the_author() ) ); ?></span>
 					<?php if ( $cats && ! is_wp_error( $cats ) ) : ?>
 						<span><i class="far fa-folder"></i> <?= esc_html( $cat_name ); ?></span>
 					<?php endif; ?>
@@ -64,9 +63,9 @@ if ( 'post' === get_post_type() ) :
 						<!-- Share -->
 						<div class="news-single-share">
 							<span class="share-label"><?= mygun_s( 'news.share' ); ?></span>
-							<a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode( get_permalink() ); ?>" target="_blank" rel="noopener" class="share-btn share-fb"><i class="fab fa-facebook-f"></i></a>
-							<a href="https://twitter.com/intent/tweet?url=<?= urlencode( get_permalink() ); ?>&text=<?= urlencode( get_the_title() ); ?>" target="_blank" rel="noopener" class="share-btn share-tw"><i class="fab fa-twitter"></i></a>
-							<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= urlencode( get_permalink() ); ?>" target="_blank" rel="noopener" class="share-btn share-li"><i class="fab fa-linkedin-in"></i></a>
+							<a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode( get_permalink() ); ?>" target="_blank" rel="noopener" class="share-btn share-fb" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+							<a href="https://twitter.com/intent/tweet?url=<?= urlencode( get_permalink() ); ?>&text=<?= urlencode( get_the_title() ); ?>" target="_blank" rel="noopener" class="share-btn share-tw" aria-label="X"><i class="fab fa-twitter"></i></a>
+							<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= urlencode( get_permalink() ); ?>" target="_blank" rel="noopener" class="share-btn share-li" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
 						</div>
 
 						<!-- Navigation -->

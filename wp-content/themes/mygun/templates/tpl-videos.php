@@ -20,7 +20,7 @@ $t    = function( $en, $ka ) use ( $lang ) {
 	<div class="container">
 		<div class="row">
 			<div class="col-sm-12 text-center">
-				<h2 class="page-title-heading"><?php echo esc_html( mygun_s( 'common.videos' ) ); ?></h2>
+				<h1 class="page-title-heading"><?php echo esc_html( mygun_s( 'common.videos' ) ); ?></h1>
 				<p class="page-title-sub"><?php echo esc_html( mygun_s( 'common.latest_videos_from_our_channels' ) ); ?></p>
 			</div>
 		</div>

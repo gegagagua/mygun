@@ -1355,3 +1355,12 @@ header .logo-area { height: auto !important; line-height: 1 !important; }
 
 /* Gradient-filled headings clip at the box edge: leave room for Georgian descenders. */
 .mg-hero .mg-hero-content h1, .mg-hero .mg-hero-content h2 { line-height: 1.15 !important; padding-bottom: .22em !important; margin-bottom: 14px !important; }
+
+/* ------------------------------------------------ SEO text blocks ---- */
+.section-heading .mg-home-h1 { margin: 0 0 10px !important; font-size: 15px !important; line-height: 1.5 !important; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--mg-accent) !important; }
+.section-heading .mg-home-h1::before, .section-heading .mg-home-h1::after { content: none !important; }
+.mg-breadcrumb { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--mg-muted); }
+.mg-breadcrumb a { color: var(--mg-accent); }
+.mg-breadcrumb span[aria-hidden] { margin: 0 6px; }
+.mg-term-intro { max-width: 75ch; margin: 0 0 22px; color: var(--mg-muted); }
+.product-single-category a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

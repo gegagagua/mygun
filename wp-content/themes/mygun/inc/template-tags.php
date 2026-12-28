@@ -164,6 +164,16 @@ if ( ! function_exists( 'wp_body_open' ) ) :
 	}
 endif;
 
+/**
+ * Byline for news: articles posted from the default admin account are signed by the site.
+ *
+ * @param string $name Author display name.
+ * @return string
+ */
+function mygun_news_author_name( $name ) {
+	return in_array( strtolower( trim( (string) $name ) ), array( '', 'admin', 'administrator' ), true ) ? get_bloginfo( 'name' ) : $name;
+}
+
 if ( ! function_exists( 'mygun_news_card' ) ) :
 /**
  * One news card.
@@ -195,7 +205,7 @@ function mygun_news_card( $post_id, $wide = false ) {
 		<div class="news-card-body">
 			<div class="news-card-date">
 				<i class="far fa-calendar-alt"></i> <?php echo esc_html( get_the_date( 'd.m.Y', $post_id ) ); ?>
-				<span class="news-card-author"><i class="far fa-user"></i> <?php echo esc_html( get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) ) ); ?></span>
+				<span class="news-card-author"><i class="far fa-user"></i> <?php echo esc_html( mygun_news_author_name( get_the_author_meta( 'display_name', get_post_field( 'post_author', $post_id ) ) ) ); ?></span>
 			</div>
 			<h3 class="news-card-title">
 				<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>"><?php echo esc_html( get_the_title( $post_id ) ); ?></a>
