@@ -48,11 +48,11 @@ get_header();
         <?php foreach ( $hero_slides as $idx => $s ) : ?>
         <div class="item-slider mg-hero-slide<?php echo 0 === $idx ? ' is-active' : ''; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr( ( $idx + 1 ) . ' / ' . count( $hero_slides ) ); ?>"<?php echo 0 === $idx ? '' : ' aria-hidden="true"'; ?>>
             <?php if ( $s['img']['src'] ) : ?>
-            <img class="mg-hero-img" src="<?php echo esc_url( $s['img']['src'] ); ?>"<?php if ( $s['img']['srcset'] ) : ?> srcset="<?php echo esc_attr( $s['img']['srcset'] ); ?>" sizes="100vw"<?php endif; ?> alt=""<?php echo 0 === $idx ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"'; ?>>
+            <img class="mg-hero-img" src="<?php echo esc_url( $s['img']['src'] ); ?>"<?php if ( $s['img']['srcset'] ) : ?> srcset="<?php echo esc_attr( $s['img']['srcset'] ); ?>" sizes="100vw"<?php endif; ?><?php if ( $s['img']['depth'] ) : ?> data-depth="<?php echo esc_url( $s['img']['depth'] ); ?>"<?php endif; ?> alt=""<?php echo 0 === $idx ? ' fetchpriority="high" loading="eager"' : ' loading="lazy"'; ?>>
             <?php endif; ?>
             <div class="slider_section_overlay"></div>
             <div class="container position-relative mg-hero-inner">
-                <div class="contents mg-hero-content <?php echo esc_attr( $s['align'] ); ?>" data-tilt>
+                <div class="contents mg-hero-content <?php echo esc_attr( $s['align'] ); ?>">
                     <h2 class="hero-title"><?php echo esc_html( $s['title'] ); ?></h2>
                     <p><?php echo esc_html( $s['subtitle'] ); ?></p>
                     <div class="buttons">
@@ -134,6 +134,22 @@ get_header();
                             } elseif ( is_string( $term_icon_meta ) && filter_var( $term_icon_meta, FILTER_VALIDATE_URL ) ) {
                                 $cat_icon_url = $term_icon_meta;
                             }
+                            // No icon of its own: show the newest product photo from the category.
+                            $cat_is_photo = false;
+                            if ( empty( $cat_icon_url ) ) {
+                                $cat_photo = get_posts( array(
+                                    'post_type'      => 'product',
+                                    'post_status'    => 'publish',
+                                    'posts_per_page' => 1,
+                                    'fields'         => 'ids',
+                                    'no_found_rows'  => true,
+                                    'lang'           => '',
+                                    'meta_key'       => '_thumbnail_id',
+                                    'tax_query'      => array( array( 'taxonomy' => 'product_cat', 'terms' => $home_term->term_id ) ),
+                                ) );
+                                $cat_icon_url = $cat_photo ? (string) get_the_post_thumbnail_url( $cat_photo[0], 'medium_large' ) : '';
+                                $cat_is_photo = '' !== $cat_icon_url;
+                            }
                             if ( empty( $cat_icon_url ) ) {
                                 $cat_icon_url = mygun_placeholder_product_image();
                             }
@@ -142,7 +158,7 @@ get_header();
                     ?>
                     <div class="col-md-3 col-sm-6">
                         <a href="<?php echo esc_url( $cat_link ); ?>" class="mygun-home-cat-card-link">
-                            <div class="catagories-lists">
+                            <div class="catagories-lists<?php echo $cat_is_photo ? ' is-photo' : ''; ?>">
                                 <div class="contents">
                                     <span class="mygun-home-cat-count" aria-label="<?php echo esc_attr( mygun_s( 'home.products' ) ); ?>"><?php echo esc_html( (string) $cat_cnt ); ?></span>
                                     <figure><img src="<?php echo esc_url( $cat_icon_url ); ?>" alt="<?php echo esc_attr( $cat_display_name ); ?>" /></figure>
@@ -214,6 +230,32 @@ get_header();
     </div>
 </section>
 <!--Products area end here-->
+
+<!--Optic scene start here: scrolling turns the scope and looks through it (assets/js/src/mygun-3d.js)-->
+<?php
+$optic_term = get_term_by( 'slug', 'optics', 'product_cat' );
+$optic_url  = $optic_term ? mygun_product_term_url( $optic_term ) : $home_shop_url;
+?>
+<section class="mg-optic" aria-labelledby="mg-optic-title">
+    <div class="mg-optic-stage">
+        <canvas class="mg-optic-canvas" aria-hidden="true"></canvas>
+        <svg class="mg-optic-reticle" viewBox="-200 -200 400 400" aria-hidden="true">
+            <circle r="150"/><circle r="2.2" class="dot"/>
+            <path d="M-198 0H-14M14 0H198M0-198V-14M0 14V198"/>
+            <path class="mil" d="M-120-5v10M-100-5v10M-80-5v10M-60-5v10M-40-5v10M40-5v10M60-5v10M80-5v10M100-5v10M120-5v10M-5-120h10M-5-100h10M-5-80h10M-5-60h10M-5-40h10M-9 40h18M-5 60h10M-9 80h18M-5 100h10M-9 120h18"/>
+        </svg>
+        <div class="container mg-optic-copy mg-optic-intro">
+            <h2 id="mg-optic-title"><?php echo esc_html( mygun_t( 'Look closer', 'შეხედე ახლოდან', 'Посмотрите ближе' ) ); ?></h2>
+            <p><?php echo esc_html( mygun_t( 'Scroll down and look through the scope.', 'ჩამოსქროლე და გაიხედე ოპტიკურ სამიზნეში.', 'Прокрутите вниз и загляните в прицел.' ) ); ?></p>
+        </div>
+        <div class="container mg-optic-copy mg-optic-outro">
+            <p class="mg-optic-line"><?php echo esc_html( mygun_t( 'Distance is no obstacle', 'მანძილი აღარ არის დაბრკოლება', 'Расстояние не помеха' ) ); ?></p>
+            <p><?php echo esc_html( mygun_t( 'Scopes and sights from sellers across Georgia.', 'ოპტიკური სამიზნეები გამყიდველებისგან მთელი საქართველოდან.', 'Прицелы и оптика от продавцов по всей Грузии.' ) ); ?></p>
+            <a href="<?php echo esc_url( $optic_url ); ?>" class="btn1"><?php echo esc_html( mygun_t( 'View optics', 'ოპტიკის ნახვა', 'Смотреть оптику' ) ); ?></a>
+        </div>
+    </div>
+</section>
+<!--Optic scene end here-->
 
 <!--About area start here-->
 <section class="about-area section">

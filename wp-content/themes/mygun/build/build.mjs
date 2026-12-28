@@ -6,7 +6,8 @@
  * minifies (Lightning CSS). JS: concatenates the UI layer and the
  * site-wide jQuery scripts and minifies them (esbuild).
  *
- * Output: ../assets/dist/mygun.min.css, ../assets/dist/mygun.min.js
+ * Output: ../assets/dist/mygun.min.css, ../assets/dist/mygun.min.js,
+ * ../assets/dist/mygun-3d.min.js (home page WebGL scenes)
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -106,6 +107,11 @@ function buildJs() {
 	const { code } = transformSync(src, { minify: true, target: 'es2018', legalComments: 'none' });
 	writeFileSync(p('assets/dist/mygun.min.js'), code);
 	console.log('js', (code.length / 1024).toFixed(1) + ' KB');
+
+	// WebGL scenes, loaded on the home page only.
+	const scene = transformSync(readFileSync(p('assets/js/src/mygun-3d.js'), 'utf8'), { minify: true, target: 'es2018', legalComments: 'none' });
+	writeFileSync(p('assets/dist/mygun-3d.min.js'), scene.code);
+	console.log('3d', (scene.code.length / 1024).toFixed(1) + ' KB');
 }
 
 await buildCss();

@@ -56,6 +56,11 @@ function mygun_perf_enqueue() {
 	// jQuery is only needed by the account / listing / favourites scripts.
 	wp_enqueue_script( 'mygun', get_template_directory_uri() . '/' . $js, array( 'jquery' ), mygun_asset_ver( $js ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
+	if ( is_page_template( 'templates/tpl-homepage.php' ) ) {
+		$scene = 'assets/dist/mygun-3d.min.js';
+		wp_enqueue_script( 'mygun-3d', get_template_directory_uri() . '/' . $scene, array( 'mygun' ), mygun_asset_ver( $scene ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	}
+
 	$page_scripts = array(
 		'templates/tpl-contact.php'     => 'contact_form',
 		'templates/tpl-add-product.php' => 'add-product',
@@ -450,6 +455,7 @@ function mygun_responsive_image( $url ) {
 	$out = array(
 		'src'    => mygun_webp_url( $url ),
 		'srcset' => '',
+		'depth'  => '',
 	);
 	if ( '' === (string) $url ) {
 		return $out;
@@ -473,6 +479,10 @@ function mygun_responsive_image( $url ) {
 	}
 	$base_path = preg_replace( '/\.(jpe?g|png|webp)$/i', '', $path );
 	$base_url  = preg_replace( '/\.(jpe?g|png|webp)(\?.*)?$/i', '', $url );
+	// Optional depth map next to the photo: the home page hero uses it for its 3D view.
+	if ( is_file( $base_path . '-depth.webp' ) ) {
+		$out['depth'] = $base_url . '-depth.webp?v=' . filemtime( $base_path . '-depth.webp' );
+	}
 	$set       = array();
 	foreach ( array( 480, 800, 1200 ) as $w ) {
 		if ( is_file( "{$base_path}-{$w}.webp" ) ) {

@@ -208,6 +208,7 @@
 				t.classList.toggle('is-active', n === index);
 				t.setAttribute('aria-selected', n === index ? 'true' : 'false');
 			});
+			hero.dispatchEvent(new CustomEvent('mg:slide', { detail: { index: index } }));
 			restart();
 		}
 		function restart() {
@@ -350,7 +351,7 @@
 		'.catagories-lists', '.mg-carousel', '.gimg', '.training-forms', '.training-con',
 		'.news_left_wrapper', '.subscribe', '.foo-about', '.products-foo',
 		'.mygun-shop-grid > *', '.news-card', '.mg-news-card', '.contact-info-box',
-		'.product-single-wrap', '.mg-fav-grid > *', '.video-card', '[data-reveal]'
+		'.mg-fav-grid > *', '.video-card', '[data-reveal]'
 	].join(',');
 
 	if ('IntersectionObserver' in window && !reduceMotion) {
@@ -384,7 +385,7 @@
 	 * 3D tilt (desktop pointers only)
 	 * ------------------------------------------------------------------ */
 	if (finePointer && !reduceMotion) {
-		var tiltSel = '.catagories-lists, .mygun-home-product-card, .mygun-shop-grid .products, [data-tilt]';
+		var tiltSel = '.catagories-lists, .mygun-home-product-card, .mygun-shop-grid .products, .gimg, .cata-list, .news_left_wrapper, .main_news_right_box, .news-card, .mg-news-card, .product-single-media-gallery, [data-tilt]';
 		var active = null;
 		var raf = 0;
 		var px = 0;
@@ -395,7 +396,7 @@
 			var r = active.getBoundingClientRect();
 			var x = (px - r.left) / r.width - 0.5;
 			var y = (py - r.top) / r.height - 0.5;
-			var max = active.hasAttribute('data-tilt') ? 4 : 7;
+			var max = r.width > 480 ? 5 : 11;
 			active.style.setProperty('--mg-rx', (-y * max).toFixed(2) + 'deg');
 			active.style.setProperty('--mg-ry', (x * max).toFixed(2) + 'deg');
 			active.style.setProperty('--mg-mx', ((x + 0.5) * 100).toFixed(1) + '%');

@@ -1364,3 +1364,168 @@ header .logo-area { height: auto !important; line-height: 1 !important; }
 .mg-breadcrumb span[aria-hidden] { margin: 0 6px; }
 .mg-term-intro { max-width: 75ch; margin: 0 0 22px; color: var(--mg-muted); }
 .product-single-category a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* =====================================================================
+   Depth pass (2026-12-28): hero with real depth, the optic scene, and
+   scroll-driven 3D on cards. The WebGL lives in assets/js/src/mygun-3d.js;
+   everything scroll-driven below is plain CSS and runs off the main thread
+   in browsers that support it (others simply show the resting state).
+   ===================================================================== */
+
+/* ---- Hero ---- */
+.mg-hero-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.mg-hero.is-3d .mg-hero-canvas { opacity: 1; }
+.mg-hero.is-3d .mg-hero-img { opacity: 0; transition: opacity .1s linear .9s; }
+.mg-hero-track { z-index: 1; }
+.mg-hero-img { filter: brightness(1.3); }
+@media (min-width: 992px) {
+	/* The figure stands clear of the headline. */
+	.mg-hero-img, .mg-hero-canvas { left: 17%; right: auto; width: 100% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+	.mg-hero .slider_section_overlay {
+		background:
+			linear-gradient(90deg, rgba(7, 8, 10, .82) 0%, rgba(7, 8, 10, .5) 34%, rgba(7, 8, 10, 0) 60%),
+			linear-gradient(0deg, rgba(11, 13, 16, 1) 0%, rgba(11, 13, 16, 0) 34%),
+			linear-gradient(180deg, rgba(7, 8, 10, .6) 0%, rgba(7, 8, 10, 0) 18%) !important;
+	}
+}
+@media (max-width: 767px) {
+	.mg-hero .slider_section_overlay { background: linear-gradient(0deg, rgba(11, 13, 16, 1) 8%, rgba(11, 13, 16, .78) 42%, rgba(7, 8, 10, .05) 74%) !important; }
+}
+/* The headline floats in front of the photo and moves against it. */
+.mg-hero .mg-hero-content {
+	transform: perspective(1100px) translate3d(calc(var(--mg-px, 0) * -26px), calc(var(--mg-py, 0) * -18px), 0) rotateY(calc(var(--mg-px, 0) * 7deg)) rotateX(calc(var(--mg-py, 0) * -5deg)) !important;
+	transition: none !important;
+}
+
+/* ---- Header: stop menu items sitting on top of each other ---- */
+.main-menus nav ul.mamnu > li { margin: 0 !important; }
+@media (min-width: 992px) and (max-width: 1279px) {
+	.main-menus nav ul.mamnu > li > a { padding: 10px 9px !important; font-size: 13.5px !important; }
+}
+
+/* ---- Category cards ---- */
+.mygun-home-cat-card-link .catagories-lists { min-height: 232px; padding: 22px 22px 20px !important; display: flex; }
+.mygun-home-cat-card-link .catagories-lists .contents { width: 100%; display: flex; flex-direction: column; text-align: left !important; }
+.mygun-home-cat-card-link .catagories-lists figure { flex: 1; display: grid; place-items: center; width: 100% !important; transform: translateZ(46px); }
+.mygun-home-cat-card-link .catagories-lists figure img { width: 100% !important; max-width: 250px !important; height: 128px !important; object-fit: contain; border-radius: 0; filter: brightness(2.1) contrast(.94) drop-shadow(0 22px 18px rgba(0, 0, 0, .7)) !important; }
+.mygun-home-cat-card-link .is-photo figure img { width: 164px !important; height: 128px !important; object-fit: cover !important; border-radius: 14px; filter: drop-shadow(0 22px 18px rgba(0, 0, 0, .7)) !important; rotate: -5deg; transition: rotate .6s var(--mg-ease-out); }
+.mygun-home-cat-card-link:hover .is-photo figure img { rotate: 0deg; }
+.mygun-home-cat-card-link .catagories-lists h3 { text-align: left !important; margin: 0 !important; padding: 0 !important; transform: translateZ(30px) !important; }
+.mygun-home-cat-card-link:hover .catagories-lists figure { transform: translateZ(86px) scale(1.04); }
+.mygun-home-cat-count { color: #15110a !important; font-weight: 800; transform: translateZ(60px); }
+
+/* ---- Cards lean in as they scroll into view ---- */
+@keyframes mg-lean {
+	from { opacity: .25; rotate: x 26deg; translate: 0 70px -120px; }
+	to { opacity: 1; rotate: x 0deg; translate: 0 0 0; }
+}
+@keyframes mg-pan-y { from { translate: 0 -11%; } to { translate: 0 11%; } }
+@keyframes mg-deck {
+	entry 0% { opacity: .2; rotate: y -52deg; translate: 0 0 -160px; }
+	entry 100% { opacity: 1; rotate: y 0deg; translate: 0 0 0; }
+	exit 0% { opacity: 1; rotate: y 0deg; translate: 0 0 0; }
+	exit 100% { opacity: .2; rotate: y 52deg; translate: 0 0 -160px; }
+}
+@keyframes mg-hero-out { to { opacity: 0; translate: 0 90px; } }
+.gimg figure img { height: 340px !important; }
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.mg-hero-inner { animation: mg-hero-out linear both; animation-timeline: scroll(root); animation-range: 12vh 82vh; }
+
+		.pro-ctg [class*="col-"], .gallery > [class*="col-"], .about-cata, .mygun-shop-grid > *, .mg-fav-grid > * { perspective: 1000px; }
+		.mygun-home-cat-card-link, .gimg, .cata-list, .training-forms, .subscribe, .mygun-shop-grid .products {
+			transform-origin: 50% 100%;
+			animation: mg-lean linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 90%;
+		}
+		/* These enter through the scroll timeline, so the script's reveal stays out of the way. */
+		.gimg.mg-reveal, .cata-list.mg-reveal, .training-forms.mg-reveal, .subscribe.mg-reveal, .catagories-lists.mg-reveal, .mygun-shop-grid > .mg-reveal { opacity: 1; translate: none; }
+
+		/* Photos drift inside their frames. */
+		.gimg figure img, .news_left_bg { animation: mg-pan-y linear both; animation-timeline: view(); animation-range: cover; }
+		.gimg figure > a { display: block; height: 340px; overflow: hidden; border-radius: inherit; }
+		.gimg figure img { height: 126% !important; margin-top: -13% !important; }
+		.gimg figure > a img { position: absolute; left: 0; top: 0; margin-top: 0 !important; top: -13%; }
+		.news_left_bg { height: 126% !important; top: -13% !important; }
+
+		/* Carousels turn like cards in a deck at both ends. */
+		.pro-sliders > *, .ln-sliders > * { perspective: 900px; }
+		.pro-sliders > * > .products, .ln-sliders > * > .main_news_right_box { animation: mg-deck linear both; animation-timeline: view(inline); }
+	}
+}
+@media (max-width: 767px) { .gimg figure > a { height: 250px !important; } }
+@supports not (animation-timeline: view()) { @media (max-width: 767px) { .gimg figure img { height: 250px !important; } } }
+
+/* Pointer tilt for the cards that had none. */
+.gimg, .cata-list, .news_left_wrapper, .main_news_right_box, .news-card, .mg-news-card, .product-single-media-gallery {
+	transform: perspective(1000px) rotateX(var(--mg-rx, 0deg)) rotateY(var(--mg-ry, 0deg)) !important;
+	transition: transform .6s var(--mg-ease-out), border-color .3s ease, box-shadow .4s ease !important;
+}
+.gimg.is-tilting, .cata-list.is-tilting, .news_left_wrapper.is-tilting, .main_news_right_box.is-tilting, .news-card.is-tilting, .mg-news-card.is-tilting, .product-single-media-gallery.is-tilting { transition-duration: .16s, .3s, .4s !important; box-shadow: var(--mg-shadow-lg); }
+.gimg figure::after, .news_left_wrapper::after {
+	content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .35s ease;
+	background: radial-gradient(420px 300px at var(--mg-mx, 50%) var(--mg-my, 0%), rgba(255, 226, 170, .22), transparent 65%);
+}
+.gimg:hover figure::after, .news_left_wrapper:hover::after { opacity: 1; }
+
+/* ---- Optic scene ---- */
+.mg-optic { position: relative; height: 300vh; height: 300svh; background: #0b0d10; }
+.mg-optic-stage {
+	--in: 1; --ret: 0; --retk: 0; --out: 0;
+	position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+	background: radial-gradient(60% 55% at 64% 46%, #2f343c 0%, #15191f 52%, #0b0d10 100%);
+}
+.mg-optic-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mg-optic-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #0b0d10, transparent 16%, transparent 80%, #0b0d10), linear-gradient(90deg, rgba(7, 8, 10, .78), transparent 58%); opacity: calc(var(--out) * .95 + var(--in)); }
+.mg-optic-reticle {
+	position: absolute; left: 50%; top: 50%; width: min(78vh, 118vw); height: min(78vh, 118vw); margin: calc(min(78vh, 118vw) / -2) 0 0 calc(min(78vh, 118vw) / -2);
+	fill: none; stroke: rgba(10, 11, 13, .88); stroke-width: 1; opacity: calc(var(--ret) * (1 - var(--out) * .55));
+	transform: rotate(calc((1 - var(--retk)) * -50deg)) scale(calc(.42 + var(--retk) * .88));
+}
+.mg-optic-reticle circle { stroke-width: .7; }
+.mg-optic-reticle .dot { fill: #e2402a; stroke: none; }
+.mg-optic-reticle .mil { stroke-width: .8; }
+.mg-optic-copy { position: absolute; left: 0; right: 0; z-index: 2; }
+.mg-optic-intro { top: 50%; transform: translateY(-50%) translateX(calc((1 - var(--in)) * -60px)); opacity: var(--in); pointer-events: none; }
+.mg-optic h2, .mg-optic-line { font-size: clamp(34px, 4.6vw, 66px) !important; line-height: 1.12 !important; font-weight: 800; letter-spacing: -.02em; color: var(--mg-text) !important; max-width: 11em; margin: 0 0 18px !important; }
+.mg-optic-copy p:not(.mg-optic-line) { font-size: 18px; color: rgba(241, 239, 234, .82); max-width: 30em; margin: 0 0 28px; }
+.mg-optic-outro { bottom: clamp(64px, 11vh, 120px); opacity: var(--out); transform: translateY(calc((1 - var(--out)) * 50px)); visibility: hidden; }
+.is-open .mg-optic-outro { visibility: visible; }
+@media (max-width: 767px) {
+	.mg-optic { height: 260svh; }
+	.mg-optic-intro { top: auto; bottom: 13vh; transform: translateX(calc((1 - var(--in)) * -40px)); }
+	.mg-optic-copy p:not(.mg-optic-line) { font-size: 16.5px; }
+}
+/* No WebGL, no script, or reduced motion: a plain banner with the same message. */
+html:not(.mg-js) .mg-optic, .mg-optic.is-static { height: auto; }
+html:not(.mg-js) .mg-optic-stage, .is-static .mg-optic-stage { position: relative; height: auto; padding: 96px 0; }
+html:not(.mg-js) :is(.mg-optic-canvas, .mg-optic-reticle, .mg-optic-line), .is-static :is(.mg-optic-canvas, .mg-optic-reticle, .mg-optic-line), .is-static .mg-optic-intro p { display: none; }
+html:not(.mg-js) .mg-optic-copy, .is-static .mg-optic-copy { position: static; opacity: 1; visibility: visible; transform: none; }
+
+/* ---- Small fixes found on the way ---- */
+/* Fixed height plus tall padding cut the text of the drop-downs in half. */
+.training-forms select { height: 50px !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 48px !important; }
+/* Category, date and link were stacked on one spot in the lead story. */
+.news_left_cont > p.news-date, .news_left_cont > p.news-more { position: static; }
+.news_left_cont > p.news-date { order: 1; margin-bottom: 10px !important; color: rgba(241, 239, 234, .8) !important; }
+.news_left_cont > h3 { order: 2; }
+.news_left_cont > p.news-more { order: 3; }
+.news_right_box1 > p.news-date { background: none; border: 0; padding: 0 !important; display: flex; color: var(--mg-muted) !important; font-weight: 500; }
+.news_right_box1 h3 { height: auto !important; max-height: none !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Long Georgian words have to fit the headline column. */
+.mg-hero .mg-hero-content h1, .mg-hero .mg-hero-content h2 { font-size: clamp(36px, 5.4vw, 78px) !important; }
+@media (min-width: 768px) { .mg-optic-intro h2 { max-width: 5.5em; } }
+.products-area.section { padding-bottom: clamp(32px, 4vw, 56px) !important; }
+.news_left_cont > p.news-date i { padding: 0 !important; background: none; border: 0; font-size: 13px !important; }
+@media (max-width: 767px) {
+	/* The headline sits under the face, right above the slide controls. */
+	.mg-hero-slide .mg-hero-inner { height: auto !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 104px !important; }
+	.mg-hero-slide .mg-hero-content, .mg-hero-slide .mg-hero-content .buttons { height: auto !important; min-height: 0 !important; margin-bottom: 0 !important; padding-bottom: 0 !important; }
+	.mygun-home-cat-card-link .catagories-lists { min-height: 200px; padding: 16px 16px 16px !important; }
+	.mygun-home-cat-card-link .is-photo figure img { width: 88% !important; height: 104px !important; }
+	.mygun-home-cat-card-link .catagories-lists figure { transform: translateZ(20px); }
+	.mygun-home-cat-count { top: 10px !important; right: 10px !important; }
+}
+@media (max-width: 767px) { .mg-hero .mg-hero-slide { align-items: flex-end !important; } }
