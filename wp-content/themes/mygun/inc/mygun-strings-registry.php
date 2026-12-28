@@ -1677,7 +1677,7 @@ function mygun_strings_registry() {
 			'group' => 'seo',
 			'en'    => '%term% firearms',
 			'ka'    => '%term% იარაღი',
-			'ru'    => 'Оружие: %term%',
+			'ru'    => '%term% оружие',
 		),
 		'shop.all_products_heading' => array(
 			'group' => 'shop',
