@@ -1529,3 +1529,7 @@ html:not(.mg-js) .mg-optic-copy, .is-static .mg-optic-copy { position: static; o
 	.mygun-home-cat-count { top: 10px !important; right: 10px !important; }
 }
 @media (max-width: 767px) { .mg-hero .mg-hero-slide { align-items: flex-end !important; } }
+@media (min-width: 768px) and (max-width: 1399px) {
+	/* Full-bleed scenes: keep text off the screen edge on tablets and small laptops. */
+	.mg-hero .mg-hero-inner, .mg-hero .mg-hero-controls, .mg-optic .mg-optic-copy { padding-left: clamp(28px, 4vw, 48px) !important; padding-right: clamp(28px, 4vw, 48px) !important; }
+}

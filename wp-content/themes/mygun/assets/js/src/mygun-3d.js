@@ -284,8 +284,9 @@
 	// The view through the glass: Caucasus ridges at dusk, in parallax.
 	var VIEW_FS = [
 		'precision highp float;varying vec2 v;uniform vec2 res,pan,eye;uniform float rad,time,p,soft;',
-		'float h1(float x){return fract(sin(x*127.1)*43758.5453);}',
-		'float h2(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}',
+		// No sin() here: GPUs round it differently from cell to cell, which cuts the ridges with vertical steps.
+		'float h1(float x){x=fract(x*.1031);x*=x+33.33;x*=x+x;return fract(x);}',
+		'float h2(vec2 x){vec3 q=fract(vec3(x.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}',
 		'float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}',
 		'float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}',
 		'float ridge(float x){float s=0.,a=.5;for(int i=0;i<7;i++){s+=a*(1.-abs(n1(x)*2.-1.));x=x*2.03+17.3;a*=.48;}return s;}',
@@ -467,7 +468,7 @@
 			var ry = -Math.PI + (narrow ? 1.02 : 1.16) * idle + (sx * 0.5 + Math.sin(s * 0.4) * 0.07) * idle;
 			var rx = 0.30 * idle + (sy * 0.3 + Math.sin(s * 0.31) * 0.03) * idle;
 			var fl = 2.4;
-			var far = narrow ? 19 : 9.8;
+			var far = narrow ? 19 : Math.max(9.8, 16.5 - ar * 4.2);
 			var dist = far + (4.35 - far) * dive;
 			var ox = (narrow ? 0 : clamp(ar * 1.28, 1.2, 2.6)) * idle;
 			var oy = (narrow ? 1.6 : -0.05) * idle;
